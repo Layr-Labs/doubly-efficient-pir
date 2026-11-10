@@ -7,8 +7,8 @@
       "bound": {
         "op": "n",
         "power": {
-          "numerator": "41",
-          "denominator": "50"
+          "numerator": "81127812445913287",
+          "denominator": "100000000000000000"
         }
       }
     },
@@ -28,7 +28,7 @@
             "op": "log",
             "power": {
               "numerator": "1",
-              "denominator": "1"
+              "denominator": "2"
             }
           }
         ]
@@ -39,8 +39,8 @@
       "bound": {
         "op": "n",
         "power": {
-          "numerator": "41",
-          "denominator": "50"
+          "numerator": "81127812445913287",
+          "denominator": "100000000000000000"
         }
       }
     },
@@ -52,15 +52,15 @@
           {
             "op": "n",
             "power": {
-              "numerator": "2",
+              "numerator": "1",
               "denominator": "1"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "4",
-              "denominator": "1"
+              "numerator": "7",
+              "denominator": "2"
             }
           }
         ]
@@ -69,45 +69,21 @@
     {
       "resource": "U",
       "bound": {
-        "op": "product",
-        "args": [
-          {
-            "op": "n",
-            "power": {
-              "numerator": "41",
-              "denominator": "50"
-            }
-          },
-          {
-            "op": "log",
-            "power": {
-              "numerator": "4",
-              "denominator": "1"
-            }
-          }
-        ]
+        "op": "n",
+        "power": {
+          "numerator": "81127812445913287",
+          "denominator": "100000000000000000"
+        }
       }
     },
     {
       "resource": "L",
       "bound": {
-        "op": "product",
-        "args": [
-          {
-            "op": "n",
-            "power": {
-              "numerator": "41",
-              "denominator": "50"
-            }
-          },
-          {
-            "op": "log",
-            "power": {
-              "numerator": "4",
-              "denominator": "1"
-            }
-          }
-        ]
+        "op": "n",
+        "power": {
+          "numerator": "81127812445913287",
+          "denominator": "100000000000000000"
+        }
       }
     }
   ],
