@@ -1,15 +1,22 @@
-# Scored reference: finite-difference two-server PIR
+# Finite-difference two-server PIR: retaining the logarithmic factor
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This submission uses the challenge starter's Henzinger–Ragavan homogeneous
+multilinear encoding and finite-difference retrieval protocol. Its persistent truth tables and online
+algorithms are unchanged; setup now computes those tables by a subset transform. It claims
+no new construction and no improvement over that paper's asymptotic entropy
+exponent. Its contribution is a tighter supported rational upper envelope than
+the starter's conservative 41/50: retaining a logarithmic factor yields
+$T=O(n^{811278124459133/1000000000000000}\log_2 n)$, whose growth index is **811278124459133/1000000000000000 = 0.811278124459133**.
+The full argument is supplied below, including correctness, privacy and the
+joint bit-operation bounds. This is an upper bound index, not a tight exponent
+or a claim of accepted verifier status. The protocol source is the repository starter. The subset transform is a
+standard elementary Boolean-lattice algorithm, proved explicitly here; no
+novelty is claimed for it. Relative to the starter, setup is reduced from
+quadratic to quasilinear work, and the scored rational probe envelope is
+sharpened using the explicit finite-sum certificate below.
 
 ## 1. Public parameters and representations
 
@@ -38,12 +45,22 @@ addresses or subset labels need not be transmitted.
 
 ## 2. The five algorithms
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+**Preprocess.** Allocate a bit array $A$ indexed by subsets of $[m]$.
+Initialize every entry to zero and set $A[E(s)]=DB[s]$ for $1\le s\le n$.
+For $j=1,\ldots,m$, visit every subset $X$ containing $j$ and replace
+$A[X]$ by $A[X]+A[X\setminus\{j\}]$ over $\mathbb F_2$.
+After all $m$ passes, give each server a copy of $A$ as its immutable truth
+table. Discard the input database and all other database-dependent setup state.
+This deterministic subset-zeta transform computes the same table as direct
+polynomial evaluation: after pass $j$, entry $X$ is the sum of original
+coefficients indexed by subsets obtained from $X$ by deleting any subset of
+$X\cap[j]$. This invariant follows by induction; the two entries combined
+in pass $j$ partition these deletions according to whether $j$ is deleted.
+The entry $X\setminus\{j\}$ is not updated during that pass, so the
+in-place implementation has the stated invariant. At the end,
+$A[X]=\sum_{S\subseteq X}A_{\mathrm{initial}}[S]=f(1_X)$.
+Thus this is exactly the truth table used in the correctness proof below.
+The cost of initialization, the transform and both server copies is charged.
 
 **Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
 $r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
@@ -156,19 +173,45 @@ The binomial theorem yields
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
  =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+We now give a self-contained exact rational certificate for a sharper exponent.
+Here $\ln$ denotes the natural logarithm. For $0<z<1$ and integer $K\ge1$,
+expanding the finite geometric sum and integrating $2/(1-t^2)$ on $[0,z]$
+gives
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+$$\ln\frac{1+z}{1-z}=2\sum_{j=0}^{K-1}\frac{z^{2j+1}}{2j+1}+R_K(z),
+\qquad 0<R_K(z)\le\frac{2z^{2K+1}}{(2K+1)(1-z^2)}.$$
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
+Indeed the remainder is $2\int_0^z t^{2K}/(1-t^2)\,dt$;
+replacing $1/(1-t^2)$ by $1/(1-z^2)$ proves the stated bound.
+Define the following fixed rational numbers, with $K=28$:
+
+$$\ell=2\sum_{j=0}^{27}\frac{1}{(2j+1)2^{2j+1}},\qquad
+u=2\sum_{j=0}^{27}\frac{1}{(2j+1)3^{2j+1}}
+   +\frac{2}{57\cdot3^{57}}\frac98.$$
+
+The integral inequalities show $\ln3>\ell>0$ and $0<\ln2\le u$.
+Writing $a=811278124459133/1000000000000000$, ordinary rational arithmetic gives
+
+$$\ell-\frac43(2-a)u
+ =\frac{6861695978790236408763384630724575705143958661936858445011}{54695303349489293474369173731024767326536063391235466854400000000000000000}>0.$$
+
+The displayed identity uses only the two explicitly defined 28-term finite
+sums and integer arithmetic; it can be checked by clearing denominators.
+It follows that
+$\log_2 3=\ln3/\ln2>\ell/u>\frac43(2-a)$, and therefore
+
+$$\log_2(4/3^{3/4})=2-\tfrac34\log_2 3<a.$$
+
+Consequently the volume estimate above and (3) give
+
+$$V<2^{am}<(2mn)^a=O(n^a(\log n)^a)
+ =O(n^a\log n).\tag{4}$$
+
+The last inequality uses $\log_2 n\ge1$ for $n\ge2$. We retain this
+logarithmic factor instead of absorbing it into a larger power of $n$.
 All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+The elementary rational estimate is conservative: no claim of tightness or
+improvement over the published entropy exponent is made.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -191,22 +234,22 @@ of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
 The table and unranking state are computed anew in transient memory and are
 independent of the database. No persistent public lookup table is assumed free.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+**Setup.** Initialize the $2^m$-bit coefficient array. Enumerate the first
+$n$ lexicographic $D$-subsets with a combination iterator to place the input
+bits. All array addresses and counters have $O(m)$ bits. There are
+$2^m$ initializations, $n$ coefficient placements, and $m2^{m-1}$ transform
+updates. Each update reads two bits and writes one bit; copying the final array
+to both server states costs $O(2^m m)$ additional bit operations. Parameter
+computation costs $O(m^4)$. Each transform update constructs two $m$-bit
+addresses, reads two bits, XORs them, writes one bit and increments an
+$m$-bit counter. Ordinary bit algorithms cost $O(m^2)$ per update even
+allowing scratch-address overhead. Initialization and combination-iterator
+coefficient placement also cost at most $O(m^2)$ per item. Since $n\le2^m$,
+total setup is $O(2^m m^3+m^4)=O(n(\log n)^4)$ by (3), as declared.
+The standalone $m^4$ term fits because $n\ge2$ and $m=O(\log n)$.
+No arbitrary-precision operation, preprocessing oracle or free lookup is used.
+Temporary setup storage is $O(2^m+n+\mathrm{poly}(m))$ bits and is discarded;
+each final table contains exactly $2^m$ bits, with at most $O(m)$ public metadata.
 
 **Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
 combination iterator, never by scanning all $2^m$ vectors and filtering. At most
@@ -239,12 +282,12 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^{811278124459133/1000000000000000}\log_2 n$ | $811278124459133/1000000000000000$ |
 | $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $C$, total query and reply bits | $n^{811278124459133/1000000000000000}\log_2 n$ | $811278124459133/1000000000000000$ |
+| $P$, both servers' setup bit operations | $n(\log_2 n)^4$ | $1$ |
+| $U$, both servers' online bit operations | $n^{811278124459133/1000000000000000}(\log_2 n)^5$ | $811278124459133/1000000000000000$ |
+| $L$, all client bit operations per request | $n^{811278124459133/1000000000000000}(\log_2 n)^5$ | $811278124459133/1000000000000000$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
@@ -253,9 +296,9 @@ $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
+The storage envelope is within $O(n\log^2 n)$, and $811278124459133/1000000000000000<9/10$ for C, U and L;
+$P=O(n\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+$811278124459133/1000000000000000$ if all claims are accepted. No constant-probe milestone is claimed.
