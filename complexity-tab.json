@@ -1,0 +1,15 @@
+{
+  "version": "pir-bounds-v0",
+  "status": "local-display-metadata",
+  "objective": "probe_growth",
+  "claimOrder": [
+    "T",
+    "S",
+    "C",
+    "P",
+    "U",
+    "L"
+  ],
+  "comparison": "lexicographic rational (n power, log2 n power)",
+  "constantProbes": "requires separately reviewed positive integer bound, not index zero"
+}

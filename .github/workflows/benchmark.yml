@@ -1,0 +1,128 @@
+name: Benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      yukon_accepted_results:
+        type: string
+        required: false
+        default: ''
+      yukon_evaluation:
+        type: string
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  admission:
+    name: Offline PIR admission before paid review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: Layr-Labs/llm-verifier
+          ref: da594aad5166918d4dd7d71630e1e649521e1953
+          path: .verifier-source
+          token: ${{ secrets.VERIFIER_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Validate without model credentials or candidate execution
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pir-env"
+          "$RUNNER_TEMP/pir-env/bin/python" -m pip install ./.verifier-source
+          "$RUNNER_TEMP/pir-env/bin/llm-verifier" check --root .
+          "$RUNNER_TEMP/pir-env/bin/python" -m unittest discover -s tests -v
+          "$RUNNER_TEMP/pir-env/bin/python" pir_admission.py --out .yukon/admission.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: ${{ !cancelled() }}
+        with:
+          name: pir-admission
+          path: .yukon/admission.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30
+
+  verify:
+    needs: [admission]
+    permissions:
+      contents: read
+      id-token: write
+    uses: Layr-Labs/llm-verifier/.github/workflows/verify.yml@da594aad5166918d4dd7d71630e1e649521e1953
+    with:
+      verifier_repository: Layr-Labs/llm-verifier
+      verifier_revision: da594aad5166918d4dd7d71630e1e649521e1953
+      environment: scoring
+      root_dir: '.'
+      config_path: verifier.json
+      submission_path: submission
+      score_path: .yukon/score.json
+      yukon_evaluation: ${{ inputs.yukon_evaluation }}
+      yukon_accepted_results: ${{ inputs.yukon_accepted_results }}
+    secrets:
+      VERIFIER_CHECKOUT_TOKEN: ${{ secrets.VERIFIER_CHECKOUT_TOKEN }}
+
+  metrics:
+    name: Export accepted PIR bounds
+    needs: [verify]
+    env:
+      LLMV_EXPECTED_INTAKE: ${{ needs.verify.outputs.intake_sha256 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - name: Bootstrap trusted artifact transfer before wheel download
+        env:
+          LLMV_TRANSFER_HELPER: ${{ needs.verify.outputs.helper_base64 }}
+          LLMV_TRANSFER_SHA256: ${{ needs.verify.outputs.helper_sha256 }}
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import base64, hashlib, os
+          from pathlib import Path
+          encoded = os.environ["LLMV_TRANSFER_HELPER"]
+          if not encoded or len(encoded) > 87384:
+              raise SystemExit("Invalid transfer helper size")
+          data = base64.b64decode(encoded, validate=True)
+          if len(data) > 65536 or hashlib.sha256(data).hexdigest() != os.environ["LLMV_TRANSFER_SHA256"]:
+              raise SystemExit("Invalid transfer helper digest")
+          root = Path(os.environ["GITHUB_WORKSPACE"]) / ".llmv-artifact-transfer"
+          root.mkdir()
+          with (root / "transfer.py").open("xb") as target:
+              target.write(data)
+          PY
+          python3 -I "$GITHUB_WORKSPACE/.llmv-artifact-transfer/transfer.py" install-action
+      - name: Download and verify immutable phase artifacts
+        uses: ./.llmv-artifact-transfer
+        timeout-minutes: 4
+        env:
+          LLMV_ARTIFACTS: >-
+            [
+              {"artifact":${{ needs.verify.outputs.package_artifact }},"path":"wheel"},
+              {"artifact":${{ needs.verify.outputs.dossier_artifact }},"path":"dossier"}
+            ]
+      - name: Use the same verifier wheel and verified dossier
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/llmv-env"
+          "$RUNNER_TEMP/llmv-env/bin/python" -m pip install --no-index --no-deps "$RUNNER_TEMP"/wheel/*.whl
+          "$RUNNER_TEMP/llmv-env/bin/python" export_metrics.py --dossier "$RUNNER_TEMP/dossier/dossier.json" --out "$RUNNER_TEMP/pir-score/.yukon/score.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: pir-score
+          path: ${{ runner.temp }}/pir-score/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
