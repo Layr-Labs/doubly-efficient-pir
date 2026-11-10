@@ -91,7 +91,7 @@ Declare all of the following:
 
 | Symbol | Resource | Accounting rule |
 |---|---|---|
-| $S(n)$ | Server storage | $\max_j|D'_j|$ bits, including persistent metadata, keys, and auxiliary state; also report $|D'_1|+|D'_2|$ |
+| $S(n)$ | Server storage | $\max_j \lvert D'_j \rvert$ bits, including persistent metadata, keys, and auxiliary state; also report $\lvert D'_1 \rvert + \lvert D'_2 \rvert$ |
 | $T(n)$ | Server probes (**scored**) | Total bit probes made by both servers to preprocessed and other database-dependent memory per query |
 | $C(n)$ | Communication | Total bits sent in $q_1,q_2,a_1,a_2$, including headers and any setup information sent per query |
 | $P(n)$ | Preprocessing | Total bit operations for both servers' setup, including generating every persistent table and parameter |
