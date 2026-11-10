@@ -1,15 +1,18 @@
-# Scored reference: finite-difference two-server PIR
+# Finite-difference two-server PIR: retaining the logarithmic factor
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This submission uses the challenge starter's Henzinger–Ragavan homogeneous
+multilinear encoding and finite-difference retrieval protocol unchanged. It claims
+no new construction and no improvement over that paper's asymptotic entropy
+exponent. Its contribution is a tighter supported rational upper envelope than
+the starter's conservative 41/50: retaining a logarithmic factor yields
+$T=O(n^{1079/1330}\log_2 n)$, whose growth index is **1079/1330 ≈ 0.8112781954887218**.
+The full argument is supplied below, including correctness, privacy and the
+joint bit-operation bounds. This is an upper bound index, not a tight exponent
+or a claim of accepted verifier status. The source is the repository starter,
+not an independently invented protocol.
 
 ## 1. Public parameters and representations
 
@@ -156,19 +159,32 @@ The binomial theorem yields
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
  =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+Here is a stronger exact integer certificate (line breaks in the displayed
+integers are only typography):
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+```text
+3^665 = 193034257116813465350415306746516837350333763798962117430788985740786485136987943002905988649011085058426719117038711696606024631330152759176330399379617346789616335692978372064681236597226671488585092334981423081811727458166457361300251189808300631437024118571790058070714566731059066970852059271394655662607817543843
+2^1054 = 193025830561934107162947985381047541665608072055952185017491682078771915023799273387871154500424503798663213600460826789274033295999330021731389427128542432710187362934652673115221889249890533772697227171395058697282798274445240687006095271729621464100656563293799180557568945517759802372156455525060659659679134121984
+```
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
+These identities can be checked by binary repeated squaring with ordinary
+integer multiplication. Comparing the two positive integers gives
+$3^{665}>2^{1054}$. Hence
+$\log_2 3>1054/665$, and
+
+$$\log_2(4/3^{3/4})=2-\tfrac34\log_2 3
+ <2-\frac{3\cdot1054}{4\cdot665}=\frac{1079}{1330}.$$
+
+Writing $a=1079/1330$, this yields
+
+$$V<2^{am}<(2mn)^a=O(n^a(\log n)^a)
+ =O(n^a\log n).\tag{4}$$
+
+The last inequality uses $\log_2 n\ge1$ for $n\ge2$. We retain this
+logarithmic factor instead of absorbing it into a larger power of $n$.
 All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+The elementary rational estimate is conservative: no claim of tightness or
+improvement over the published entropy exponent is made.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -239,12 +255,12 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^{1079/1330}\log_2 n$ | $1079/1330$ |
 | $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
+| $C$, total query and reply bits | $n^{1079/1330}\log_2 n$ | $1079/1330$ |
 | $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $U$, both servers' online bit operations | $n^{1079/1330}(\log_2 n)^5$ | $1079/1330$ |
+| $L$, all client bit operations per request | $n^{1079/1330}(\log_2 n)^5$ | $1079/1330$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
@@ -253,9 +269,9 @@ $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
+The storage envelope is within $O(n\log^2 n)$, and $1079/1330<9/10$ for C, U and L;
 $P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+$1079/1330$ if all claims are accepted. No constant-probe milestone is claimed.
