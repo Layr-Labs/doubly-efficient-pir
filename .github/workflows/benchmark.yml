@@ -67,6 +67,8 @@ jobs:
       yukon_evaluation: ${{ inputs.yukon_evaluation }}
       yukon_accepted_results: ${{ inputs.yukon_accepted_results }}
     secrets:
+      # Required even when the value exists only in the scoring environment.
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       VERIFIER_CHECKOUT_TOKEN: ${{ secrets.VERIFIER_CHECKOUT_TOKEN }}
 
   metrics:
