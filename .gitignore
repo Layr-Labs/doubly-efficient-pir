@@ -1,0 +1,7 @@
+.venv/
+.yukon/
+.work/
+__pycache__/
+*.pyc
+.verifier-source/
+.llmv-artifact-transfer/
