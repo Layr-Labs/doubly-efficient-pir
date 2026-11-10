@@ -98,7 +98,7 @@ Declare all of the following:
 | $U(n)$ | Online server computation | Sum of both servers' bit operations per query, including addressing and response generation |
 | $L(n)$ | Client computation | Client query generation, local work, and reconstruction, in bit operations; mandatory disclosure, initially unscored |
 
-**Admission budgets:** $S(n)=O(n\log^2 n)$ per server; $C(n)=O(n^{0.9}\operatorname{polylog}n)$; $U(n)=O(n^{0.9}\operatorname{polylog}n)$; $P(n)=O(n^3\operatorname{polylog}n)$; $L(n)=O(n^{0.9}\operatorname{polylog}n)$. These fixed exponent caps are challenge requirements, **not claims from any reference paper**. Big-O factors may not be used to disguise an unbounded exponent. If they exclude promising constructions, create a separately versioned track instead of weakening the running policy silently.
+**Admission budgets:** $S(n)=O(n\log^2 n)$ per server; $C(n)=O(n^{0.9}\mathrm{polylog}n)$; $U(n)=O(n^{0.9}\mathrm{polylog}n)$; $P(n)=O(n^3\mathrm{polylog}n)$; $L(n)=O(n^{0.9}\mathrm{polylog}n)$. These fixed exponent caps are challenge requirements, **not claims from any reference paper**. Big-O factors may not be used to disguise an unbounded exponent. If they exclude promising constructions, create a separately versioned track instead of weakening the running policy silently.
 
 These budgets concern **asymptotic guarantees**. In particular, an $O(n\log^2n)$ upper bound does not guarantee practical storage for particular $n$ or constrain hidden constants; implementations may additionally use fixed-size caps in a separate benchmark track.
 

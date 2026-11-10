@@ -205,7 +205,7 @@ $n\ge2$ and the binomial table is computed once. Thus both servers' complete
 setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
 constructing and copying both output tables, and releasing the original database.
 No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\operatorname{poly}(m))$ bits and is discarded; each final table is
+$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
 $2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
 
 **Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
@@ -215,21 +215,21 @@ vector, counters, and producing $q_j+e$. One table probe returns one bit, which
 is appended to the reply. Accounting conservatively for parameter computation,
 reply buffering, indexing, and loop operations gives total server bit work
 $O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\operatorname{poly}(m))$ bits with buffered messages; it contains no
+$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
 precomputed database-dependent information and is created and discarded within
 the query. The persistent data remains only the table. The query length is $m$,
 and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
 
 **Client.** Query generation, unranking, and random-bit generation use
 $O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\operatorname{supp}(e)$ is a
+and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
 subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
 which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
 most $O(m)$ such updates per reply bit, and counters and scratch addressing
 have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
 operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
 Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\operatorname{poly}(m))$ bits if buffered,
+$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
 and is discarded afterward. Both server and client bounds are worst case,
 including every randomness branch; none is an amortized bound.
 
@@ -254,7 +254,7 @@ no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
 The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\operatorname{polylog}n)$. All six bounds
+$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
