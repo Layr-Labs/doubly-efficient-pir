@@ -1,0 +1,96 @@
+/- Integer-numerator reduction modulo three and correctness using only the two-tail replies. Resource bounds and efficient implementations remain in proof.md. -/
+module
+public import PIRSupport
+
+@[expose] public section
+
+open scoped BigOperators
+open Finset
+
+namespace PIRReduction
+open PIRQuadratic PIRConcrete PIRSupport
+
+instance tails_decidable {n : ℕ} (k : ℕ) : DecidablePred (tails (n := n) k) :=
+  fun u => inferInstanceAs (Decidable (weight u ≤ k ∨ n - k + 1 ≤ weight u))
+
+def zsign (a : Bit) : ℤ := if a = 0 then 1 else -1
+
+theorem zsign_rat (a : Bit) : (zsign a : ℚ) = qsign a := by
+  unfold zsign qsign
+  split_ifs <;> norm_num
+
+theorem zsign_field (a : Bit) : (zsign a : ZMod 3) = sign a := by
+  unfold zsign sign
+  split_ifs <;> simp
+
+def numerator (l : ℕ) (u : Fin (4 * l + 2) → Bit) : ℤ :=
+  ∑ v, integer_lift l (weight v) * zsign (dot u v)
+
+theorem numerator_rat (l : ℕ) (u : Fin (4 * l + 2) → Bit) :
+    (numerator l u : ℚ) = (4 : ℚ) ^ l *
+      raw_fourier (fun v => rational_product l (weight v)) u := by
+  unfold numerator raw_fourier
+  push_cast
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro v hv
+  rw [zsign_rat, ← integer_lift_spec l (weight v) (weight_le v)]
+  ring
+
+theorem numerator_zero (l : ℕ) (u : Fin (4 * l + 2) → Bit) (hu : ¬ tails l u) :
+    numerator l u = 0 := by
+  have hs := rational_product_supported (n := 4 * l + 2) l u hu
+  have hh := numerator_rat l u
+  rw [hs, mul_zero] at hh
+  exact_mod_cast hh
+
+theorem coefficient_formula (l : ℕ) (u : Fin (4 * l + 2) → Bit) :
+    ordinary_fourier (field_decoder l) u =
+      (Fintype.card (Fin (4 * l + 2) → Bit) : ZMod 3)⁻¹ *
+        ((4 : ZMod 3) ^ l)⁻¹ * (numerator l u : ZMod 3) := by
+  unfold ordinary_fourier field_decoder numerator
+  push_cast
+  simp only [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro v hv
+  rw [zsign_field]
+  ring
+
+theorem coefficient_zero (l : ℕ) (u : Fin (4 * l + 2) → Bit) (hu : ¬ tails l u) :
+    ordinary_fourier (field_decoder l) u = 0 := by
+  rw [coefficient_formula, numerator_zero l u hu]
+  simp
+
+def offsets (l : ℕ) : Finset (Fin (4 * l + 2) → Bit) :=
+  Finset.univ.filter (tails l)
+
+def recover_on {n : ℕ} (s : Finset (Fin n → Bit))
+    (db c : (Fin n → Bit) → ZMod 3) (r i : Fin n → Bit) : ZMod 3 :=
+  2 * ∑ u ∈ s, c u * (sign (quadratic (r + i + u)) * server0 db (r + u) +
+    sign (quadratic (r + u) + quadratic i) * server1 db (r + i + u))
+
+theorem recover_offsets_eq (l : ℕ)
+    (db c : (Fin (4 * l + 2) → Bit) → ZMod 3) (r i : Fin (4 * l + 2) → Bit)
+    (hc : ∀ u, ¬ tails l u → c u = 0) :
+    recover_on (offsets l) db c r i = recover db c r i := by
+  unfold recover_on recover offsets
+  congr 1
+  apply Finset.sum_subset (Finset.filter_subset _ _)
+  intro u hu hnot
+  have hout : ¬ tails l u := by
+    intro h
+    exact hnot (Finset.mem_filter.mpr ⟨Finset.mem_univ u, h⟩)
+  rw [hc u hout, zero_mul]
+
+theorem concrete_tail_protocol_correct (l : ℕ)
+    (db : (Fin (4 * l + 2) → Bit) → ZMod 3) (r i : Fin (4 * l + 2) → Bit) :
+    recover_on (offsets l) db (ordinary_fourier (field_decoder l)) r i = db i := by
+  rw [recover_offsets_eq l db _ r i (coefficient_zero l)]
+  exact concrete_full_sum_correct l db r i
+
+theorem complete_view_independent {n : ℕ} {α : Type*} [DecidableEq α]
+    (view : (Fin n → Bit) → α) (i j : Fin n → Bit) (a : α) :
+    Fintype.card {r // view (r + i) = a} = Fintype.card {r // view (r + j) = a} := by
+  exact (complete_view_counts view i a).trans (complete_view_counts view j a).symm
+
+end PIRReduction
