@@ -1,71 +1,227 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "128-value tuple probes with complete pruned64 fallbacks",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit DB and index i in [n], the uniform single-round stateless-client two-physical-server fixed-F3 Fourier protocol in proof.md Section9, packing.md, wide.md and wider.md has perfect correctness and perfect COMPLETE one-server-view privacy without assumptions, hints or secret setup. Choose least L with 4*16^L>=n. Retain packing.md's exact guarded list A using OLD16 reference prices, parent-on-tie generic plans and the reference communication guard. Build only A's zero-padded original-index slices. Level h has N_h=4*16^h,d_h=4h+2 and F_(t,b)(x)=sum_v DB_b[v]*(-1)^(Q(x+v)+tQ(v)) over F3, Q(x)=sum_(j<=k)x_j*x_k over F2. h0 stores8 bits; h1 retains the pruned64 component. At h>=2 each physical128 group stores two complete pruned64 states and its entire actual beneficial128-subset catalog, H<=8346848, without padding or an extra global copy. Every candidate coefficient/catalog/price/frame length, plans and guard are regenerated in charged setup and EVERY request by EVERY participant. Independent fresh block masks give r_b,r_b+z_b, target only in its unique block, using i-1. h2 enumerates all8 rest groups ONCE; h>=3 uses rest7 tails. Direct128 codes are used iff cheaper than two64 callbacks, otherwise both complete local64 algorithms answer, with their direct64 or four pruned16 branches. All stored reads are separate bit probes. Decode physical tuples, permute and reencode fixed-width LOGICAL radix frames including zero bits, without headers/markers/padding. The client consumes every reply bit and reconstructs its target with cached signs, scalar at h0. All states, variable strides/offsets, full addresses, copies/arithmetic, scratch, codecs and I/O are charged. Privacy covers the entire physical-server bundle. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(81127812445913287/100000000000000000)) for all sufficiently large n, jointly with all other five resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 81127812445913287/100000000000000000. All persistent states, input/output representations, address generation, setup, auxiliary state and temporary computation are charged as proved in proof.md under the protected challenge rules; constants are independent of DB, i and coins.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "81127812445913287",
+        "denominator": "100000000000000000"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "formal.md",
+        "formal/PIRFormal.lean",
+        "formal/PIRQuadratic.lean",
+        "formal/PIRConcrete.lean",
+        "formal/PIRSupport.lean",
+        "formal/PIRReduction.lean",
+        "formal/Audit.lean",
+        "formal/PIRGrowth.lean",
+        "formal/PIRVolume.lean",
+        "formal/PIRResources.lean",
+        "formal/PIRStreaming.lean",
+        "formal/PIRCounter.lean",
+        "formal/PIRKrawtchouk.lean",
+        "formal/PIRTraversal.lean",
+        "formal/PIRPruned.lean",
+        "formal/PIRPricedBlocks.lean",
+        "formal/PIRPacked.lean",
+        "packing.md",
+        "formal/PIRRadix.lean",
+        "formal/PIRDense.lean",
+        "formal/PIRTailored.lean",
+        "formal/PIRWirePlan.lean",
+        "wide.md",
+        "formal/PIRWide.lean",
+        "formal/PIRWidePruned.lean",
+        "wider.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit DB and index i in [n], the uniform single-round stateless-client two-physical-server fixed-F3 Fourier protocol in proof.md Section9, packing.md, wide.md and wider.md has perfect correctness and perfect COMPLETE one-server-view privacy without assumptions, hints or secret setup. Choose least L with 4*16^L>=n. Retain packing.md's exact guarded list A using OLD16 reference prices, parent-on-tie generic plans and the reference communication guard. Build only A's zero-padded original-index slices. Level h has N_h=4*16^h,d_h=4h+2 and F_(t,b)(x)=sum_v DB_b[v]*(-1)^(Q(x+v)+tQ(v)) over F3, Q(x)=sum_(j<=k)x_j*x_k over F2. h0 stores8 bits; h1 retains the pruned64 component. At h>=2 each physical128 group stores two complete pruned64 states and its entire actual beneficial128-subset catalog, H<=8346848, without padding or an extra global copy. Every candidate coefficient/catalog/price/frame length, plans and guard are regenerated in charged setup and EVERY request by EVERY participant. Independent fresh block masks give r_b,r_b+z_b, target only in its unique block, using i-1. h2 enumerates all8 rest groups ONCE; h>=3 uses rest7 tails. Direct128 codes are used iff cheaper than two64 callbacks, otherwise both complete local64 algorithms answer, with their direct64 or four pruned16 branches. All stored reads are separate bit probes. Decode physical tuples, permute and reencode fixed-width LOGICAL radix frames including zero bits, without headers/markers/padding. The client consumes every reply bit and reconstructs its target with cached signs, scalar at h0. All states, variable strides/offsets, full addresses, copies/arithmetic, scratch, codecs and I/O are charged. Privacy covers the entire physical-server bundle. For this same scheme and parameter choice, maximum persistent server storage in bits, with total storage also analyzed, S(n), has worst-case upper bound O(n) for all sufficiently large n, jointly with all other five resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All persistent states, input/output representations, address generation, setup, auxiliary state and temporary computation are charged as proved in proof.md under the protected challenge rules; constants are independent of DB, i and coins.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "formal.md",
+        "formal/PIRFormal.lean",
+        "formal/PIRQuadratic.lean",
+        "formal/PIRConcrete.lean",
+        "formal/PIRSupport.lean",
+        "formal/PIRReduction.lean",
+        "formal/Audit.lean",
+        "formal/PIRGrowth.lean",
+        "formal/PIRVolume.lean",
+        "formal/PIRResources.lean",
+        "formal/PIRStreaming.lean",
+        "formal/PIRCounter.lean",
+        "formal/PIRKrawtchouk.lean",
+        "formal/PIRTraversal.lean",
+        "formal/PIRPruned.lean",
+        "formal/PIRPricedBlocks.lean",
+        "formal/PIRPacked.lean",
+        "packing.md",
+        "formal/PIRRadix.lean",
+        "formal/PIRDense.lean",
+        "formal/PIRTailored.lean",
+        "formal/PIRWirePlan.lean",
+        "wide.md",
+        "formal/PIRWide.lean",
+        "formal/PIRWidePruned.lean",
+        "wider.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit DB and index i in [n], the uniform single-round stateless-client two-physical-server fixed-F3 Fourier protocol in proof.md Section9, packing.md, wide.md and wider.md has perfect correctness and perfect COMPLETE one-server-view privacy without assumptions, hints or secret setup. Choose least L with 4*16^L>=n. Retain packing.md's exact guarded list A using OLD16 reference prices, parent-on-tie generic plans and the reference communication guard. Build only A's zero-padded original-index slices. Level h has N_h=4*16^h,d_h=4h+2 and F_(t,b)(x)=sum_v DB_b[v]*(-1)^(Q(x+v)+tQ(v)) over F3, Q(x)=sum_(j<=k)x_j*x_k over F2. h0 stores8 bits; h1 retains the pruned64 component. At h>=2 each physical128 group stores two complete pruned64 states and its entire actual beneficial128-subset catalog, H<=8346848, without padding or an extra global copy. Every candidate coefficient/catalog/price/frame length, plans and guard are regenerated in charged setup and EVERY request by EVERY participant. Independent fresh block masks give r_b,r_b+z_b, target only in its unique block, using i-1. h2 enumerates all8 rest groups ONCE; h>=3 uses rest7 tails. Direct128 codes are used iff cheaper than two64 callbacks, otherwise both complete local64 algorithms answer, with their direct64 or four pruned16 branches. All stored reads are separate bit probes. Decode physical tuples, permute and reencode fixed-width LOGICAL radix frames including zero bits, without headers/markers/padding. The client consumes every reply bit and reconstructs its target with cached signs, scalar at h0. All states, variable strides/offsets, full addresses, copies/arithmetic, scratch, codecs and I/O are charged. Privacy covers the entire physical-server bundle. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(81127812445913287/100000000000000000)) for all sufficiently large n, jointly with all other five resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 81127812445913287/100000000000000000. All persistent states, input/output representations, address generation, setup, auxiliary state and temporary computation are charged as proved in proof.md under the protected challenge rules; constants are independent of DB, i and coins.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "81127812445913287",
+        "denominator": "100000000000000000"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "formal.md",
+        "formal/PIRFormal.lean",
+        "formal/PIRQuadratic.lean",
+        "formal/PIRConcrete.lean",
+        "formal/PIRSupport.lean",
+        "formal/PIRReduction.lean",
+        "formal/Audit.lean",
+        "formal/PIRGrowth.lean",
+        "formal/PIRVolume.lean",
+        "formal/PIRResources.lean",
+        "formal/PIRStreaming.lean",
+        "formal/PIRCounter.lean",
+        "formal/PIRKrawtchouk.lean",
+        "formal/PIRTraversal.lean",
+        "formal/PIRPruned.lean",
+        "formal/PIRPricedBlocks.lean",
+        "formal/PIRPacked.lean",
+        "packing.md",
+        "formal/PIRRadix.lean",
+        "formal/PIRDense.lean",
+        "formal/PIRTailored.lean",
+        "formal/PIRWirePlan.lean",
+        "wide.md",
+        "formal/PIRWide.lean",
+        "formal/PIRWidePruned.lean",
+        "wider.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit DB and index i in [n], the uniform single-round stateless-client two-physical-server fixed-F3 Fourier protocol in proof.md Section9, packing.md, wide.md and wider.md has perfect correctness and perfect COMPLETE one-server-view privacy without assumptions, hints or secret setup. Choose least L with 4*16^L>=n. Retain packing.md's exact guarded list A using OLD16 reference prices, parent-on-tie generic plans and the reference communication guard. Build only A's zero-padded original-index slices. Level h has N_h=4*16^h,d_h=4h+2 and F_(t,b)(x)=sum_v DB_b[v]*(-1)^(Q(x+v)+tQ(v)) over F3, Q(x)=sum_(j<=k)x_j*x_k over F2. h0 stores8 bits; h1 retains the pruned64 component. At h>=2 each physical128 group stores two complete pruned64 states and its entire actual beneficial128-subset catalog, H<=8346848, without padding or an extra global copy. Every candidate coefficient/catalog/price/frame length, plans and guard are regenerated in charged setup and EVERY request by EVERY participant. Independent fresh block masks give r_b,r_b+z_b, target only in its unique block, using i-1. h2 enumerates all8 rest groups ONCE; h>=3 uses rest7 tails. Direct128 codes are used iff cheaper than two64 callbacks, otherwise both complete local64 algorithms answer, with their direct64 or four pruned16 branches. All stored reads are separate bit probes. Decode physical tuples, permute and reencode fixed-width LOGICAL radix frames including zero bits, without headers/markers/padding. The client consumes every reply bit and reconstructs its target with cached signs, scalar at h0. All states, variable strides/offsets, full addresses, copies/arithmetic, scratch, codecs and I/O are charged. Privacy covers the entire physical-server bundle. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n*(log2 n)^(11/10)) for all sufficiently large n, jointly with all other five resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All persistent states, input/output representations, address generation, setup, auxiliary state and temporary computation are charged as proved in proof.md under the protected challenge rules; constants are independent of DB, i and coins.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "formal.md",
+        "formal/PIRFormal.lean",
+        "formal/PIRQuadratic.lean",
+        "formal/PIRConcrete.lean",
+        "formal/PIRSupport.lean",
+        "formal/PIRReduction.lean",
+        "formal/Audit.lean",
+        "formal/PIRGrowth.lean",
+        "formal/PIRVolume.lean",
+        "formal/PIRResources.lean",
+        "formal/PIRStreaming.lean",
+        "formal/PIRCounter.lean",
+        "formal/PIRKrawtchouk.lean",
+        "formal/PIRTraversal.lean",
+        "formal/PIRPruned.lean",
+        "formal/PIRPricedBlocks.lean",
+        "formal/PIRPacked.lean",
+        "packing.md",
+        "formal/PIRRadix.lean",
+        "formal/PIRDense.lean",
+        "formal/PIRTailored.lean",
+        "formal/PIRWirePlan.lean",
+        "wide.md",
+        "formal/PIRWide.lean",
+        "formal/PIRWidePruned.lean",
+        "wider.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit DB and index i in [n], the uniform single-round stateless-client two-physical-server fixed-F3 Fourier protocol in proof.md Section9, packing.md, wide.md and wider.md has perfect correctness and perfect COMPLETE one-server-view privacy without assumptions, hints or secret setup. Choose least L with 4*16^L>=n. Retain packing.md's exact guarded list A using OLD16 reference prices, parent-on-tie generic plans and the reference communication guard. Build only A's zero-padded original-index slices. Level h has N_h=4*16^h,d_h=4h+2 and F_(t,b)(x)=sum_v DB_b[v]*(-1)^(Q(x+v)+tQ(v)) over F3, Q(x)=sum_(j<=k)x_j*x_k over F2. h0 stores8 bits; h1 retains the pruned64 component. At h>=2 each physical128 group stores two complete pruned64 states and its entire actual beneficial128-subset catalog, H<=8346848, without padding or an extra global copy. Every candidate coefficient/catalog/price/frame length, plans and guard are regenerated in charged setup and EVERY request by EVERY participant. Independent fresh block masks give r_b,r_b+z_b, target only in its unique block, using i-1. h2 enumerates all8 rest groups ONCE; h>=3 uses rest7 tails. Direct128 codes are used iff cheaper than two64 callbacks, otherwise both complete local64 algorithms answer, with their direct64 or four pruned16 branches. All stored reads are separate bit probes. Decode physical tuples, permute and reencode fixed-width LOGICAL radix frames including zero bits, without headers/markers/padding. The client consumes every reply bit and reconstructs its target with cached signs, scalar at h0. All states, variable strides/offsets, full addresses, copies/arithmetic, scratch, codecs and I/O are charged. Privacy covers the entire physical-server bundle. For this same scheme and parameter choice, total online bit operations by both servers including addressing and response generation, U(n), has worst-case upper bound O(n^(81127812445913287/100000000000000000)) for all sufficiently large n, jointly with all other five resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 81127812445913287/100000000000000000. All persistent states, input/output representations, address generation, setup, auxiliary state and temporary computation are charged as proved in proof.md under the protected challenge rules; constants are independent of DB, i and coins.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "81127812445913287",
+        "denominator": "100000000000000000"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "formal.md",
+        "formal/PIRFormal.lean",
+        "formal/PIRQuadratic.lean",
+        "formal/PIRConcrete.lean",
+        "formal/PIRSupport.lean",
+        "formal/PIRReduction.lean",
+        "formal/Audit.lean",
+        "formal/PIRGrowth.lean",
+        "formal/PIRVolume.lean",
+        "formal/PIRResources.lean",
+        "formal/PIRStreaming.lean",
+        "formal/PIRCounter.lean",
+        "formal/PIRKrawtchouk.lean",
+        "formal/PIRTraversal.lean",
+        "formal/PIRPruned.lean",
+        "formal/PIRPricedBlocks.lean",
+        "formal/PIRPacked.lean",
+        "packing.md",
+        "formal/PIRRadix.lean",
+        "formal/PIRDense.lean",
+        "formal/PIRTailored.lean",
+        "formal/PIRWirePlan.lean",
+        "wide.md",
+        "formal/PIRWide.lean",
+        "formal/PIRWidePruned.lean",
+        "wider.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit DB and index i in [n], the uniform single-round stateless-client two-physical-server fixed-F3 Fourier protocol in proof.md Section9, packing.md, wide.md and wider.md has perfect correctness and perfect COMPLETE one-server-view privacy without assumptions, hints or secret setup. Choose least L with 4*16^L>=n. Retain packing.md's exact guarded list A using OLD16 reference prices, parent-on-tie generic plans and the reference communication guard. Build only A's zero-padded original-index slices. Level h has N_h=4*16^h,d_h=4h+2 and F_(t,b)(x)=sum_v DB_b[v]*(-1)^(Q(x+v)+tQ(v)) over F3, Q(x)=sum_(j<=k)x_j*x_k over F2. h0 stores8 bits; h1 retains the pruned64 component. At h>=2 each physical128 group stores two complete pruned64 states and its entire actual beneficial128-subset catalog, H<=8346848, without padding or an extra global copy. Every candidate coefficient/catalog/price/frame length, plans and guard are regenerated in charged setup and EVERY request by EVERY participant. Independent fresh block masks give r_b,r_b+z_b, target only in its unique block, using i-1. h2 enumerates all8 rest groups ONCE; h>=3 uses rest7 tails. Direct128 codes are used iff cheaper than two64 callbacks, otherwise both complete local64 algorithms answer, with their direct64 or four pruned16 branches. All stored reads are separate bit probes. Decode physical tuples, permute and reencode fixed-width LOGICAL radix frames including zero bits, without headers/markers/padding. The client consumes every reply bit and reconstructs its target with cached signs, scalar at h0. All states, variable strides/offsets, full addresses, copies/arithmetic, scratch, codecs and I/O are charged. Privacy covers the entire physical-server bundle. For this same scheme and parameter choice, total client query-generation, coefficient-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(81127812445913287/100000000000000000)) for all sufficiently large n, jointly with all other five resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 81127812445913287/100000000000000000. All persistent states, input/output representations, address generation, setup, auxiliary state and temporary computation are charged as proved in proof.md under the protected challenge rules; constants are independent of DB, i and coins.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "81127812445913287",
+        "denominator": "100000000000000000"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "formal.md",
+        "formal/PIRFormal.lean",
+        "formal/PIRQuadratic.lean",
+        "formal/PIRConcrete.lean",
+        "formal/PIRSupport.lean",
+        "formal/PIRReduction.lean",
+        "formal/Audit.lean",
+        "formal/PIRGrowth.lean",
+        "formal/PIRVolume.lean",
+        "formal/PIRResources.lean",
+        "formal/PIRStreaming.lean",
+        "formal/PIRCounter.lean",
+        "formal/PIRKrawtchouk.lean",
+        "formal/PIRTraversal.lean",
+        "formal/PIRPruned.lean",
+        "formal/PIRPricedBlocks.lean",
+        "formal/PIRPacked.lean",
+        "packing.md",
+        "formal/PIRRadix.lean",
+        "formal/PIRDense.lean",
+        "formal/PIRTailored.lean",
+        "formal/PIRWirePlan.lean",
+        "wide.md",
+        "formal/PIRWide.lean",
+        "formal/PIRWidePruned.lean",
+        "wider.md"
       ]
     }
   ],
