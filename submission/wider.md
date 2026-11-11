@@ -1,0 +1,519 @@
+# Complete final hybrid protocol
+
+Use packing.md's unchanged OLD16 guarded list. Read the definitions in order:
+128 SMALL state/callbacks, binary h0 leaves, bounded mixed wire/client,
+guarded1024 BIG selection, then FINAL BIG inner-field pruning. The last
+section changes only BIG persistent fields/offsets; mode choice, queries,
+branches and complete replies remain identical. Earlier full-inner states
+and unchunked/cache/setup expressions are reference facts. No reference
+array is additionally stored. wide.md supplies the local64 facts.
+
+## Uniform larger codes and actual state
+
+At h>=2 put d=4h+2 and split u=128a+x, x<128. At rest weight t form an
+8-bit pattern m with bit j=A_h(t+j), j=0..7, where A_h is actual active
+coefficient membership. Let X_m={x<128:bit(m,weight_7(x))=1} and
+k=|X_m|=sum_j binom(7,j)bit(m,j). Write b_64(m7) for wide.md's exact local64
+price, min(its four16 costs,its direct width). Define
+
+    c(m)=b_64(m mod128)+b_64(floor(m/2) mod128),
+    w(k)=ceil(log2(3^k)), w(0)=0,
+    b_128(m)=min(c(m),w(k)).
+
+Split x=64z+y with z=0,1 and y<64. Its two local64 patterns are exactly
+m mod128 and floor(m/2) mod128, so c(m) is their total read/frame cost.
+Use the direct128 branch iff w(k)<c(m); ties use both64 callbacks.
+PIRWider.price_le certifies the comparison. The general radix inverse
+recovers every canonical field tuple; width_spec bounds it by w(k) bits,
+and width_cap gives at most203 bits through128 values. All integer/digit
+operations and copies use fixed-size circuits, not unbounded unit-cost words.
+
+For every candidate h>=2 enumerate t=0..d-7 and q_low=0..127. For direct
+patterns form Y={q_low XOR x:x in X_m}, deduplicate/sort by sum_(y in Y)2^y,
+and assign width w(|Y|) and cumulative offset. Call this catalog D_h^128.
+Store its COMPLETE union in EVERY physical128 group, never a subset chosen
+by physical rest weight or half. XOR is injective, preserves cardinality and
+stays below128. PIRWider proves actual coverage/subset, at most256*128=32768
+universal masks and at most6651904 code bits J_h. These safe bounds do not
+require trusting an external enumeration. Each code orders its physical tuple
+by increasing position; physical order is decoded then permuted for the wire.
+
+Only128 FALLBACK callbacks can reach the old64 fields. Generate new unions
+for h>=2 as follows. For each actual t=0..d-7 with outer branch fallback,
+and each logical half z=0,1, put t64=t+z. If its inner64 branch is direct,
+add all64 low-query translations of its subset to D_h^64*. Otherwise loop
+logical16 middle w<4: a child size1/2 sets a raw flag, and size>2 adds all16
+translations to E_h*. Deduplicate/sort both unions with NEW cumulative offsets.
+Do not assume E_h* is always empty: some abstract8-bit patterns require its
+codes. This construction handles all actual patterns without that assumption.
+
+EVERY physical64 half stores the SAME D_h^64* and child layout, and EVERY
+physical16 child uses the SAME raw/E_h* union. Query bit6 can translate either
+logical half into either physical half, and bits4/5 do the same for middles;
+pruning separately by physical position or rest weight would be wrong.
+Let R_h*=32 iff the reachable raw flag is set, otherwise0. Define
+
+    J_h*=R_h*+bits(E_h*),   K_h=4J_h*+bits(D_h^64*).
+
+A nonempty small reachable fallback implies R_h*=32. Each larger child code
+and each direct64 code is present by the respective union definition.
+PIRWiderPruned proves all three coverage facts. Since t+z<=d-6, these are
+subsets of the older64 reference catalogs; any new raw witness also sets the
+old raw flag. Thus J_h*<=old J_h and K_h<=old H_h^64, formally checked.
+
+Each physical128 group stores two such reachable64 field sets, then exactly
+its unchanged D_h^128 codes. Each half has four child states (R_h* raw bits
+then E_h* codes) followed by D_h^64* codes. Its actual stride is
+H_h=2K_h+J_h<=the complete-child reference stride<=8346848<2^23.
+No ADDITIONAL old state, raw array, uncompressed table or padding survives.
+A zero-length child/half has no fields and is never used for a nonempty read;
+coverage proves availability, and the algorithm never divides by a stride.
+
+For h>=2, F_h=H_h*8*16^(h-2). h1/0 retain the OLD832/8-bit states; the new
+outer-pruning sets are not substituted into those lower cases. Physical
+bases B_b=sum preceding F_h differ from logical capacity prefixes. The SAME
+O(d)-bit public header is retained; new metadata is regenerated. Generic
+child/half/group/block/list comparisons prove pointwise storage nonincrease
+against the complete-child128 representation. The inherited4F_h<=260839N_h
+and cells(A)<=N_L<16n give linear per-server storage; combined state is twice
+that amount. No claim of improvement against all older representations is made.
+
+All candidate coefficients, OLD16 policy prices, both older component
+catalogs/flags/offsets, new128 and reachable16/64 catalogs/flags/offsets/prices/frame lengths, both plans and
+guard are generated in setup and on EVERY request by EVERY participant.
+There are O(d) rest weights per level and constant128 translations/positions;
+maximum catalog size is a fixed constant independent of n. The reachable
+unions add only two halves/four middles and bounded translations per rest
+weight, still within the same charged polynomial. All sorting,
+deduplication, comparisons, copies, O(d)-bit counts, prefixes and scratch
+indexing fit the existing O(d^5) public budget. No advice or framing oracle
+is free. Generate new reply lengths from the Pascal row on d_h-7 coordinates:
+
+    a_h^128=sum_(t=0)^(d_h-7) binom(d_h-7,t)b_128(m_h(t)) (h>=2).
+
+At h0/1 use the old64 prices2/13. All row counts have O(d) bits; multiply
+by fixed widths and sum within that charged budget. Public lengths need no
+header bits. Discard request metadata after use.
+
+## Actual traversal, reads and complete frames
+
+At h>=3 enumerate rest7 low subsets of weight<=h, followed by complements
+of subsets of weight<=h-1, in the proved subset-tree preorder. They are
+disjoint: the rest dimension is4h-5 and2h<4h-4. At h2 there are only3 rest
+coordinates: the projected tails overlap, so enumerate ALL8 vectors in
+numeric order ONCE. Between consecutive vectors flip each changed coordinate,
+and restore zero afterwards; at most3 changes occur per transition, a fixed
+charged cost. At h1 use wide.md's sole64 group once; h0 uses scalar recovery.
+Every active offset has one unique split and callback. Outside these rest
+ranges the active pattern is empty. Each enumerated group has a raw-tail
+witness x=0 or127; at h2 choose x=0 for rest weight<=2 and127 otherwise.
+The distinct witnesses bound group visits by v_h, including the special cases.
+
+Maintain g=(q>>7) XOR a and G=B_b+H_h*g. On each rest coordinate flip j
+inspect OLD physical g_j, including the query bit, add H_h*2^j if0 or subtract
+if1, then flip physical/logical bits. Return restores them. At most23 shifted
+additions implement the stride. Full copies, materialization, carries/borrows,
+stack/control and scratch indexing are charged O(d*ceil(log2(d+2))^2) per
+edge/group. There is no XOR alignment shortcut or unit-cost large address.
+
+A direct callback looks up Y={(q mod128) XOR x:x in X_m}. Read its w(k)
+individual persistent bits at G+2K_h+offset(Y)+j. Decode the physically
+sorted tuple, permute to logical increasing x, and emit one LOGICAL radix
+frame of exactly w(k) LSB-first bits, including every upper zero bit.
+
+Otherwise loop logical z=0,1. The physical64 half is((q>>6) mod2) XOR z,
+with base B64=G+K_h*physical_half. Use the reference64 BRANCH predicate at
+rest weight t+z and query q mod64, but read the REACHABLE state just defined.
+An inner direct code belongs to D_h^64*; read its fixed bits at
+B64+4J_h*+NEW_offset64+j. Otherwise each logical16 middle w has physical
+child((q>>4) mod4) XOR w and base B16=B64+J_h*physical_child. Size1/2 uses
+raw positions2y,2y+1 with R_h*=32; size>2 reads its E_h* code at
+B16+R_h*+NEW_offset16+j; size0 reads nothing. Use low query q mod16 for its
+physical y translation. Each code is decoded physically and permuted to
+logical order. Every stored bit is separately probed. Half/child base math,
+full copies, lookups, codecs and I/O are charged. No global64 traversal or
+reference array is invoked inside a half. Every reachable field gives the
+same table value, frame order and read count as the complete-child algorithm.
+
+Concatenate public blocks/rest callbacks/halves in that order. h0/1 retain
+their old logical frames. The entire nested template is public from h,t,z
+and active coefficients; no opcode, marker, extra round or alignment padding
+is sent. Known-width binary/radix inversion and append induction parse all
+frames, including empty ones, with all zero bits retained. The client holds
+at most128 decoded field values in constant scratch before its fixed local
+Gray cycle, updating parity/quadratic caches on every single-coordinate flip
+and restoring them. The general proved cache identities apply on all7 local
+and rest coordinates; lower levels use their old64/scalar cases. It reconstructs
+only its target block and consumes ALL nontarget bits from BOTH replies.
+Every input, output, scratch and cache/cursor operation is charged in L.
+
+Splitting old64 rest coordinates into new rest7 plus one middle bit is a
+bijection. Summing c(m) over new groups gives exactly the old64 price: any
+extra child outside the old raw projection has no active offset and costs0.
+At h2 both expansions cover the full rest cube; h1/0 are retained exactly.
+Thus a_h^128<=a_h^64. Callbacks are reordered but every active weighted term
+occurs once. Lossless codes give the same underlying F_t values; commutativity
+of the field sum and the closed pruned reconstruction prove correctness for
+every DB, target and mask, including original-index slicing and zero padding.
+
+## Joint bounds, setup and privacy
+
+Each direct/fallback branch emits exactly as many bits as it probes:
+
+    T=2sum_(h in A)a_h^128<=T_64(A)<=T_16(A)<=4v_L,
+    C=2q(A)+T<=C_64(A)<=C_16(A)<=2(16L+1)d+4v_L.
+
+The selected list is NOT optimized with new prices. Its unchanged guard and
+generic structure give these reference comparisons, cells(A)<=N_L<16n,
+K<=16L+1 and R=sum v_h<=K*v_L; no E(A)<=e_L assumption is used.
+PIRWider checks prices110/925 at levels2/3; pruning leaves them and all
+wire/probe counts unchanged. Setup computes the same selected chirped transforms in temporary contiguous
+arrays. Load each physical128-tuple into fixed scratch, output its two reachable64
+field sets and larger codes sequentially, then discard input and temporary
+representations. Lower levels keep their old setup. Fixed-size tuple work and
+all fields/output bits are charged. Sequential pointers use the within-setup
+ripple schedule, not free full addresses. All public generation is included,
+so P=O(cells(A)d log(d+2)+d^5)=O(n(log2 n)^(11/10)). Bounded component work,
+full nonaligned addresses, codecs, all I/O and regenerated metadata give BOTH
+U,L=O(R*d*ceil(log2(d+2))^2+d^5)=O(v_L*d^4+d^5). The exact strict entropy gap
+absorbs fixed dimension polynomials, proving T,C,U,L=O(n^a) with the same
+rational a. S=O(n) was proved above. No across-request amortization is used.
+
+Setup/layout, branch predicates and all lengths are public or fixed before
+the target is known. Whole query bundles remain a fresh independent uniform
+vector or its translation. Every new address/value, metadata/control/codec
+operation and answer is deterministic from fixed state, public parameters and
+that physical server's entire query. This proves perfect complete-view privacy
+jointly across all blocks, without hints or assumptions. The six bounds hold
+for this SAME uniform stateless single-round protocol on every randomness
+branch, with constants independent of DB, target and coins.
+
+Formal companions prove algebra, reachable-field coverage/subset/storage, widths, catalog and planner
+facts, examples and analytic expressions. Complete physical mapping, regrouping,
+nested framing and links from operations to costs are written proofs here,
+not a fully formal operational bit-RAM. Finite tests are supplementary evidence.
+
+## Final h0 replacement: affine-Hadamard leaves
+
+For a selected h0 capacity4 slice starting at public original-index prefix p,
+let k=min(4,max(0,n-p)). If k=0 retain the reference scalar protocol/state.
+For1<=k<=4 let b_j=DB[p+j], j=0..k-1, and m=k-1. Arithmetic in this section
+is over F2. Set delta_j=b_(j+1)+b_0 for j<m. Define
+H0(r)=dot(delta,r), H1(s)=b_0+dot(delta,s). Server0 stores ONLY H0(r) for
+numeric1<=r<2^m, in increasing order (2^m-1 bits); server1 stores all H1
+entries0..2^m-1 (2^m bits). H0(0)=0 is generated, never stored or probed.
+No padding, raw/F3 copy or persistent difference array exists. Setup uses
+fixed scratch and discards inputs/differences. At k1 server0 stores NOTHING,
+server1 stores b0. Nonempty read branches never access an empty component.
+
+The target's local index j is in[0,k). Its shift z is zero for j=0, otherwise
+the unit vector with coordinate j-1 set. Every nontarget leaf uses shift0.
+Draw an independent uniform m-bit mask r for every leaf, including the
+singleton empty mask if m=0. Queries are r,r+z. If server0's query is0,
+it generates/replies0 without a data-memory read; otherwise it forms FULL
+address B0+r-1 and reads/replies that bit. Server1 forms FULL B1+s and reads/
+replies one bit. Both logical reply digits, including generated0, remain.
+The client consumes both and XORs them for a target leaf. Indeed
+
+    H0(r)+H1(r+z)=b0+dot(delta,z),
+
+which equals b0 if z=0 and b_j if z is the unit vector for j-1. This identity
+holds for every database/mask/target, not merely in distribution. No F3
+weighted sum, quadratic cache or Fourier coefficient is used for this leaf.
+Other targets use the unchanged h>=1 Fourier reconstruction, ignoring the
+consumed leaf replies. Empty-slice reference targets cannot occur.
+
+Original-index capacity prefixes and the OLD16 list are unchanged. EVERY
+participant regenerates k,m and SERVER-SPECIFIC physical prefix sums before
+DB access: leaf lengths are(2^m-1,2^m), other blocks their actual F_h. One
+array per physical server persists, with no reference copy. Queries have m
+bits here and d_h elsewhere in public order. Each replaced leaf STILL yields
+one logical reply bit per physical server, including generated0; higher
+frames/all upper zeros/empty frames are unchanged. No headers/delimiters,
+extra queries/replies or rounds are added. Client consumes ALL nontarget bits.
+
+Write q_new for the heterogeneous dimension. Its entire independent mask
+bundle is uniform in F2^q_new; server1 receives a fixed target-dependent
+translation, a bijection. Every full local view, including the new zero-test
+branch/read trace, is deterministic from public n, its fixed state and its
+whole query. Thus COMPLETE one-server-view privacy holds jointly across ALL
+blocks. There is no client DB hint or secret setup. Section9's uniform-view
+argument applies to q_new; only the target's nonempty slice is reconstructed.
+
+Reference scalar h0 uses state8/server, total T4,C8. Each nonempty binary
+leaf stores<=8/server and has unchunked C=2(k-1)+2=2k<=8. Its reads are
+1+1_(r!=0)<=2, preserving all old T/C guard bounds on the unchanged list.
+q_new may exceed q at k4; nevertheless its COMPLETE leaf communication is
+no larger. q_new<=q+K=O(d²); no planner optimum/active-count assumption is used.
+
+Let T_star be the TOTAL unchunked LOGICAL reply-bit budget, using two bits
+per binary leaf even if one is generated. It equals the preceding full-zero-
+slot read count. On every randomness branch T_actual=T_star-Z, where Z is
+the number of nonempty binary leaves with server0 query0. If K1 counts k1
+leaves, worst-case T=T_star-K1: those queries are always0, while all other
+leaf masks can simultaneously be nonzero. Unchunked C=2q_new+T_star; it is
+NOT2q_new+T_actual. All inherited upper comparisons use T_actual<=T_star.
+Both BIG/SMALL candidates have the SAME Z deduction; all wire/guard lengths
+are unchanged. Server0 state drops one bit per nonempty binary leaf, server1
+is unchanged; combined storage decreases and maximum per-server S is no larger.
+
+Zero tests/subtractions use at most3 bits. Server-specific prefix computation,
+FULL address materialization, scratch/copy/control, every query/reply bit and
+coefficient work cost O(d*ceil(log2(d+2))²) per leaf, including generated0.
+With K<=16L+1 and R>=K this fits the charged U/L envelope; public bookkeeping
+fits O(d^5). Setup emits at most15 leaf bits from fixed scratch, discards
+inputs/differences and retains no extra metadata. Its counted prefix/output
+work fits the existing setup bound; header format is unchanged. Thus all six
+joint bounds remain valid worst-case for every DB, target and coin branch.
+
+## Final wire replacement: bounded whole-frame mixed-radix chunks
+
+All earlier wire formats, C=2q_new+T_star identities and cached CLIENT execution
+are unchunked reference facts. The actual final wire/client are defined here.
+Queries, persistent states, public selected list and every stored read remain
+exactly as above. Setup builds no extra encoding or chunk table. Root d=4L+2
+is determined by least L with4*16^L>=n, even when A uses smaller blocks.
+
+Take the unchunked logical frames in their exact public block/rest/half/child
+order. A Fourier frame has its ordered k<=128 canonical trits; a replaced
+leaf frame has its one binary digit. Empty frames have no digits. The server
+may execute the old callback, keeping only its current <=203-bit transient
+reference frame, invert that code and supply its ordered digits to this
+streaming wrapper; this bounded extra decoding is charged. No whole reply
+is collected or stored and no old frame bits are also transmitted.
+
+Ignore empty frames for chunk accumulation but pay all their callback and
+control work. Accumulate COMPLETE nonempty frames until the digit count first
+reaches d, then flush and reset; flush a final nonempty remainder. Never split
+a frame. Thus every chunk has at most d+127 digits. Its ordered radices r_j
+are3 for trits and2 for binary digits. Form
+
+    M=product_j r_j,
+    Z=sum_j v_j*product_(a<j)r_a,
+    W=ceil(log2 M), with W=0 for M=1.
+
+Append exactly W LSB-first binary bits of Z, including upper zeros. Product
+and accumulator are built digit by digit, using multiplication by2/3 and
+addition on O(d) bits. Width is bitlength(M-1), found by a charged bit scan.
+Every chunk bit is physically transmitted once. No headers, markers, length
+words, padding between chunks or extra rounds are sent. Fixed public digit
+radices and complete-frame order determine every cut and width independently
+of DB, target, masks and returned values. They are regenerated by EVERY
+participant on EVERY request and in setup, never supplied by an oracle.
+
+The client streams the same public callback template. Until a cut it stores
+only nonempty frame descriptors (block, rest prefix/weight, branch, logical
+half/middle and subset), at most d+127 descriptors of O(d) bits each. Empty
+frames advance the template without storing descriptors. Computing a template
+prefix across many empty frames still incurs its full paid traversal work.
+No exponentially long chunk boundary list is kept. Compute M/W from those
+public radices; read exactly W bits from EACH server, reconstruct both Z,
+then repeatedly take remainder/division by the next2/3 to recover the paired
+digits in order. Descriptor fields enumerate that frame's logical offsets,
+with every full coordinate/address copy and scratch lookup charged. Consume
+all bits and digits, including nontarget blocks. Invert the binary leaf pair
+by XOR; for the target Fourier block add precisely the two recovered field
+values' existing weighted summand from Section9. Other digits are discarded
+after consumption. This is two input streams of the same two reply messages,
+not an extra communication round. Client buffers/descriptors are request-local.
+
+For Fourier terms the final client computes signs directly instead of using
+a Gray cache: form the required XOR vectors and scan their d_h bits, updating
+a two-bit weight-mod4 counter. Q(v)=wt(v)(wt(v)+1)/2 mod2, so residues0,1,2,3
+have Q=0,1,1,0. This costs O(d*b²) per digit, b=ceil(log2(d+2)), including
+full bit access, scratch indexing, all vector copies and coefficient lookup.
+Masks, local target and regenerated coefficient rows are already paid request
+state. No quadratic full pair scan, free Q evaluator or E-sized value buffer
+is assumed. Paired decoding gives exactly the old values in the old logical
+order. Mixed-radix division gives a unique value at every position since
+0<=Z<M; the accumulated weights therefore give the same target for EVERY DB,
+index and randomness branch. Whole-view privacy is preserved because each
+new local buffer/codec/output is deterministic from that server's fixed state,
+public n and its unchanged complete query bundle.
+
+Each old frame's product M_i is at most2^(old_width_i), for both trit and
+binary frames. Therefore product_i M_i<=2^(sum old_width_i), proving each
+new chunk width<=sum of its old frame widths. Summing the partition proves
+POINTWISE C_final<=C_unchunked for every n, DB, target and mask. Queries and
+T/S are unchanged, with actual
+
+    C_final=2q_new+2*sum_chunks W <=2q_new+T_star.
+
+Do not retain the reference equality C=2q_new+T_actual for the final compressed wire.
+PIRMixed proves radix inversion, encode/product bounds, binary width and
+width subadditivity. General products here use only radices2/3. Because
+M<=3^K<=2^(2K), W<=2K=O(d) for a K-digit chunk. This is ordinary linear-bit
+small-radix arithmetic, not uncharged large-integer multiplication.
+
+There are E3<=sum selected capacities Fourier digits and at most K binary
+leaf digits per server. Write E'=E3+E2; E'<=128R+K=O(R). Each digit/frame has
+O(d*b²) extra bit work and each public template control step is paid. Thus
+both U/L remain O(R*d*b²+d^5), fitting the same O(v_L*d^4+d^5) analytic bound.
+New scratch is O(d²) bits and all accesses are charged; no persistent field,
+precomputed DB buffer or client hint is added. Original T/S bounds persist.
+Setup's required streaming chunk/length regeneration adds at most
+O(cells(A)*d*b²+d^5): E3<=cells(A), K<=cells(A), and raw group/control visits
+are bounded by R<=cells(A). Combined with the transform/layout work this
+is O(n*d*(log(d+2))²+d^5), still O(n*(log2 n)^(11/10)), since for each fixed
+positive epsilon, (log d)²=O(d^epsilon). This is an explicit changed setup
+work expression, not a claim that the older single-log expression bounds it.
+The declared P envelope is unchanged. The same exact strict entropy gap
+absorbs online dimension factors. All six declared bounds therefore hold
+jointly on every branch, without across-request amortization. The complete
+wire and operation-to-cost links remain written proofs, with the stated
+mixed-radix algebra supplied by the formal companion.
+
+## Final guarded1024 grouping
+
+The preceding128 mixed-wire scheme is candidate SMALL. Candidate BIG changes
+only levels h>=2, using FIXED1024 groups. h0/1 and queries are identical.
+Compute EXACT complete mixed-wire lengths C_BIG,C_SMALL from their public
+ordered frame arities using ROOT d. Choose BIG iff C_BIG<=C_SMALL, including
+ties; otherwise use SMALL. This is separate from the unchanged OLD16 list
+and its guard. EVERY participant regenerates BOTH catalogs/templates/lengths
+and this guard in setup and EVERY request. Only the chosen database layout
+is built/persisted. The guard needs no DB/query values, unbuilt table or oracle.
+The following defines BIG completely; SMALL remains as proved above.
+
+For d_h=4h+2>=10, split u=1024a+x. At rest weight t=0..d_h-10, X_t is the
+set of x<1024 with active coefficient A_h(t+wt10(x)). Its size is k_t.
+The eight old local128 patterns have rest weights t+wt3(z), z=0..7; write
+c_t for the SUM of their old128 read prices. Direct BIG is used iff
+w(k_t)=ceil(log2(3^k_t))<c_t; ties fall back. Form D by ALL1024 XOR
+translations of EVERY actual direct X_t, remove duplicates and sort by binary
+subset integer. Every physical1024 group stores this SAME complete catalog,
+not merely fields selected by its own physical rest weight.
+
+If ANY actual t falls back, put I_h=old actual reachable128 group stride H_h;
+otherwise I_h=0. Each BIG group stores first eight COMPLETE actual128 LOCAL
+group states of stride I_h, then one code for each D subset. Those states
+are the reachable64/16 layout already proved, with their SAME level-wide
+catalogs. No complete old global array is additionally stored. Direct codes
+order field values by increasing physical position. Group stride is
+G_h=8I_h+sum_(M in D)w(|M|), block size F_h=G_h*16^(h-2). Codes are complete;
+there is no padding, raw shadow array or secret/setup hint.
+
+Maintain full address G=B+G_h*((q>>10) XOR a). A changed rest bit updates it
+by signed G_h*2^j, then flips that physical bit. For a direct branch read ALL
+its code bits at G+8I_h+catalog_offset, decode physical positions, permute by
+q mod1024 and form the logical frame. Otherwise loop logical z=0..7, use
+physical middle ((q>>7) mod8) XOR z and base G+I_h*physical_middle. Invoke
+ONLY the old LOCAL128 callback with low query q mod128 and rest weight
+t+wt3(z), with its old direct128/two64 nested branches. This weight lies in
+the old catalog range. Any fallback proves I_h equals the full old stride;
+no missing field is read. Every stored bit is a separate probe, and all
+lookups, offsets, full copies, decoder scratch and I/O are charged.
+
+Let m=d_h-10. If m<=2h enumerate ALL m-bit rest vectors numerically ONCE
+(h=2,3,4 give m=0,4,8), charge every changed coordinate, and restore zero.
+Otherwise use the disjoint low<=h and high complements<=h-1 subset trees.
+Every active offset occurs exactly once. Each visited group injects into
+raw W using local x=0 on the low side or1023 on the high side; in the full
+case choose low iff wt(a)<=h. Thus visits<=v_h. Reindexing an old rest7
+vector as new rest10 plus three middle bits is bijective. Any extra middle
+callback outside the old raw projection has NO active offset and cost0.
+Hence sum c_t over new groups equals the old price, and min(w(k_t),c_t)
+proves T_BIG<=T_SMALL for the unchanged list. Lossless codes and regrouping
+give exactly the old field summands, proving correctness on every branch.
+
+A direct BIG logical frame has k<=1024 trits; fallback emits the eight old
+local frame sequences. Apply the SAME whole-frame mixed-radix wrapper,
+now with maximum chunk size d+1023. The descriptor window/integers remain
+O(d²)/O(d) bits because1024 is a FIXED constant. The paired inverse and
+charged direct Q scans are unchanged. Chunk rounding across different frame
+partitions need not be assumed monotone: the explicit global guard proves
+actual C<=C_SMALL. It also preserves T<=T_SMALL. Complete-view privacy is
+unchanged: public selection/layout and deterministic codecs compose with
+the same independent uniform whole query or its translation.
+
+There are at most2048 weight patterns times1024 translations in D. Each
+width<=2k<=2048, so code bits<=2^32 and I_h<=8346848 give
+G_h<=4361742080<2^33. Stride updates take at most33 shifted additions, with
+all carries/materialized addresses charged. For every level,
+4F_h<=17038055N_h; the retained h0/1 and SMALL states also satisfy this bound.
+Summing selected capacities<=16n proves S=O(n) per server and jointly.
+Finite storage constants CAN INCREASE; this is no pointwise storage saving.
+PIRThousand checks widths, translated catalog coverage/budget, fallback
+presence, stride/block bounds and the generic grouped min-price comparison.
+
+Setup loads each fixed1024 tuple into scratch and sequentially emits ONLY
+its chosen fields, then discards temporary tables/input. All per-group
+work/output is bounded by a fixed constant. Public catalog generation over
+O(d) rest weights and constant translations, deduplication/offsets and all
+candidate levels fit O(d^5). Both exact wire guards are streamed with paid
+control, product/counter and scratch work, not stored as global boundary
+lists. Added online work fits O(R*d*b²+d^5), b=ceil(log2(d+2)); setup fits
+O(n*d*b²+d^5), just as above. Thus all six original declared envelopes hold
+jointly for this SAME publicly selected scheme, worst-case on every branch.
+There is no cross-request amortization or lower primary exponent claim.
+
+## Final BIG inner-field pruning
+
+Retain EXACTLY the preceding BIG/SMALL guard, both ordered frame templates,
+queries, branch predicates and logical values. SMALL is unchanged. Only BIG's
+inner128 states/strides change here; preceding complete-inner states are the
+reference for the following pointwise comparison.
+
+Let Reach={t+wt3(z):t is ANY actual1024 FALLBACK rest weight, z<8}.
+Every member w satisfies0<=w<=d_h-7. Filter the OLD actual128 component's
+catalogs by these finite need predicates, with ALL indicated translations:
+
+- D128': some w in Reach has a DIRECT128 branch and this key is its active
+  low7 subset translated by some q<128.
+- D64': some w in Reach, logical half z<2 and q<64 have FALLBACK128 at w,
+  DIRECT64 at w+z and this translated active low6 subset.
+- E16': some w in Reach, half z<2, middle v<4 and q<16 have FALLBACK128,
+  FALLBACK64 at w+z, child size>2 and this translated child subset.
+- Raw': OLD raw witness tags(w,z,v) with w in Reach; those tags already
+  specify both fallbacks and nonempty child size1/2. R'=32 iff any remain.
+
+These are bounded public witness searches, not field-value tests or an oracle.
+ALL physical128 components share the same D128'/D64'/E16'/R' unions; both
+physical64 halves and all physical16 children share their relevant unions.
+Query translation can map any logical half/middle to any physical one, so
+pruning by physical position/rest weight is forbidden. Do not assume only
+raw fields are needed: e.g. later levels can require a full128 code. Generic
+D64/E16 predicates also remain, without extrapolating finite empty catalogs.
+
+Put J'=R'+bits(E16'), K'=4J'+bits(D64'), I'=2K'+bits(D128'). Each BIG1024
+group stores eight such states and the UNCHANGED outer1024 catalog, with
+stride H'=8I'+bits(D1024). If no outer fallback, Reach is empty and I'=0.
+Physical block bases sum these ACTUAL lengths. Top address uses H' instead
+of H; inner base is G+I'*(((q>>7) mod8) XOR logical_middle). Within an inner
+state direct128 starts at base+2K'+NEW_offset128. Its physical64 half starts
+at base+K'*physical_half; direct64 starts there+4J'+NEW_offset64. A physical16
+child starts at halfbase+J'*physical_child; raw positions are2y,2y+1, and its
+code starts at childbase+R'+NEW_offset16. All offsets are regenerated sorted
+catalog prefix sums. There is no padding or division by a possibly zero stride.
+
+Every called inner weight is in Reach by construction and in the OLD valid
+range. For each actually read field its branch and actual low query give a
+witness in the corresponding need predicate; old coverage puts it in the old
+catalog and filtering retains it. A nonempty raw read gives a retained tag.
+Hence every required field exists and equals its old physical tuple; zero-size
+fields never justify a nonempty read. Predicates imply subsets of the old
+catalogs/raw tags, so R', J', K' and I' never increase. When ANY outer fallback
+exists, old I is its complete128 stride; otherwise both inner strides are0.
+Thus H', block sizes, full selected-state sums and combined storage never
+increase relative to the preceding guarded scheme. Headers are unchanged.
+
+All actual callbacks still read exactly the same numbers of bits and emit
+identical logical frames, including zero bits. Therefore BOTH exact wire
+lengths, the global mode choice, every reply and T/C are unchanged for every
+n, DB, target and mask. Complete-view privacy still composes with the unchanged
+uniform query bundles and deterministic fixed-state local processing.
+
+EVERY participant regenerates Reach, ALL witness-filtered catalogs/offsets,
+old reference metadata and both guards/templates in setup and EVERY request.
+Finite fixed translations and O(d) weights across O(d) levels, with explicit
+arithmetic/scratch, fit O(d^5). Setup emits only the new fields and discards
+all input/temporaries. Fewer fields and H'<=H<2^33 retain the33-shift full
+address bound and all paid codec/copy/control/I/O costs. No old global array
+or extra DB-dependent buffer persists. All six joint envelopes therefore
+remain unchanged on every branch, without cross-request amortization.
+
+PIRThousandPruned checks actual Reach validity/membership/emptiness, generic
+filtered-field presence/raw/weighted-width monotonicity and nested numeric
+state monotonicity. The four predicates, their operational instantiation,
+new prefixes and whole-layout comparison are the written proof above; no
+complete formal operational interpreter is claimed.
