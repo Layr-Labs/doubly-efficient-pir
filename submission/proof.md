@@ -1,15 +1,16 @@
-# Scored reference: finite-difference two-server PIR
+# Sharper joint bounds for finite-difference two-server PIR
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This candidate retains the published homogeneous multilinear encoding and
+finite-difference retrieval protocol. It claims no new PIR construction.
+Its contribution relative to the included reference is a sharper, fully proved
+rational probe envelope, a square-root-log storage envelope, and uniform
+Boolean-zeta preprocessing instead of monomial-by-monomial evaluation.
+Put $a=811279/1000000$. The scored upper envelope is
+$n^a(\log_2 n)^{a/2}$, with growth index exactly $a=0.811279$.
+This is neither a tight lower bound nor a claim of accepted verifier status.
 
 ## 1. Public parameters and representations
 
@@ -38,12 +39,19 @@ addresses or subset labels need not be transmitted.
 
 ## 2. The five algorithms
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+**Preprocess.** Allocate a transient array $F$ of $2^m$ bits, initially zero.
+Enumerate the first $n$ degree-$D$ supports in the public order, placing $DB[s]$
+at coordinate $E(s)$. For each coordinate $j=1,\ldots,m$, visit each vector $x$
+with $x_j=1$ and replace $F[x]$ by $F[x]+F[x+1_{\{j\}}]$ over $\mathbb F_2$.
+The two entries differ only in coordinate $j$, so the source entry is unchanged
+in this pass. After the passes, copy the array to each server as an immutable
+truth table indexed by $x$. The invariant after a set $J$ of processed
+coordinates is that the entry at $x$ is the sum of initial entries whose
+unprocessed coordinates equal $x$ and whose processed coordinates form a
+subset of $x$. Induction on passes proves the invariant, hence finally
+$F[x]=\sum_{A\subseteq\mathrm{supp}(x)}F_{initial}[1_A]=f(x)$.
+Discard the input and transient setup state with charged erasure. The servers
+store no derivative tables, hints or keys. Both output copies are charged.
 
 **Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
 $r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
@@ -142,33 +150,56 @@ coefficients is $2^m$. Therefore
 
 $$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
+For $b=\lceil\log_2 n\rceil\ge1$, taking $m_0=2b+2$ gives
+$2^{m_0}/(m_0+1)\ge2^b\ge n$, since $2^{b+2}\ge2b+3$.
 Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+For sharper storage, consider $X$ equal to the sum of $t$ independent fair
+bits. Direct expansion gives $\mathbb EX=t/2$ and
+$\mathbb E(X-t/2)^2=t/4$. Since the squared deviation is at least $t$ on
+$|X-t/2|\ge\sqrt t$, that event has probability at most $1/4$.
+At most $2\sqrt t+1$ integers lie in the complementary interval. Each
+has probability at most $2^{-t}\binom t{\lfloor t/2\rfloor}$.
+Consequently, for every integer $t\ge1$,
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+$$\binom t{\lfloor t/2\rfloor}
+ \ge {3\,2^t\over4(2\sqrt t+1)}
+ \ge {2^t\over4\sqrt t}.$$
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+For $n\ge2$, the minimal $m$ is at least 2. Apply this inequality at $m-1$
+and minimality to obtain
+
+$$2^m<8n\sqrt{m-1}=O(n\sqrt{\log_2 n}).\tag{3}$$
+
+Since $k\le m/4$, the binomial theorem gives
 
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+ =(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+Here is an exact rational certificate for the strict exponent estimate used
+below; it avoids reliance on a floating point entropy value. Define
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+$$A=2\sum_{j=0}^{31}{(1/2)^{2j+1}\over2j+1},\qquad
+ B=2\sum_{j=0}^{31}{(1/3)^{2j+1}\over2j+1}
+   +{2(1/3)^{65}\over65(1-1/9)}.$$
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+The geometric series integrated between zero and $z$ gives
+$\log((1+z)/(1-z))=2\sum_{j\ge0}z^{2j+1}/(2j+1)$ for $0<z<1$,
+with a tail after $j=31$ bounded above by
+$2z^{65}/(65(1-z^2))$. These are natural logarithms, so
+$A<\ln3$ and $\ln2<B$. Direct rational arithmetic gives the certificate
+
+$$3A-4(2-a)B> {1\over1000000}>0.\tag{4a}$$
+
+This finite inequality can also be verified by multiplying by the positive
+product of its displayed denominators; it contains only the 32 explicitly
+specified rational summands, not a numerical approximation premise.
+It follows that $3\ln3>4(2-a)\ln2$, and hence
+$\log_2(4/3^{3/4})<a$. Thus, using (3),
+
+$$V\le2^{am}=O(n^a(\log_2 n)^{a/2}).\tag{4}$$
+
+No irrational exponent is inserted into the structured bound grammar.
+All implied constants are independent of database, index and coins.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -191,22 +222,24 @@ of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
 The table and unranking state are computed anew in transient memory and are
 independent of the database. No persistent public lookup table is assumed free.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+**Setup.** Initialize the $2^m$ array entries with explicit $m$-bit
+addresses, costing $O(m2^m)$ bit operations. The degree-$D$ combination iterator
+visits only the first $n$ supports, using $O(m^2)$ bit operations per support
+including addressing, input reads and writes. Each of the $m$ zeta passes
+visits $2^{m-1}$ pairs, constructs two $m$-bit addresses, performs two bit
+reads and one bit write and updates its counters. With ordinary binary
+arithmetic all this costs $O(m)$ per pair, or $O(m^2 2^m)$ in total.
+One explicit implementation enumerates all $(m-1)$-bit vectors, inserting
+coordinate 0 and 1 at position $j$ for the source and destination; address
+formation takes $O(m)$, without any nonuniform table. Copying the final
+array to both servers and erasing all transient database-dependent state
+costs $O((2^m+n)m)$. The public Pascal triangle is computed once in
+$O(m^4)$ work; it is transient. This gives total
+$O(m^2 2^m+nm^2+m^4)=O(n(\log_2 n)^{5/2})$ bit operations by (3).
+This counts setup reads and writes, even though only online probes are scored.
+Temporary setup memory is $O(2^m+n+\mathrm{poly}(m))$ bits and is discarded.
+Each final server state consists of $2^m$ data bits and at most $O(m)$ metadata.
+Thus per-server and combined storage are $O(n(\log_2 n)^{1/2})$.
 
 **Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
 combination iterator, never by scanning all $2^m$ vectors and filtering. At most
@@ -239,23 +272,25 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^a(\log_2 n)^{a/2}$ | $a$ |
+| $S$, maximum persistent bits on one server | $n(\log_2 n)^{1/2}$ | $1$ |
+| $C$, total query and reply bits | $n^a(\log_2 n)^{a/2}$ | $a$ |
+| $P$, both servers' setup bit operations | $n(\log_2 n)^{5/2}$ | $1$ |
+| $U$, both servers' online bit operations | $n^a(\log_2 n)^{4+a/2}$ | $a$ |
+| $L$, all client bit operations per request | $n^a(\log_2 n)^{4+a/2}$ | $a$ |
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
+Here $a=811279/1000000$ and every row is a Big-O bound for sufficiently
+large $n$. Correctness and privacy hold for every $n\ge2$. Exact online
+probes are $2V$, communication is $2m+2V$, and combined persistent storage
+is $2^{m+1}+O(m)$. Fixed public message lengths require no header; adding
+$O(m)$ framing bits would preserve the stated bound. Preprocessing reads
+and writes are charged to $P$, not to online $T$. No amortization is used.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+All six claims refer to the same parameters and algorithms. Storage fits
+$O(n\log^2n)$, preprocessing fits $O(n^3\mathrm{polylog}n)$, and
+$a<9/10$ ensures admission for $C,U,L$. For each displayed envelope
+$n^b(\log_2n)^c$, its polynomial growth index is $b$, by taking logarithms
+and using $\log_2\log_2n/\log_2n\to0$. This proves the exact declared
+indices; it does not assert tightness of actual costs. No constant-probe
+milestone is claimed. The optional computational-security communication
+reduction from the source paper is not used.
