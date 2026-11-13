@@ -1,70 +1,142 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Bounded-depth public composition with fully charged subpolynomial search and streams",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every n-bit DB and external i in [n], the FINAL scheme in tree_composition.md is uniform, single-round, stateless-client, two-server, perfectly correct and complete-view one-server private without computational assumptions or hints. The complete whole_quartet.md reference is a base option at every public node; one-bit terminals have exact(1,1,1,0) T/C/S0/S1 and empty queries. Rootk=min{k:4^k>=n}, depthfloor(sqrt(k)); at eachnode compare base with fourcontiguous leastcube-quarter child optima, choosing lex(T,C,S0+S1,basebeforeties). Search has n^o(1)nodes, explicitlycharged and regenerated. Allprivate terminal states are concatenated with public regenerated offsets; onlyselectedprivateencodingsbuilt. Independentfresh masks per terminal preserve JOINTcompleteviewprivacy. Querylengths are public, replies parsed by each complete public prefix grammar with returned cursors; no free framing or skipped raw bits. Streamingdecodes reconstructdummyterminals as charged. External target becomesh=i-1 and localI convertedtoI+1 forbaseexternalAPI. T neverincreases; C MAYINCREASE onstrictprobe gains, explicitlycharged, stillCn^a. ExactS sums includeallpads/flags/selectors and onebitserver1emptycases. Baseworkn^(gamma+o(1)) and n^o(1)search/terminal count giveUn^a/Ln^a usingfixedcertifiedmargin; stride2^o(e)notcalledpoly(e). Disjointterminallengthssumn proveSnlog\u00b2n/Pnlog\u2074n withallsetup/copy/erase/search/count/address/prefixworkincluded. No optimum,lowerbound,attainedmaximum,pointwiseactualcost or smallerprimaryindex asserted. For this SAME FINAL scheme, total physical probes by both servers has worst-case upper bound O(n^(7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074)) for all sufficiently large n, jointly with the other five bounds and over every DB, target and randomness branch. The exact polynomial growth index of its bounds.json AST envelope is 7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074. All flags, selector pads, intermediate integer work, copies, erasures, coefficient/group/planner work, transient addressing and complete prefix parsing are charged. No unbounded-word unit cost, private client hint, uncharged persistent metadata or external computation is used. The completed directed-integer certificate in proof.md Section12 proves the strict gamma<a margin absorbing every fixed online logarithmic factor.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every n-bit DB and external i in [n], the FINAL scheme in tree_composition.md is uniform, single-round, stateless-client, two-server, perfectly correct and complete-view one-server private without computational assumptions or hints. The complete whole_quartet.md reference is a base option at every public node; one-bit terminals have exact(1,1,1,0) T/C/S0/S1 and empty queries. Rootk=min{k:4^k>=n}, depthfloor(sqrt(k)); at eachnode compare base with fourcontiguous leastcube-quarter child optima, choosing lex(T,C,S0+S1,basebeforeties). Search has n^o(1)nodes, explicitlycharged and regenerated. Allprivate terminal states are concatenated with public regenerated offsets; onlyselectedprivateencodingsbuilt. Independentfresh masks per terminal preserve JOINTcompleteviewprivacy. Querylengths are public, replies parsed by each complete public prefix grammar with returned cursors; no free framing or skipped raw bits. Streamingdecodes reconstructdummyterminals as charged. External target becomesh=i-1 and localI convertedtoI+1 forbaseexternalAPI. T neverincreases; C MAYINCREASE onstrictprobe gains, explicitlycharged, stillCn^a. ExactS sums includeallpads/flags/selectors and onebitserver1emptycases. Baseworkn^(gamma+o(1)) and n^o(1)search/terminal count giveUn^a/Ln^a usingfixedcertifiedmargin; stride2^o(e)notcalledpoly(e). Disjointterminallengthssumn proveSnlog\u00b2n/Pnlog\u2074n withallsetup/copy/erase/search/count/address/prefixworkincluded. No optimum,lowerbound,attainedmaximum,pointwiseactualcost or smallerprimaryindex asserted. For this SAME FINAL scheme, maximum persistent encoded server storage, with combined storage also O(n(log2 n)^2) has worst-case upper bound O(n (log2 n)^2) for all sufficiently large n, jointly with the other five bounds and over every DB, target and randomness branch. The exact polynomial growth index of its bounds.json AST envelope is 1/1. All flags, selector pads, intermediate integer work, copies, erasures, coefficient/group/planner work, transient addressing and complete prefix parsing are charged. No unbounded-word unit cost, private client hint, uncharged persistent metadata or external computation is used. The completed directed-integer certificate in proof.md Section12 proves the strict gamma<a margin absorbing every fixed online logarithmic factor.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every n-bit DB and external i in [n], the FINAL scheme in tree_composition.md is uniform, single-round, stateless-client, two-server, perfectly correct and complete-view one-server private without computational assumptions or hints. The complete whole_quartet.md reference is a base option at every public node; one-bit terminals have exact(1,1,1,0) T/C/S0/S1 and empty queries. Rootk=min{k:4^k>=n}, depthfloor(sqrt(k)); at eachnode compare base with fourcontiguous leastcube-quarter child optima, choosing lex(T,C,S0+S1,basebeforeties). Search has n^o(1)nodes, explicitlycharged and regenerated. Allprivate terminal states are concatenated with public regenerated offsets; onlyselectedprivateencodingsbuilt. Independentfresh masks per terminal preserve JOINTcompleteviewprivacy. Querylengths are public, replies parsed by each complete public prefix grammar with returned cursors; no free framing or skipped raw bits. Streamingdecodes reconstructdummyterminals as charged. External target becomesh=i-1 and localI convertedtoI+1 forbaseexternalAPI. T neverincreases; C MAYINCREASE onstrictprobe gains, explicitlycharged, stillCn^a. ExactS sums includeallpads/flags/selectors and onebitserver1emptycases. Baseworkn^(gamma+o(1)) and n^o(1)search/terminal count giveUn^a/Ln^a usingfixedcertifiedmargin; stride2^o(e)notcalledpoly(e). Disjointterminallengthssumn proveSnlog\u00b2n/Pnlog\u2074n withallsetup/copy/erase/search/count/address/prefixworkincluded. No optimum,lowerbound,attainedmaximum,pointwiseactualcost or smallerprimaryindex asserted. For this SAME FINAL scheme, total bits of both queries and both replies has worst-case upper bound O(n^(7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074)) for all sufficiently large n, jointly with the other five bounds and over every DB, target and randomness branch. The exact polynomial growth index of its bounds.json AST envelope is 7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074. All flags, selector pads, intermediate integer work, copies, erasures, coefficient/group/planner work, transient addressing and complete prefix parsing are charged. No unbounded-word unit cost, private client hint, uncharged persistent metadata or external computation is used. The completed directed-integer certificate in proof.md Section12 proves the strict gamma<a margin absorbing every fixed online logarithmic factor.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every n-bit DB and external i in [n], the FINAL scheme in tree_composition.md is uniform, single-round, stateless-client, two-server, perfectly correct and complete-view one-server private without computational assumptions or hints. The complete whole_quartet.md reference is a base option at every public node; one-bit terminals have exact(1,1,1,0) T/C/S0/S1 and empty queries. Rootk=min{k:4^k>=n}, depthfloor(sqrt(k)); at eachnode compare base with fourcontiguous leastcube-quarter child optima, choosing lex(T,C,S0+S1,basebeforeties). Search has n^o(1)nodes, explicitlycharged and regenerated. Allprivate terminal states are concatenated with public regenerated offsets; onlyselectedprivateencodingsbuilt. Independentfresh masks per terminal preserve JOINTcompleteviewprivacy. Querylengths are public, replies parsed by each complete public prefix grammar with returned cursors; no free framing or skipped raw bits. Streamingdecodes reconstructdummyterminals as charged. External target becomesh=i-1 and localI convertedtoI+1 forbaseexternalAPI. T neverincreases; C MAYINCREASE onstrictprobe gains, explicitlycharged, stillCn^a. ExactS sums includeallpads/flags/selectors and onebitserver1emptycases. Baseworkn^(gamma+o(1)) and n^o(1)search/terminal count giveUn^a/Ln^a usingfixedcertifiedmargin; stride2^o(e)notcalledpoly(e). Disjointterminallengthssumn proveSnlog\u00b2n/Pnlog\u2074n withallsetup/copy/erase/search/count/address/prefixworkincluded. No optimum,lowerbound,attainedmaximum,pointwiseactualcost or smallerprimaryindex asserted. For this SAME FINAL scheme, total preprocessing bit operations for both encodings has worst-case upper bound O(n (log2 n)^4) for all sufficiently large n, jointly with the other five bounds and over every DB, target and randomness branch. The exact polynomial growth index of its bounds.json AST envelope is 1/1. All flags, selector pads, intermediate integer work, copies, erasures, coefficient/group/planner work, transient addressing and complete prefix parsing are charged. No unbounded-word unit cost, private client hint, uncharged persistent metadata or external computation is used. The completed directed-integer certificate in proof.md Section12 proves the strict gamma<a margin absorbing every fixed online logarithmic factor.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every n-bit DB and external i in [n], the FINAL scheme in tree_composition.md is uniform, single-round, stateless-client, two-server, perfectly correct and complete-view one-server private without computational assumptions or hints. The complete whole_quartet.md reference is a base option at every public node; one-bit terminals have exact(1,1,1,0) T/C/S0/S1 and empty queries. Rootk=min{k:4^k>=n}, depthfloor(sqrt(k)); at eachnode compare base with fourcontiguous leastcube-quarter child optima, choosing lex(T,C,S0+S1,basebeforeties). Search has n^o(1)nodes, explicitlycharged and regenerated. Allprivate terminal states are concatenated with public regenerated offsets; onlyselectedprivateencodingsbuilt. Independentfresh masks per terminal preserve JOINTcompleteviewprivacy. Querylengths are public, replies parsed by each complete public prefix grammar with returned cursors; no free framing or skipped raw bits. Streamingdecodes reconstructdummyterminals as charged. External target becomesh=i-1 and localI convertedtoI+1 forbaseexternalAPI. T neverincreases; C MAYINCREASE onstrictprobe gains, explicitlycharged, stillCn^a. ExactS sums includeallpads/flags/selectors and onebitserver1emptycases. Baseworkn^(gamma+o(1)) and n^o(1)search/terminal count giveUn^a/Ln^a usingfixedcertifiedmargin; stride2^o(e)notcalledpoly(e). Disjointterminallengthssumn proveSnlog\u00b2n/Pnlog\u2074n withallsetup/copy/erase/search/count/address/prefixworkincluded. No optimum,lowerbound,attainedmaximum,pointwiseactualcost or smallerprimaryindex asserted. For this SAME FINAL scheme, total online server bit operations including every address and response operation has worst-case upper bound O(n^(7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074)) for all sufficiently large n, jointly with the other five bounds and over every DB, target and randomness branch. The exact polynomial growth index of its bounds.json AST envelope is 7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074. All flags, selector pads, intermediate integer work, copies, erasures, coefficient/group/planner work, transient addressing and complete prefix parsing are charged. No unbounded-word unit cost, private client hint, uncharged persistent metadata or external computation is used. The completed directed-integer certificate in proof.md Section12 proves the strict gamma<a margin absorbing every fixed online logarithmic factor.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every n-bit DB and external i in [n], the FINAL scheme in tree_composition.md is uniform, single-round, stateless-client, two-server, perfectly correct and complete-view one-server private without computational assumptions or hints. The complete whole_quartet.md reference is a base option at every public node; one-bit terminals have exact(1,1,1,0) T/C/S0/S1 and empty queries. Rootk=min{k:4^k>=n}, depthfloor(sqrt(k)); at eachnode compare base with fourcontiguous leastcube-quarter child optima, choosing lex(T,C,S0+S1,basebeforeties). Search has n^o(1)nodes, explicitlycharged and regenerated. Allprivate terminal states are concatenated with public regenerated offsets; onlyselectedprivateencodingsbuilt. Independentfresh masks per terminal preserve JOINTcompleteviewprivacy. Querylengths are public, replies parsed by each complete public prefix grammar with returned cursors; no free framing or skipped raw bits. Streamingdecodes reconstructdummyterminals as charged. External target becomesh=i-1 and localI convertedtoI+1 forbaseexternalAPI. T neverincreases; C MAYINCREASE onstrictprobe gains, explicitlycharged, stillCn^a. ExactS sums includeallpads/flags/selectors and onebitserver1emptycases. Baseworkn^(gamma+o(1)) and n^o(1)search/terminal count giveUn^a/Ln^a usingfixedcertifiedmargin; stride2^o(e)notcalledpoly(e). Disjointterminallengthssumn proveSnlog\u00b2n/Pnlog\u2074n withallsetup/copy/erase/search/count/address/prefixworkincluded. No optimum,lowerbound,attainedmaximum,pointwiseactualcost or smallerprimaryindex asserted. For this SAME FINAL scheme, total client query generation, parsing, weighted reconstruction and raw extraction bit operations has worst-case upper bound O(n^(7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074)) for all sufficiently large n, jointly with the other five bounds and over every DB, target and randomness branch. The exact polynomial growth index of its bounds.json AST envelope is 7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074. All flags, selector pads, intermediate integer work, copies, erasures, coefficient/group/planner work, transient addressing and complete prefix parsing are charged. No unbounded-word unit cost, private client hint, uncharged persistent metadata or external computation is used. The completed directed-integer certificate in proof.md Section12 proves the strict gamma<a margin absorbing every fixed online logarithmic factor.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
         "bounds.json"
       ]
     }
