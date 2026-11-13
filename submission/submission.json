@@ -1,70 +1,166 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Paired-length binary mode quartet: lower guaranteed probes with charged selectors",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every DB, external target i in [n] and randomness branch, the SINGLE uniform, single-round, stateless-client, two-server scheme in binary_quartet.md and its included proofs has perfect correctness and complete-view one-server privacy without computational assumptions or hints. Jointly with its other five declared resources, total physical online probes across both servers is worst-case O(n^a) for all sufficiently large n. All physical bits and public planning/counting, address, mask, prefix/cursor, copy and erasure operations are charged in the proofs. The AST growth index equals the exact reduced score below; a is the T-envelope exponent in bounds.json, proved strictly above gamma by proof.md Section12.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
+        "budget_composition.md",
+        "ap_words.md",
+        "greedy_words.md",
+        "binary_quartet.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every DB, external target i in [n] and randomness branch, the SINGLE uniform, single-round, stateless-client, two-server scheme in binary_quartet.md and its included proofs has perfect correctness and complete-view one-server privacy without computational assumptions or hints. Jointly with its other five declared resources, maximum persistent server state and combined state is worst-case O(n (log2 n)^2) for all sufficiently large n. All physical bits and public planning/counting, address, mask, prefix/cursor, copy and erasure operations are charged in the proofs. The AST growth index equals the exact reduced score below; a is the T-envelope exponent in bounds.json, proved strictly above gamma by proof.md Section12.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
+        "budget_composition.md",
+        "ap_words.md",
+        "greedy_words.md",
+        "binary_quartet.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every DB, external target i in [n] and randomness branch, the SINGLE uniform, single-round, stateless-client, two-server scheme in binary_quartet.md and its included proofs has perfect correctness and complete-view one-server privacy without computational assumptions or hints. Jointly with its other five declared resources, total bits of both queries and replies is worst-case O(n^a) for all sufficiently large n. All physical bits and public planning/counting, address, mask, prefix/cursor, copy and erasure operations are charged in the proofs. The AST growth index equals the exact reduced score below; a is the T-envelope exponent in bounds.json, proved strictly above gamma by proof.md Section12.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
+        "budget_composition.md",
+        "ap_words.md",
+        "greedy_words.md",
+        "binary_quartet.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every DB, external target i in [n] and randomness branch, the SINGLE uniform, single-round, stateless-client, two-server scheme in binary_quartet.md and its included proofs has perfect correctness and complete-view one-server privacy without computational assumptions or hints. Jointly with its other five declared resources, total preprocessing bit operations for both encodings and workspaces is worst-case O(n (log2 n)^4) for all sufficiently large n. All physical bits and public planning/counting, address, mask, prefix/cursor, copy and erasure operations are charged in the proofs. The AST growth index equals the exact reduced score below; a is the T-envelope exponent in bounds.json, proved strictly above gamma by proof.md Section12.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
+        "budget_composition.md",
+        "ap_words.md",
+        "greedy_words.md",
+        "binary_quartet.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every DB, external target i in [n] and randomness branch, the SINGLE uniform, single-round, stateless-client, two-server scheme in binary_quartet.md and its included proofs has perfect correctness and complete-view one-server privacy without computational assumptions or hints. Jointly with its other five declared resources, total online server bit operations is worst-case O(n^a) for all sufficiently large n. All physical bits and public planning/counting, address, mask, prefix/cursor, copy and erasure operations are charged in the proofs. The AST growth index equals the exact reduced score below; a is the T-envelope exponent in bounds.json, proved strictly above gamma by proof.md Section12.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
+        "budget_composition.md",
+        "ap_words.md",
+        "greedy_words.md",
+        "binary_quartet.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every n >= 2, every DB, external target i in [n] and randomness branch, the SINGLE uniform, single-round, stateless-client, two-server scheme in binary_quartet.md and its included proofs has perfect correctness and complete-view one-server privacy without computational assumptions or hints. Jointly with its other five declared resources, total client query generation, streaming parsing and decoding bit operations is worst-case O(n^a) for all sufficiently large n. All physical bits and public planning/counting, address, mask, prefix/cursor, copy and erasure operations are charged in the proofs. The AST growth index equals the exact reduced score below; a is the T-envelope exponent in bounds.json, proved strictly above gamma by proof.md Section12.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7520430552529828574906441356056916836440843379523818538573180567",
+        "denominator": "9269854968101831272075969142328821118659846194446517878133936074"
       },
       "evidence": [
         "proof.md",
+        "third_pass.md",
+        "shifted_full.md",
+        "symmetric_groups.md",
+        "quad_equivariant.md",
+        "mixed_packing.md",
+        "extended_pairing.md",
+        "block_packing.md",
+        "window_packing.md",
+        "cyclic_windows.md",
+        "stride_windows.md",
+        "whole_quartet.md",
+        "tree_composition.md",
+        "budget_composition.md",
+        "ap_words.md",
+        "greedy_words.md",
+        "binary_quartet.md",
         "bounds.json"
       ]
     }
