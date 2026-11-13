@@ -1,261 +1,181 @@
-# Scored reference: finite-difference two-server PIR
+# Core algebra for FINAL U60
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+This file,protocol.md,codec-foundations.md,rank-refinements.md,query-profiles.md and resource-accounting.md completely define and prove the submitted construction. The quadratic PIR principle is attributed to Henzinger and Ragavan,arXiv2611.11859v1 Section6;the dyadic cone proof and all required details follow. No previous acceptance or external proof is a premise.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+## 1. Binary vectors and the original radial kernel
 
-## 1. Public parameters and representations
+External requests use i in [n]={1,...,n}. The client Query and Reconstruct algorithms set
+h=i-1, the zero-based input position. All component starts, intervals, record
+labels and raw offsets below are zero-based. Target membership and extraction
+use h; the helper target I is zero-based. Computing h costs O(log n) bit work.
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+All vector operations and exponents of -1 use F_2. Stored logical fields and
+signed scalar operations use the commutative ring R_B=Z/(2^B+1) for a positive public integer B. Its modulus m_B is odd, so 2 is a unit. Write rho for the canonical homomorphism Z[1/2]->R_B. Fix any even e>=2, N=2^e, k=floor(e/4).
+A helper input consists of EXACTLY N arbitrary records z_v in R_B, indexed by the e-bit vector v. Its target I is any zero-based index below N. The bit-database conversion in protocol.md uses no padded helpers. Let pi(x)=|x| mod2 and
+Q(x)=|x|(|x|+1)/2 mod2 = sum_{1<=j<=h<=e} x_j x_h.
+The polar form is B(x,y)=Q(x+y)+Q(x)+Q(y)=<x,y>+pi(x)pi(y).
+Define Mx=x+pi(x)1. It is symmetric, M^2=Id for even e, and
+B(x,y)=<Mx,y>. In particular B(Mu,x)=<u,x>. M is not assumed to preserve the cone.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+Let W_e be the labels u with |u|<=k or |u|>=e-k+1. Its public order is the
+low-weight labels by increasing weight and lexicographic support, then the
+complements of labels of weight <=k-1 in that same order. The second part is empty when k=0. A label u is queried at physical offset M u;its coefficient stays attached to u.
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+For Boolean x define the auxiliary rational function
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+G_e(x)=product_{j=1}^k (1-(|x|+pi(x))/(4j)).
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+For the empty product use one. Define rational Fourier coefficients
+c^Q_u=2^(-e) sum_x G_e(x)(-1)^{<u,x>}. The next section proves they and all
+G_e values are in Z[1/2], so they can be reduced to R_B. Write g_e and c_u
+for the reductions. Use A_e=W_e, INCLUDING any coefficients that reduce to zero, and v_e=|W_e|. These public labels depend only on e. Their order is the displayed sparse combination order, which does not scan the whole cube.
 
-## 2. The five algorithms
+## 2. Dyadic values, sparse support, and the cone identity
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+For weight t put z=(t+(t mod2))/2 and h=floor(z/2). Over Q,
+G_e(t)=(-1)^k binom(z/2-1,k), using generalized binomials. If z=2h is even,
+this is an integer: h=0 gives one via binom(-1,k)=(-1)^k, and otherwise
+ordinary integer binomials apply. If z=2h+1 is odd,
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+G_e(t)=(-1)^k sum_{j=0}^{min(h,k)} binom(h,j)
+             (-1)^(k-j) binom(2(k-j),k-j)/4^(k-j).                 (D)
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+To prove (D), the formal series H(X)=sum_{b>=0}(-1)^b binom(2b,b)X^b/4^b
+satisfies H(0)=1 and 2(1+X)H'(X)+H(X)=0 by its consecutive coefficient ratio.
+Multiplying by (1+X)^h gives the unique constant-one formal solution of
+(1+X)F'(X)=(h-1/2)F(X). Its coefficient of X^k is binom(h-1/2,k), as follows
+by comparing coefficients recursively over Q. Taking that coefficient gives
+(D). Every denominator there is a power of two. Thus all Boolean values
+and all Fourier averages are in Z[1/2]. The homomorphism
+rho(A/2^b)=(A mod m_B)*2^(-b) in R_B is well-defined by common power-of-two
+denominators and preserves addition/multiplication. We reduce values and
+identities through rho, never individual undefined inverses of 4j modulo m_B.
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+When Q(x)=0, its weight is 0 or3 mod4. At every nonzero such point,
+|x|+pi(x) is a positive multiple of 4 at most 4k, for BOTH even branches.
+Therefore G_e is one at zero and zero on the rest of the cone. To prove
+Fourier support, put X_j=(-1)^{x_j}, Y=(-1)^{pi(x)}. Then
+|x|+pi(x)=(e+1-sum_j X_j-Y)/2. The rational product is degree <=k in these
+characters. Reduce X_j^2=Y^2=1. A monomial without Y has a support of weight
+<=k; a monomial with Y is the complement of a support of weight <=k-1.
+These labels are exactly W_e. Character orthogonality follows by pairing
+opposite signs in a nonzero character, while the zero character sums to
+2^e. Hence G_e(x)=sum_{u in W_e}c^Q_u(-1)^{<u,x>} over Q. Since every value
+and coefficient is dyadic, applying rho gives the same inversion over R_B,
+and zero coefficients can be omitted exactly.
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+For every x with Q(x)=0,the physical polar identity gives
+sum_(u in A_e)c_u(-1)^(B(Mu,x))=g_e(x)=1[x=0].                 (E)
+At zero,sum c_u=1,so v_e>=1.
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+## 3. Original tables and reconstruction for any cone-delta kernel
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+More generally let (A,c) be ANY nonzero coefficient list satisfying(E),with physical offsets M u. Use the direct radial coefficients above. No characteristic3 finite kernel, lifted packet, private mode selector or historical fallback is used in this construction. For t in {0,1},define
+F_t(x)=sum_{v in F_2^e} z_v (-1)^{Q(x+v)+tQ(v)} in R_B.
+The two servers generally have different tables. The client chooses a fresh
+uniform e-bit r and sends q_0=r, q_1=r+I. Server t logically returns
+F_t(q_t+M u) for all u in A. The algebra labels each field by its original u;protocol.md specifies the sorted physical reply order and exact client association back to u. Given those logical
+fields a_t(u), the client computes
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+R=(1/2) sum_{u in A} c_u [(-1)^{Q(q_1+M u)} a_0(u)
+                   +(-1)^{Q(q_0+M u)+Q(I)} a_1(u)] in R_B.    (H)
 
-## 3. Finite differences give the required coefficients
+This equals z_I. Expand both tables. For any physical offset w=M u,
+the two contributions of z_v share sign
+(-1)^{Q(r+w+I)+Q(r+w+v)}, and their ratio is (-1)^{Q(v+I)}.
+This follows by expansion using the bilinear polar form. A second expansion is
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+Q(r+w+I)+Q(r+w+v)=Q(w+v+I)+Q(w)+Q(r+v)+Q(r+I)+Q(v+I).
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+Thus the contribution is (1/2)z_v(-1)^{Q(r+v)+Q(r+I)+Q(v+I)} times
+[1+(-1)^{Q(v+I)}] times sum_u c_u(-1)^{Q(M u+v+I)+Q(M u)}.
+If Q(v+I)=1 the bracket is zero. Otherwise the last sum is (E), hence zero
+unless v=I. At v=I it is one, the outside sign is one and the bracket is two.
+Division by two is valid in R_B, so (H)=z_I for every input and mask. The result is the desired ring record. For the packed inputs it equals the original integer in [0,2^B), so the client can extract any of its B bits.
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+Each server query is uniform independently of I. protocol.md proves the complete aggregate view guarantee.
 
-Substitute $x=q+tv$. Multilinearity gives
+## 4. Uniform coefficients and exact ring transforms
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+All rational G_e(t) can be generated by the displayed product using exact integer numerators/denominators and Euclidean cancellation. Their bit lengths are O(e log(e+2)):before cancellation this already bounds every product. The proof above shows the reduced denominator is a power of two. Define the integer Krawtchouk sum
+K_t(s)=sum_j (-1)^j binom(s,j)binom(e-s,t-j),
+where invalid binomial indices contribute0. Fourier coefficients depend only on |u|=s and obey
+c_s^Q=2^(-e) sum_(t=0)^e G_e(t)K_t(s).
+This formula follows by grouping all Boolean x of weight t in their inner products with a fixed weight-s label. Pascal recursion and ordinary rational arithmetic compute all e+1 coefficients in polynomial(e) bit operations,with polynomial(e) intermediate lengths. Reduce each dyadic rational by rho. Ring residues,including inverses of powers of two,are computed by ordinary modular arithmetic in polynomial(e+B) bit work. No inverse of j or3 in R_B is taken. The cost of regenerating all public dimensions/coefficients is polynomial(log n) in the final protocol,charged each time it is used. There is no hidden instance advice or exponential public table.
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+For an arbitrary record vector z define b_t(v)=(-1)^((1+t)Q(v)) z_v in R_B. The polar identity gives
+F_t(x)=(-1)^Q(x) W(b_t)(M*x),
+where W(b)(y)=sum_v (-1)^<v,y> b(v).
+The standard butterfly replacing(a,b) by(a+b,a-b) per coordinate computes W by induction over processed coordinates. It uses O(N e) ring additions/subtractions,plus O(N) phase negations and the explicit M permutation. Each server stores its own F_t table only. Temporary inputs and intermediate transforms are erased after final serialization. Protocol.md gives the charged bit and address cost of these operations over the growing ring; no ring operation is declared a unit-cost arbitrary-precision primitive.
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+## 5. Support entropy and the exact rational envelope
 
-## 4. Perfect correctness
+Put gamma=log2(4/3^(3/4)). Since k<=e/4,
+sum_(j<=k)binom(e,j)<=3^(e/4)sum_j binom(e,j)3^(-j)
+=(4/3^(3/4))^e.
+The complement tail is no larger,so v_e<=2*2^(gamma e). Gamma>3/4 follows from27<32.
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+Use the exact reduced rational
+a=7520430552529828574906441356056916836440843379523818538573180567/
+9269854968101831272075969142328821118659846194446517878133936074.
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+Define finite rational sums
+A_log=2 sum_(j=0)^511 (1/2)^(2j+1)/(2j+1),
+B_log=2 sum_(j=0)^511 (1/3)^(2j+1)/(2j+1)
+ +2(1/3)^1025/(1025(1-1/9)).
+Integrating the geometric series proves
+ln((1+z)/(1-z))=2 sum_(j>=0) z^(2j+1)/(2j+1),
+with omitted tail at most2z^1025/(1025(1-z²)).
+Thus A_log<ln3 and ln2<B_log. The completed positive integer certificate below proves
+3A_log-4(2-a)B_log>10^-128>0,
+hence gamma<a<9/10. For each fixed c,(log n)^c=O(n^(a-gamma)):apply an integer term of degree greater than c in the exponential series to y=ln n. This absorbs the fixed bit-work logarithms without identifying n^(gamma+o(1)) with n^gamma.
 
-## 5. Perfect one-server view privacy
+### Completed denominator-cleared arithmetic certificate
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+The following directed INTEGER calculation supplies that positive sign explicitly. Put p=the displayed numerator of a,q=its denominator,M=10^160,
+and C(n,d)=(n+d-1)//d for positive integers (ceiling division). Define
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+AA=sum_{j=0}^{511} M//(2^(2j)*(2j+1)),
+BB=sum_{j=0}^{511} C(2M,3^(2j+1)*(2j+1)) + C(M,4100*3^1023).
 
-## 6. Elementary parameter bounds
+Every floor is a lower bound and every ceiling is an upper bound, so
+AA/M<=A_log and B_log<=BB/M. The last term is the exact displayed remainder:
+2(1/3)^1025/(1025(1-1/9))=1/(4100*3^1023). The completed integer sums are:
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+AA=10986122886681096913952452369225257046474905578227494517346943336374942932186089668736157548137320887879700290659578657423680042259305198210528018707672774105904
+BB=6931471805599453094172321214581765680755001343602552541206800094933936219696947156058633269964186875420014810205706857336855202357581305570326707516350759619736
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+Direct integer multiplication/subtraction gives
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+Q_int=3*AA*q-4*(2q-p)*BB
+     =6665294556989535908714486713362233160938709948363082428686569107521610106961396752194447483372224,
+Z_int=10^128*Q_int-M*q
+     =573830906017935278150688979912935104907272532891843064087317550012161010696139675219444748337222400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+Both displayed integers are positive. Since 2-a>0, this proves
+3A_log-4(2-a)B_log >= Q_int/(M*q) > 1/10^128,
+with every comparison now reduced to the explicitly positive Z_int. There
+is no reliance on the explanatory decimal margin or unexecuted sign test.
+For independently reproducing the exact sums and completed products, this
+standalone finite-integer verification uses no libraries, files or network:
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+```python
+p = 7520430552529828574906441356056916836440843379523818538573180567
+q = 9269854968101831272075969142328821118659846194446517878133936074
+M = 10**160
+ceildiv = lambda n,d: (n+d-1)//d
+AA = sum(M//(2**(2*j)*(2*j+1)) for j in range(512))
+BB = sum(ceildiv(2*M,3**(2*j+1)*(2*j+1)) for j in range(512))
+BB += ceildiv(M,4100*3**1023)
+assert AA == 10986122886681096913952452369225257046474905578227494517346943336374942932186089668736157548137320887879700290659578657423680042259305198210528018707672774105904
+assert BB == 6931471805599453094172321214581765680755001343602552541206800094933936219696947156058633269964186875420014810205706857336855202357581305570326707516350759619736
+Q_int = 3*AA*q - 4*(2*q-p)*BB
+Z_int = 10**128*Q_int-M*q
+assert Q_int == 6665294556989535908714486713362233160938709948363082428686569107521610106961396752194447483372224
+assert Z_int == 573830906017935278150688979912935104907272532891843064087317550012161010696139675219444748337222400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+assert Z_int > 0
+```
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+The code checks the displayed finite certificate; protocol algorithms use
+none of these constants as DB-dependent advice. All six declared ASTs use a where a polynomial probe/online exponent is needed.
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
-
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
-
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
-
-## 7. Uniform algorithms and full bit-operation accounting
-
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
-
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
-
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
-
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
-
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
-
-## 8. Joint bounds, admission, and score
-
-For this one scheme and parameter choice, the preceding sections establish:
-
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
-
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
