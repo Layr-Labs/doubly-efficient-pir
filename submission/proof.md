@@ -1,15 +1,20 @@
-# Scored reference: finite-difference two-server PIR
+# Finite-difference two-server PIR with a tightened probe exponent (43/53)
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This submission uses their homogeneous multilinear encoding and finite-difference
+retrieval protocol **unchanged**. It claims no new construction. Its only
+contribution is a tighter, fully rigorous probe analysis in this challenge's bit
+model: the reference write-up rounded the Hamming-ball exponent up to
+$41/50=0.82$. Section 6 instead proves $T(n)=O\big(n^{43/53}(\log_2 n)^{43/53}\big)$
+via the exact integer inequality $3^{53}>2^{84}$, so the numeric growth index is
+**43/53 ≈ 0.811321**. This lies just above the scheme's true exponent
+$H(1/4)=2-\tfrac34\log_2 3\approx0.811278$, which is irrational and therefore
+not representable in the rational grammar; see Section 9 for the novelty
+statement. The argument does not import the paper's finite-size constants or its
+optional computational-security communication reduction. This is an upper-bound
+index, not a claim of a tight exponent or of accepted verifier status.
 
 ## 1. Public parameters and representations
 
@@ -145,30 +150,40 @@ $$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
 For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
 $2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
 Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+Since $\binom10=1<n$, the minimal $m$ satisfies $m\ge2$, and minimality at $m-1\ge1$ also gives
 
 $$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
  \qquad 2^m<2mn=O(n\log n).\tag{3}$$
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
+Since $k=\lfloor\lfloor m/2\rfloor/2\rfloor\le\lfloor m/2\rfloor/2\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
 The binomial theorem yields
 
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
  =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+**Exact certificate.** The integers
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+$$3^{53}=19383245667680019896796723,\qquad 2^{84}=19342813113834066795298816$$
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
+satisfy $3^{53}>2^{84}$ (both have 26 digits and the leading digits are
+$19383\ldots>19342\ldots$). Cubing gives $3^{159}>2^{252}$. Now
+$(4/3^{3/4})^{53}<2^{43}$ is equivalent, after raising both positive sides to
+the fourth power, to $2^{424}<2^{172}\,3^{159}$, i.e. to $2^{252}<3^{159}$,
+which holds. Hence $4/3^{3/4}<2^{43/53}$ and
+
+$$V\le(4/3^{3/4})^m<2^{43m/53}<(2mn)^{43/53}.\tag{4}$$
+
+Since $m\le2\lceil\log_2 n\rceil+2\le2\log_2 n+4\le6\log_2 n$ for $n\ge4$,
+we get $2mn\le12\,n\log_2 n$ and therefore, for all $n\ge4$,
+
+$$T=2V<2\cdot12^{43/53}\,n^{43/53}(\log_2 n)^{43/53}
+ <24\,n^{43/53}(\log_2 n)^{43/53}.\tag{4'}$$
+
+This is an explicit worst-case bound with an absolute constant; no limiting
+argument is needed. For context (not used in any proof), the exact
+Hamming-ball exponent is $\log_2(4/3^{3/4})=H(1/4)\approx0.8112781$, and
+$43/53\approx0.8113208$ exceeds it by about $4.3\times10^{-5}$.
 All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -200,8 +215,8 @@ monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
 input coefficient is one database bit. Accumulating a table entry and its output
 address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
 not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
+to $\{1,\ldots,D\}$ costs $O(m^2)$ per $x$, which is within the $O(nm^3)$
+per-$x$ budget; the binomial table is computed once. Thus both servers' complete
 setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
 constructing and copying both output tables, and releasing the original database.
 No preprocessing oracle is used. Temporary setup storage may be
@@ -239,12 +254,12 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^{43/53}(\log_2 n)^{43/53}$ | $43/53$ |
 | $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
+| $C$, total query and reply bits | $n^{43/53}(\log_2 n)^{43/53}$ | $43/53$ |
 | $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $U$, both servers' online bit operations | $n^{43/53}(\log_2 n)^{255/53}$ | $43/53$ |
+| $L$, all client bit operations per request | $n^{43/53}(\log_2 n)^{255/53}$ | $43/53$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
@@ -253,9 +268,36 @@ $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
+Derivations: $C=2m+2V=O(\log n)+O(n^{43/53}(\log_2n)^{43/53})$ by (4'), and
+$m=O(\log n)$ is dominated. $U$ and $L$ are $O(Vm^4)$ by Section 7, and
+$Vm^4=O\big(n^{43/53}(\log_2n)^{43/53}\cdot(\log_2 n)^4\big)
+=O\big(n^{43/53}(\log_2n)^{255/53}\big)$ since $43/53+4=255/53$.
+Total storage over both servers is $2^{m+1}+O(m)<4mn+O(m)=O(n\log n)$ by (3).
+
+The storage envelope is within $O(n\log^2 n)$, and $43/53<9/10$ for C, U and L;
 $P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+$43/53$ if all claims are accepted. No constant-probe milestone is claimed.
+
+## 9. Relation to prior work and novelty
+
+The protocol (encoding, queries, finite-difference replies, Hermite
+reconstruction) is exactly that of Henzinger and Ragavan, *Two-Server Private
+Information Retrieval in Sublinear Time and Quasilinear Space* (EUROCRYPT 2026,
+ePrint 2025/2008), building on Beimel–Ishai–Malkin (CRYPTO 2000) and
+Woodruff–Yekhanin (CCC 2005). Their paper already identifies the asymptotic
+quasilinear-storage exponent $H(1/4)+o(1)$ and states the finite-size bound
+$12n^{0.82}$. **No new construction or new asymptotic exponent is claimed.**
+The contribution here is only a self-contained, rigorous bound in this
+challenge's rational grammar that is closer to $H(1/4)$ than the reference
+submission's $41/50$: an explicit inequality
+$T<24\,n^{43/53}(\log_2 n)^{43/53}$ for all $n\ge4$, certified by the single
+integer comparison $3^{53}>2^{84}$, together with the jointly re-derived
+$C,U,L$ envelopes. We stress that under rules.md the primary score is the growth index of the
+**proved** envelope for claim 0; the reference submission proves only $41/50$
+in this grammar, and this submission proves the strictly smaller index $43/53$
+for the identical protocol. The modular-forms construction of Henzinger and Ragavan
+(arXiv:2611.11859) reports the same two-server exponent $0.82$ with $n+1$ bits
+of storage; it is not used here.
