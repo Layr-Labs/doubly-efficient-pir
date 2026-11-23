@@ -1,15 +1,13 @@
-# Scored reference: finite-difference two-server PIR
+# Finite-difference PIR with subset-transform setup
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This uses the same protocol and query probes as the repository's reference.
+The improvements are a sharper worst-case envelope and a uniform subset-transform
+setup in place of evaluating all monomials separately at all points.
+No novel retrieval identity is claimed. In this proof write
+$\alpha=811279/1000000$, and take all logarithms to base two.
 
 ## 1. Public parameters and representations
 
@@ -38,12 +36,17 @@ addresses or subset labels need not be transmitted.
 
 ## 2. The five algorithms
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+**Preprocess.** Make a length-$2^m$ bit array indexed by subsets. Initialize
+its entries to the coefficients of $f$, with zero at every unused support.
+For each coordinate $a=1,\ldots,m$, visit every subset $X$ containing $a$
+and replace the entry at $X$ by its XOR with the entry at $X\setminus\{a\}$.
+After pass $a$, the entry at $X$ is the sum of coefficients on subsets
+obtained by dropping any selection of processed coordinates of $X$.
+This holds by induction because the update splits the possibilities
+according to whether they retain $a$, and source entries are unchanged in
+that pass. After all passes the entry is therefore $f(1_X)$.
+Each server receives an identical immutable copy. No original database or
+database-dependent temporary state persists except through these two tables.
 
 **Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
 $r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
@@ -142,33 +145,33 @@ coefficients is $2^m$. Therefore
 
 $$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+By Stirling's formula with bounded constant factors,
+$\binom{b}{\lfloor b/2\rfloor}=\Theta(2^b/\sqrt b)$ for all $b\ge1$.
+In particular $m=\Theta(\log n)$: the upper bound follows by testing
+$b=2\lceil\log n\rceil$ for all sufficiently large $n$, and the lower
+bound follows from $n\le2^m$. Minimality at $m-1$ gives
+$2^m=O(n\sqrt m)=O(n\sqrt{\log n})$.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
-
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
-
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
-
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
-
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
-
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+For $k=\lfloor m/4\rfloor$, consecutive coefficients in the lower tail
+satisfy $\binom m{t-1}/\binom m t=t/(m-t+1)\le1/3$ for $1\le t\le k$.
+Consequently $V\le(3/2)\binom m k$. Define
+$H(x)=-x\log x-(1-x)\log(1-x)$ and $h=H(1/4)=2-(3/4)\log 3$.
+Stirling gives $\binom m k=O(2^{mH(k/m)}/\sqrt m)$ as $k/m\to1/4$.
+Since $H$ is increasing for $0<x<1/2$, this is $O(2^{mh}/\sqrt m)$.
+Therefore
+$$V=O(n^h m^{(h-1)/2})=O(n^\alpha (\log n)^{-1/16}).$$
+For the last step, $h<\alpha<7/8$. The first strict inequality is equivalent
+to the finite integer inequality $3^{750000}>2^{1188721}$.
+For a short certificate, $\ln 3/\ln 2>1188721/750000$ follows by taking
+the first 16 terms of
+$\ln a=2\sum_{j\ge0}z^{2j+1}/(2j+1)$, $z=(a-1)/(a+1)$,
+for $a=3$ as a lower bound and the first 16 terms plus
+$2z^{33}/(33(1-z^2))$ for $a=2$ as an upper bound. The lower bound
+exceeds $1584962/10^6$ times the upper bound by direct rational
+multiplication, and $1584962/10^6>1188721/750000$.
+The series is obtained by integrating the geometric series for
+$1/(1-z^2)$, and bounding all tail denominators below by 33.
+All constants are independent of the database, index and coins.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -191,22 +194,17 @@ of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
 The table and unranking state are computed anew in transient memory and are
 independent of the database. No persistent public lookup table is assumed free.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+**Setup.** Initialize the coefficient array in $O(2^m m+nm^2)$ bit
+operations, including binary addresses and a deterministic lexicographic
+combination iterator to place the first $n$ input bits. For each of $m$
+passes, enumerate all $2^m$ addresses by an $m$-bit counter, test the
+selected bit, and perform at most two addressed bit reads and one write
+for each counter value. Explicit binary addressing and counter operations
+take $O(m)$ per address. Copying both final arrays also costs $O(2^m m)$.
+The complete work, including $O(m^4)$ parameter generation and final
+release of setup scratch state, is $O(2^m m^2+nm^2+m^4)$, hence
+$O(n(\log n)^{5/2})$. Each final table has $2^m$ bits, plus at most
+$O(m)$ bits of any public-parameter metadata.
 
 **Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
 combination iterator, never by scanning all $2^m$ vectors and filtering. At most
@@ -239,12 +237,12 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^\alpha(\log_2 n)^{-1/16}$ | $\alpha$ |
+| $S$, maximum persistent bits on one server | $n(\log_2 n)^{1/2}$ | $1$ |
+| $C$, total query and reply bits | $n^\alpha(\log_2 n)^{-1/16}$ | $\alpha$ |
+| $P$, both servers' setup bit operations | $n(\log_2 n)^{5/2}$ | $1$ |
+| $U$, both servers' online bit operations | $n^\alpha(\log_2 n)^4$ | $\alpha$ |
+| $L$, all client bit operations per request | $n^\alpha(\log_2 n)^4$ | $\alpha$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
@@ -253,9 +251,8 @@ $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+The bounds meet the storage, preprocessing and online budgets jointly.
+For an envelope $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is
+$a$, since $\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the
+numeric score $\alpha$ if all claims are accepted. No constant-probe
+milestone is claimed.
