@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Padded finite-difference PIR with unequal Hermite jets",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Select (m,D) by minimizing the total sizes of the two public offset sets among the eligible reference and padded choices in proof.md. With t the smallest dimension whose middle layer fits n, the pairs are (t,floor(t/2)) and (b,max(1,floor(b/2)-floor(sqrt(b)))) for b=t+floor(log2 t). Set k_1=floor(D/2) and k_2=floor((D-1)/2). Use the lexicographic D-subset encoding and subset-transform setup in proof.md, and interpolate the directional polynomial from the two unequal Hermite jets. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(811278124459133/1000000000000000) (log2 n)^(-16)) jointly with the other five bounds. Its declared upper envelope has exactly the polynomial growth index 811278124459133/1000000000000000.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "811278124459133",
+        "denominator": "1000000000000000"
       },
       "evidence": [
         "proof.md",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Select (m,D) by minimizing the total sizes of the two public offset sets among the eligible reference and padded choices in proof.md. With t the smallest dimension whose middle layer fits n, the pairs are (t,floor(t/2)) and (b,max(1,floor(b/2)-floor(sqrt(b)))) for b=t+floor(log2 t). Set k_1=floor(D/2) and k_2=floor((D-1)/2). Use the lexicographic D-subset encoding and subset-transform setup in proof.md, and interpolate the directional polynomial from the two unequal Hermite jets. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^(3/2)) jointly with the other five bounds. Its declared upper envelope has exactly the polynomial growth index 1.",
       "score": {
         "numerator": "1",
         "denominator": "1"
@@ -25,10 +25,10 @@
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Select (m,D) by minimizing the total sizes of the two public offset sets among the eligible reference and padded choices in proof.md. With t the smallest dimension whose middle layer fits n, the pairs are (t,floor(t/2)) and (b,max(1,floor(b/2)-floor(sqrt(b)))) for b=t+floor(log2 t). Set k_1=floor(D/2) and k_2=floor((D-1)/2). Use the lexicographic D-subset encoding and subset-transform setup in proof.md, and interpolate the directional polynomial from the two unequal Hermite jets. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(811278124459133/1000000000000000) (log2 n)^(-16)) jointly with the other five bounds. Its declared upper envelope has exactly the polynomial growth index 811278124459133/1000000000000000.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "811278124459133",
+        "denominator": "1000000000000000"
       },
       "evidence": [
         "proof.md",
@@ -36,9 +36,9 @@
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Select (m,D) by minimizing the total sizes of the two public offset sets among the eligible reference and padded choices in proof.md. With t the smallest dimension whose middle layer fits n, the pairs are (t,floor(t/2)) and (b,max(1,floor(b/2)-floor(sqrt(b)))) for b=t+floor(log2 t). Set k_1=floor(D/2) and k_2=floor((D-1)/2). Use the lexicographic D-subset encoding and subset-transform setup in proof.md, and interpolate the directional polynomial from the two unequal Hermite jets. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(1) (log2 n)^(7/2)) jointly with the other five bounds. Its declared upper envelope has exactly the polynomial growth index 1.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
@@ -47,10 +47,10 @@
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Select (m,D) by minimizing the total sizes of the two public offset sets among the eligible reference and padded choices in proof.md. With t the smallest dimension whose middle layer fits n, the pairs are (t,floor(t/2)) and (b,max(1,floor(b/2)-floor(sqrt(b)))) for b=t+floor(log2 t). Set k_1=floor(D/2) and k_2=floor((D-1)/2). Use the lexicographic D-subset encoding and subset-transform setup in proof.md, and interpolate the directional polynomial from the two unequal Hermite jets. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(811278124459133/1000000000000000) (log2 n)^(-12)) jointly with the other five bounds. Its declared upper envelope has exactly the polynomial growth index 811278124459133/1000000000000000.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "811278124459133",
+        "denominator": "1000000000000000"
       },
       "evidence": [
         "proof.md",
@@ -58,10 +58,10 @@
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Select (m,D) by minimizing the total sizes of the two public offset sets among the eligible reference and padded choices in proof.md. With t the smallest dimension whose middle layer fits n, the pairs are (t,floor(t/2)) and (b,max(1,floor(b/2)-floor(sqrt(b)))) for b=t+floor(log2 t). Set k_1=floor(D/2) and k_2=floor((D-1)/2). Use the lexicographic D-subset encoding and subset-transform setup in proof.md, and interpolate the directional polynomial from the two unequal Hermite jets. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(811278124459133/1000000000000000) (log2 n)^(-12)) jointly with the other five bounds. Its declared upper envelope has exactly the polynomial growth index 811278124459133/1000000000000000.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "811278124459133",
+        "denominator": "1000000000000000"
       },
       "evidence": [
         "proof.md",
