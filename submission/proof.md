@@ -1,14 +1,14 @@
-# Scored reference: finite-difference two-server PIR
+# Proof of the probe bound for finite-difference two-server PIR
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
+This submission uses their homogeneous multilinear encoding and finite-difference
 retrieval idea. It claims no new construction or improvement over that work.
 The complete argument below establishes conservative bounds in this challenge's
 bit model; it does not import the paper's finite-size constants or its optional
 computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
+$n^{12676220694673951/15625000000000000}\log_2 n$, so the numeric growth index is **12676220694673951/15625000000000000, approximately 0.811278124459132864**. This is an upper
 bound index, not a claim of a tight exponent or of accepted verifier status.
 
 ## 1. Public parameters and representations
@@ -156,19 +156,38 @@ The binomial theorem yields
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
  =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+Let $a=811278124459132864/10^{18}$ (in reduced terms,
+$12676220694673951/15625000000000000$). The following rational certificate proves
+$2-(3/4)\log_2 3<a$. For $0<z<1$, put
+$Q(z)=2\sum_{j=0}^{39}z^{2j+1}/(2j+1)$. Integrating
+$2/(1-t^2)$ from $0$ to $z$ with the geometric expansion gives
+$0<\ln((1+z)/(1-z))-Q(z)\le 2z^{81}/(81(1-z^2))$.
+At $z=1/3$ the upper bound is below $10^{-38}$ (equivalently,
+$10^{38}<36\cdot 3^{81}$). At $z=1/2$ use the strict lower bound.
+The exact rational comparison used here is
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+$$\frac34 Q(1/2)>(2-a)(Q(1/3)+10^{-38}).$$
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
+For reproducibility, this comparison can be checked by the following finite
+integer-rational calculation. Its operations are only a way to verify the
+displayed rational inequality and play no role in the online protocol.
+
+```python
+from fractions import Fraction as F
+def Q(z):
+    return 2 * sum(z**(2*j+1) / (2*j+1) for j in range(40))
+a = F(811278124459132864, 10**18)
+assert 10**38 < 36 * 3**81
+assert F(3, 4) * Q(F(1, 2)) > (2-a) * (Q(F(1, 3)) + F(1, 10**38))
+```
+
+Positivity of $\ln 2$ now yields the desired exponent comparison, hence
+
+$$V<2^{am}<(2mn)^a=O(n^a\log n).\tag{4}$$
+
+Here $m=O(\log n)$ and $12676220694673951/15625000000000000<1$. Retaining the logarithmic
+factor preserves the improvement in the polynomial growth index.
 All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -239,23 +258,23 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^{12676220694673951/15625000000000000}\log_2 n$ | $12676220694673951/15625000000000000$ |
 | $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
+| $C$, total query and reply bits | $n^{12676220694673951/15625000000000000}\log_2 n$ | $12676220694673951/15625000000000000$ |
 | $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $U$, both servers' online bit operations | $n^{12676220694673951/15625000000000000}(\log_2 n)^5$ | $12676220694673951/15625000000000000$ |
+| $L$, all client bit operations per request | $n^{12676220694673951/15625000000000000}(\log_2 n)^5$ | $12676220694673951/15625000000000000$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
+exact communication is $C=2m+2V$, and $m=O(V)$ because for $m\ge4$ we have $k\ge1$ and $V\ge m+1$, while $m\le3$ costs a constant. Total server storage is
 $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
+The storage envelope is within $O(n\log^2 n)$, and $12676220694673951/15625000000000000<9/10$ for C, U and L;
 $P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+$12676220694673951/15625000000000000$ if all claims are accepted. No constant-probe milestone is claimed.
