@@ -1,261 +1,1109 @@
-# Scored reference: finite-difference two-server PIR
+# Two-server PIR with compact Boolean degree-band tables
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+The finite-difference retrieval identity comes from Alexandra Henzinger and
+Seyoon Ragavan, [*Two-Server Private Information Retrieval in Sublinear Time
+and Quasilinear Space*](https://eprint.iacr.org/2025/2008). We use the mixed
+difference directly. A weighted support layer supplies an antichain of
+database labels, allowing the labels to have different cardinalities. The
+servers' offset lists come from a minimum-weight vertex cover on a small
+graph of subset types. The new staircase modes reverse this calculation,
+constructing a label antichain of maximum capacity for each candidate offset
+shape. The preceding weighted modes and ordinary homogeneous modes remain
+available whenever they fit the cap below. A new mode enumerates short type
+antichains directly and applies a minimum-cost cover to each. An affine
+layer increases the capacity of a staircase by exploiting overlap in the
+two lists and changing which reply supplies one split. A public partition
+planner can combine two independently masked parts. It searches pairs of
+exact capacity, table length, and probe profiles under the shared table cap.
+A degree-band mode fills a constant fraction of one Boolean table with
+coefficient labels of different degrees. It combines a mixed difference
+with interpolation in the coordinates outside the target support. This
+permits a linear table cap and retains a superpolylogarithmic savings
+relative to the $n^{H_2(1/4)}$ probe scale. A bounded collection of table sizes can
+approach a specified total length by rounding and binary expansion.
+A degree-band table omits the evaluations known to be zero from the
+minimum degree. A rounded integer dynamic program searches compact layouts with distinct
+dimensions. It attains the sharp reply-ball saving at the shared cap of
+$6n$ table bits per server for large $n$.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+## 1. Public plan and labels
 
-## 1. Public parameters and representations
+Fix an integer $n\ge2$, let $b=\lceil\log_2 n\rceil$, and set the per-server
+table cap $M=\min\{8nb^2,1024n\}$ for $n\le 2^{16}$ and
+$M=6n$ for $n>2^{16}$. Enumerate table dimensions $m\ge2$ with
+$2^{m-1}\le M$. A profile specifies its capacity $K$, its
+per-server table length, and its probe cost. For the first five
+table families the length is $2^m$. For a degree band it is the
+compact length defined below, at least $2^{m-1}$. Discard each
+profile whose table length exceeds $M$. Each mode
+can serve a part containing any integer $s\in[1,K]$ database bits.
+Every high label is a subset $W$ of $[m]$, represented by its $m$-bit
+indicator $1_W$. In the first four mode families, assign the first
+$s$ labels of the eligible family $\mathcal W$ in its designated order
+and denote them $E(1),\ldots,E(s)$. The fifth mode also uses affine
+labels. In these five modes the high-label family $\mathcal W$ is an antichain:
+if $W,W'\in\mathcal W$ and $W\subseteq W'$, then $W=W'$.
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+**Ordinary modes.** In each dimension enumerate the integers
+$D\in[1,\lfloor m/2\rfloor]$. A mode's capacity is $\binom mD$.
+The eligible labels are all the $D$-subsets, in lexicographic order.
+Define $k_0=\lfloor(D-1)/2\rfloor$ and $k_1=D-1-k_0$. Server $j=0,1$ uses
+the offset family $\mathcal A_j$ of subsets of size at most $k_j$,
+ordered by weight and then lexicographically. The cost is
+$\sum_{t=0}^{k_0}\binom mt+\sum_{t=0}^{k_1}\binom mt$.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+**Weighted modes.** In each dimension and for each $1\le a<m$, let
+$A=[a]$ and $B=[m]\setminus A$. Write $a'=m-a$. For any subset $J$ its
+type is $\tau(J)=(|J\cap A|,|J\cap B|)$ and its weighted size is
+$|J\cap A|+2|J\cap B|$. For every integer $1\le d\le a+2a'$, the eligible
+labels $\mathcal W$ are the subsets of weighted size $d$. Their count is
+\[
+ N(m,a,d)=\sum_{\substack{0\le i\le a,\;0\le j\le a'\\i+2j=d}}
+               \binom ai\binom{a'}j.
+\]
+This count is the mode capacity. Label order is lexicographic
+by type, then lexicographic within each group's subsets with the $A$-subset
+as the primary key. Each coordinate has a strictly positive weight, so
+distinct nested subsets have different weighted sizes. This proves the
+antichain property for weighted modes even when labels have different
+ordinary cardinalities.
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+For a weighted mode, take one left and one right vertex for each type
+$(i,j)$ with $0\le i\le a$, $0\le j\le a'$. Its weight is the number of
+subsets of that type, namely $\binom ai\binom{a'}j$. Connect left type
+$(i,j)$ to right type $(i',j')$ if
+\[
+ i+i'\le a,\qquad j+j'\le a',\qquad (i+i')+2(j+j')=d.
+\]
+These are exactly the type pairs realized by disjoint subsets whose
+union is an eligible label. A vertex cover is a set of vertices
+containing at least one endpoint of every edge. Choose a minimum-cost
+vertex cover, counting vertex weights. The offset family $\mathcal A_0$
+contains every subset of each chosen left type. Similarly $\mathcal A_1$
+contains every subset of each chosen right type. Offsets are ordered by
+type and then by the same lexicographic product order as the labels.
+The cost is the sum of chosen vertex weights.
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+The minimum cover is computed by a network with source arcs to the
+left vertices and right-vertex arcs to the sink, each of capacity equal
+to its vertex weight. The graph edges are arcs from left to right of
+capacity $2^{m+1}+1$. A finite cut of smaller capacity always exists,
+for instance cutting all the source arcs. Thus the minimum cut crosses
+no left-to-right arc. A left vertex on the sink side and a right vertex
+on the source side form the selected cover, and their total weight is
+the cut capacity. Conversely any cover describes such a cut with its
+weight as capacity. Use Edmonds–Karp with lexicographic adjacency
+ordering and the source-reachable set of the final residual network to
+fix a deterministic cut. All capacities and flows are integers.
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+**Staircase modes.** Use the same two groups and subset types as in a
+weighted mode. Choose integers $0\le p\le a$, $-1\le p'\le p$,
+and $0\le q\le q'\le a'$. For each second coordinate $j$ set
+\[
+ \ell_j=\begin{cases}
+ p & 0\le j\le q,\\ p' & q<j\le q',\\ -1 & q'<j\le a'.
+ \end{cases}
+\]
+Both roles use the same offset type set
+$\{(i,j):0\le j\le a',\,0\le i\le\ell_j\}$, in the same order as in
+weighted modes. Its exact per-role size is
+$\sum_{j=0}^{a'}\binom{a'}j\sum_{i=0}^{\ell_j}\binom ai$,
+where the inner sum is zero if $\ell_j=-1$.
 
-## 2. The five algorithms
+An eligible type for a label \((I,J)\) must have
+$0\le I\le a$, $0\le J\le a'$, and
+\[
+   I\le H_J:=\min_{0\le j\le J}(\ell_j+\ell_{J-j}+1).
+\]
+This condition exactly guarantees the offset cover property for all
+labels of that type. Indeed, for a split with second coordinates
+$j,J-j$, the first coordinates are $i,I-i$ for $0\le i\le I$.
+Neither offset is in its role's list if and only if
+$\ell_j+1\le i\le I-\ell_{J-j}-1$. Because the heights are at least
+$-1$, an integer in this interval exists within $[0,I]$ exactly
+when $I\ge\ell_j+\ell_{J-j}+2$. This proves the test.
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+Choose among the eligible nonempty types (\(I+J>0\)) a
+maximum-capacity antichain for the coordinatewise order, giving type
+\((I,J)\) capacity $\binom aI\binom{a'}J$. This is a finite public
+dynamic program. Order types by increasing second coordinate. An
+antichain lists types in strictly increasing second coordinate
+and strictly decreasing first coordinate. The best nonempty
+antichain ending at a type consists of that type together with
+the best previously completed chain ending at strictly smaller
+second and strictly larger first coordinate, or that type alone.
+Take the best of these values, keeping lexicographically earliest
+lists of types to fix ties. This recurrence examines every possible
+predecessor of an ending type, so its computed capacity is exact.
+Different eligible types on the recovered chain are incomparable.
+Sets within a type are either equal or incomparable. Hence the union
+of all its types' subset families is an antichain of actual labels.
+Use the recovered capacity for the profile. Assign labels in the
+same type and lexicographic order as before.
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+**Short-antichain modes.** Use the same two groups. For each group split
+enumerate every collection of at most five nonempty types with
+strictly increasing first coordinate and strictly decreasing second
+coordinate. These comparisons make the types incomparable. The
+family of all subsets of those types is therefore an antichain.
+Its total capacity is the sum of $\binom aI\binom{a'}J$ over its
+types $(I,J)$. Assign labels in the same type and lexicographic order
+as in weighted modes.
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+Build the offset type graph, now connecting a left and a right type
+exactly when their componentwise sum is a type in the eligible
+antichain. Vertex weights remain the number of subsets of the
+corresponding type. The same integer network as in weighted modes
+selects a minimum-cost cover. The left and right selected types are
+the two public lists, potentially different. Covering the whole
+eligible family also covers the first $s$ selected labels.
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+**Affine staircase modes.** For each staircase use the same two offset
+lists. Require that both lists contain the empty set and at least one
+singleton. Let $F$ be the public set of coordinates whose singleton is
+in both lists. Reserve the first $u=\min(s,1+|F|)$ database positions
+for the constant coefficient and the first $u-1$ singleton coefficients
+in coordinate order. Use zero for any unused singleton coefficient.
+The remaining $s-u$ positions use an antichain of high labels.
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+In a high target split write $K\subseteq W$ for the role-1 offset.
+It is mandatory if $W\setminus K\notin\mathcal A_0$ and ambiguous
+if $W\setminus K\in\mathcal A_0$ and $K\in\mathcal A_1$.
+Retain only staircase-eligible high types for which there are evenly
+many mandatory offsets or at least one ambiguous offset. This
+condition depends only on type. For a type $(I,J)$ every split with
+role-1 counts $(i,j)$ represents $\binom I i\binom J j$ choices
+of $K$. Iterate these count pairs to compute the parity of the
+mandatory choices and to detect ambiguity. Choose the high-label
+antichain by the same maximum-capacity dynamic program, using the
+filtered set of types, with capacity zero if the filtered set is empty.
+Add $1+|F|$ to this high capacity to get the total mode capacity.
+Use its first $s-u$ high labels.
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+For each selected high label let $R_W$ consist of all mandatory
+role-1 offsets, and, if their count is odd, one ambiguous role-1
+offset. Choose the smallest ambiguous count pair in lexicographic
+order, then choose the first $i$ and $j$ coordinates of $W$ in the
+respective groups. In particular, $|R_W|$ is even. Define the public
+vector $v_W=\bigoplus_{K\in R_W}1_K$. It can be stored in public
+scratch in coordinates relative to $W$, using increasing order within
+each group. For a fixed coordinate of the first group in $W$, the
+mandatory contribution of a pair $(i,j)$ to its entry is
+$\binom{I-1}{i-1}\binom J j$ modulo two. For a coordinate of the
+second group it is $\binom I i\binom{J-1}{j-1}$ modulo two. A pair
+with zero chosen coordinates in that group contributes zero, and a
+group absent from $W$ needs no entry. Then XOR in the ambiguous
+offset's relative indicator when it is used.
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+**Degree-band modes.** For each dimension enumerate
+$1\le\ell<D\le\lfloor m/2\rfloor$. The labels are all subsets
+of size between $\ell$ and $D$, ordered by size and then lexicographically.
+The first $s$ give $E(1),\ldots,E(s)$ for a part of size $s$. The capacity
+is $\sum_{k=\ell}^D\binom mk$. This label family can contain nested
+sets. The two offset lists contain every subset up to respective radii
+\[
+ R_0=D-\ell+\lfloor(\ell-1)/2\rfloor,qquad
+ R_1=D-\ell+\lfloor\ell/2\rfloor .
+\]
+Use the same offset order and formula for cost as in the ordinary mode,
+using these radii. Section 3 gives a decoder for the band.
+A degree band stores values only at points whose support has
+size at least $\ell$. Its compact table length is therefore
+\[
+  G_{m,\ell}=\sum_{i=\ell}^m\binom mi\ge 2^{m-1}.
+\]
+A query position of smaller weight has value zero because every
+monomial has degree at least $\ell$. Its reply position contains a
+zero supplied without a memory read.
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+**One-part and two-part search.** Include a singleton profile of
+capacity one, per-server table length one, and probe cost one. Both
+servers store the bit. The queries are empty, and only server 0
+reads and sends the bit. Discard table profiles of zero capacity.
+The planner searches all one-profile and two-profile choices,
+allowing the same profile twice. It accepts a choice if its total capacity
+is at least $n$ and its total per-server table length is at most $M$.
+For one part assign it $s=n$ positions. For a pair with capacities
+$K_0,K_1$, assign the first part $s_0=\min(K_0,n-1)$ positions and
+the second $s_1=n-s_0$. Then $1\le s_0\le K_0$ and $1\le s_1\le K_1$.
+Use consecutive database positions. This chooses a feasible split
+whenever the capacity and length tests pass.
 
-## 3. Finite differences give the required coefficients
+Choose the feasible plan of minimum total probe cost, then fewest
+parts. For the final tie order profiles by dimension, treating the
+singleton as dimension zero, then by ordinary, weighted, staircase,
+short antichain, affine staircase, degree band. Within each dimension and mode
+kind order by lexicographic $D$, $(a,d)$, $(a,p,p',q,q')$ for either
+staircase variant, $(a,\text{type list})$ for short antichains, or
+$(\ell,D)$ for degree bands. Use the lexicographically earliest
+ordered plan among any final ties. This gives the least-cost one-part or two-part plan.
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+To search pairs, group profiles by exact table length and sort each
+group by capacity, using profile order within a capacity tie. At every list
+position record the least-cost profile at that position or later,
+breaking ties by profile order. Compute these suffix minima in one
+reverse pass. For each first profile and every second length
+whose combined table lengths fit, binary-search its list for the
+first capacity at least $\max\{1,n-K_0\}$. A nonempty suffix
+contains every feasible second profile of that length. Its
+recorded minimum is the cheapest such profile and resolves ties.
+Compare these pairs and all feasible one-part choices to implement
+the selection rule exactly.
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+**Rounded band plan.** For $n>2^{16}$ put $p=387/2500$,
+$\eta=1829/2000$, $x=n/p$, $d_*=\lfloor\log_2 x\rfloor$ and
+$u=2^{d_*-6}$. Compute these using integer comparisons and
+division with fixed rationals. Let $Y=u\lceil x/u\rceil$. Use
+the nonzero powers of two in the binary expansion of $Y$ as the
+virtual lengths $2^m$. There are at most seven dimensions, all
+in $[d_*-6,d_*+1]$, since
+$64\le\lceil x/u\rceil\le128$. For each dimension select the
+cheapest degree-band profile of capacity at least $\lceil p2^m\rceil$
+and compact length at most $\eta 2^m$, using the profile order for
+ties. If one of the dimensions has no eligible profile, omit this
+rounded plan. Section 5 shows that it exists eventually.
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+Its total capacity is at least $pY\ge n$ and its actual length
+sum is at most
+\[
+  \eta Y\le\eta(65/64)x=(594425/99072)n<6n .
+\]
+In increasing dimension order, with $r$ positions and $j$ tables
+still to assign, give the next table of capacity $K$ exactly
+$\min\{K,r-j+1\}$ positions. Each part size is positive, and the
+remaining capacity is at least the remaining size by induction.
 
-Substitute $x=q+tv$. Multilinearity gives
+**Capacity and storage grid.** For $n>2^{16}$ let
+$u_g=\max\{1,\lfloor n/b^2\rfloor\}$, $N_g=\lceil n/u_g\rceil$
+and $M_g=\lfloor M/u_g\rfloor$. For every degree-band profile with
+capacity $K$, length $G$ and cost $t$, use grid capacity
+$\lfloor K/u_g\rfloor$ and grid length $\lceil G/u_g\rceil$.
+Discard profiles of zero grid capacity. Process dimensions in
+increasing order. At each dimension either skip it or choose one
+of its bands. The state is accumulated grid capacity, saturated at
+$N_g$, and accumulated grid length, bounded by $M_g$.
+Start at $(0,0)$ and retain the least total exact probe cost at each
+state, breaking ties by part count and then lexicographic profile
+sequence. Each layer uses only records from the preceding layer.
+At the end minimize over states of capacity $N_g$. Every retained
+layout at such a state has exact capacity at least $n$ and exact
+length at most $M$. Assign positive part sizes in increasing dimension
+order by the same rule as in the rounded band plan. The number of
+dimensions is smaller than $n$ for the sizes using this search.
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+For $n>2^{16}$ compare the feasible plans from the one-part and
+two-part search, the rounded band plan and the grid. Select the
+smallest total probe cost, then fewest parts, then favor the searches
+in the order just listed. For smaller $n$ use the one-part or two-part
+search alone. The plan, including sizes and message lengths, depends
+only on $n$. Section 5 proves all-size feasibility.
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+## 2. Encoding, queries, and replies
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+Execute each selected part protocol once. Setup encodes each
+part into the matching region of each server's persistent state,
+concatenating the regions in the plan order. The client gives the
+true part its target position and uses local index 1 in each
+other part. Draw fresh independent masks for the parts.
+Concatenate the part queries into one message for each server and
+use one concatenated reply per server. Each party can parse the
+parts using the public lengths. Decode the reply segments for the
+true part only. The singleton uses the rule in Section 1.
 
-## 4. Perfect correctness
+For a part of size $s$ in any of the first four table modes or a
+degree band, form
+the multilinear polynomial over $\mathbb F_2$
+\[
+ f(x)=\sum_{j=1}^s DB_{\rm part}[j]\prod_{i\in E(j)}x_i .
+\]
+The servers store the identical values $f(1_X)$ in each such part.
+The first four modes store the whole table indexed by subsets $X$.
+A degree band stores the compact table indexed by subsets of size
+at least $\ell$, in order by size and then lexicographically.
+The part retains no other database-dependent state. Setup
+deterministically initializes the coefficient array at the selected
+supports and builds the truth table by the subset transform in
+Section 6, then discards the input database and intermediates.
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+In these modes, on target $i$ write $W=E(i)$. The client draws exactly $m$ independent
+fair bits $r\in\mathbb F_2^m$, sends $q_0=r$ and $q_1=r+1_W$, and retains
+$W$ and the random mask for reconstruction. Server $j$ sends the
+ordered sequence of table values at $q_j+1_J$ for $J\in\mathcal A_j$,
+one bit per offset. It reads one table bit for each offset whose
+evaluation is stored. In a degree band, if the position has weight
+below $\ell$, it supplies zero without reading memory. The server
+makes no other persistent data-memory access. It has no local randomness.
+Both sides recompute the public plan and enumeration, so no headers,
+addresses or offset labels are sent. The client discards state after
+the request.
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+For an affine staircase use the same reply rule and the same query
+and reply lengths, with separate truth tables. Write $\ell(x)=c+\sum_{j\in F}a_jx_j$ for the low coefficients
+and let $f_{\rm hi}$ have one monomial per assigned high label $W$.
+Set its coefficient to the corresponding database bit plus
+$\sum_{j\in F}a_j(v_W)_j$. Store $f_{\rm hi}$ at server 0 and
+$f_{\rm hi}+\ell$ at server 1. Draw the same $m$ fair bits as above.
+For a high target send $(r,r+1_W)$. For a low target send $(r,r)$.
 
-## 5. Perfect one-server view privacy
+## 3. Correctness for every database and mask
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+Each retrieved position is decoded within its own part. The singleton
+returns its stored bit. In any of the first five table modes, the two lists of offsets
+cover the mixed difference at every high
+target, which includes all targets in the first four modes:
+\[
+  \forall J\subseteq W,\qquad
+  J\in\mathcal A_0\quad\text{or}\quad W\setminus J\in\mathcal A_1 .
+\]
+In an ordinary mode, if $|J|>k_0$ then $|W\setminus J|\le D-1-k_0=k_1$.
+In a weighted mode the offset types of $J$ and $W\setminus J$ are
+endpoints of an edge, so the vertex cover guarantees the property.
+The short-antichain mode has the same graph property by its
+componentwise sum rule. In a staircase mode the eligibility
+inequality guarantees the same
+property by its interval argument.
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+In the first four modes the client XORs the role-0 reply when its offset $J$ is contained in
+$W$. For the role-1 reply at offset $K\subseteq W$, it XORs that bit
+exactly when $W\setminus K$ is not in $\mathcal A_0$. Thus it includes
+each point $r+1_J$ with $J\subseteq W$ once, using
+$r+1_W+1_K=r+1_{W\setminus K}$ for the second reply. Checking membership
+in $\mathcal A_0$ uses only subset size in ordinary modes and the
+public type flags in weighted, staircase, and short-antichain modes.
 
-## 6. Elementary parameter bounds
+For a single monomial with support $S$, its contribution to the XOR
+over $J\subseteq W$ is zero if some coordinate of $W$ is absent from
+$S$: pair terms that differ only in that coordinate of $J$. When
+$W\subseteq S$, the product factors into a product on outside
+coordinates $S\setminus W$ times a factor for each $i\in W$.
+Each inner sum over the two values of the $i$th offset is
+$r_i+(r_i+1)=1$ in $\mathbb F_2$. The antichain property implies that
+only $S=W$ can contain $W$, so the contribution is exactly the
+coefficient $DB_{\rm part}[i]$. Thus every target in these modes
+decodes correctly for all masks.
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+For a high target in an affine staircase, use role 1 for exactly the
+offsets in $R_W$ and role 0 for the remaining splits. The client
+constructs the optional offset once from the public count pair and
+$W$. It scans the reply lists as before, changing inclusion only for
+that offset and its complement within $W$. Either reply is
+available for the one split whose ownership can change. Each point
+of the mixed difference of $f_{\rm hi}$ occurs once, so its XOR gives
+the corrected high coefficient by the antichain argument. The
+additional contribution from the role-1 replies is
+\[
+ \sum_{K\in R_W}\ell(r+1_W+1_K)
+   =|R_W|\ell(r+1_W)+\sum_{j\in F}a_j(v_W)_j
+   =\sum_{j\in F}a_j(v_W)_j
+\]
+in $\mathbb F_2$. This cancels the correction at every mask. For a
+low target, both replies include the value at $r$ and at $r+1_{\{j\}}$
+for every $j\in F$. Pairwise XOR across the replies gives $\ell(r)$
+and $\ell(r+1_{\{j\}})$. Their XOR yields $a_j$ for a singleton
+target, or the client computes $c=\ell(r)+\sum_{j\in F}r_ja_j$
+for the constant target.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+**Degree-band reconstruction.** Fix a target support $W$ of size
+$d$, with $\ell\le d\le D$. Put $k=D-d$ and let $O=[m]\setminus W$.
+For an outside-coordinate input $y\in\mathbb F_2^O$, let $g_W(y)$ be
+the XOR of $f$ over all assignments to the coordinates in $W$ with outside
+coordinates fixed to $y$. By the monomial cancellation argument above,
+\[
+ g_W(y)=\sum_{S\supseteq W} c_S\prod_{j\in S\setminus W}y_j ,
+\]
+where $c_S$ is the original coefficient on $S$, including zero for
+an unassigned label. Thus $g_W$ has degree at most $k$ and $g_W(0)=c_W$.
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+Let $h_W(y)=g_W(r|_O+y)$, a translated polynomial of degree at most $k$.
+Set $B=\operatorname{supp}(r|_O)$. For each $I\subseteq B$ of size
+at most $k$, the coefficient of $h_W$ on $I$ is
+$\bigoplus_{U\subseteq I} h_W(1_U)$. Indeed each monomial on a proper
+subset of $I$ occurs an even number of times in this XOR. Evaluating
+$h_W(1_B)=g_W(0)$ and grouping these coefficients by $U$ gives
+\[
+ g_W(0)=\bigoplus_{\substack{U\subseteq O\\|U|\le k}}
+             \lambda(U) h_W(1_U),\qquad
+ \lambda(U)=
+ \begin{cases}
+ \displaystyle\sum_{j=0}^{k-|U|}\binom{|B|-|U|}{j}\pmod 2
+     & U\subseteq B,\\
+ 0   & U\nsubseteq B.
+ \end{cases}
+\]
+A binomial coefficient with lower index beyond its row is zero.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+The value $h_W(1_U)$ is the XOR of $f(r+1_{U\cup J})$ over $J\subseteq W$.
+Assign a split to role 0 if $|J|\le\lfloor(d-1)/2\rfloor$, and to role 1
+otherwise, using $U\cup(W\setminus J)$ as the role-1 offset under
+query $r+1_W$. The role-1 inside weight is then at most $\lfloor d/2\rfloor$.
+The required radii are at most $D-d+\lfloor(d-1)/2\rfloor$ and
+$D-d+\lfloor d/2\rfloor$, respectively. Both expressions are
+nonincreasing in $d$, so the fixed radii of the mode suffice.
+The client can scan the replies once, using each offset's
+intersection with $O$ and $W$ to determine $U$, the ownership test,
+and the weight $\lambda(U)$. Thus the reconstructed XOR is $c_W$
+for each database and each mask.
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+The profile cost is the exact worst-case probe count for a band,
+including each part of a combined plan. To see this, fix any local
+target of degree $d$. Choose a mask with ones everywhere outside
+$W$ and $\lfloor d/2\rfloor$ ones in $W$. Both query centers have
+weight at least $m-\lceil d/2\rceil$. For a shift of weight at most
+$R_1=D-\lceil\ell/2\rceil$, the shifted position has weight at least
+$m-\lceil d/2\rceil-R_1\ge\ell$, because
+$D+\lceil d/2\rceil+\lfloor\ell/2\rfloor\le2D\le m$.
+Thus every reply position requires a read in this branch. Masks in
+different parts can realize their worst case simultaneously. All
+non-band profiles always read their indicated number of bits.
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+## 4. Perfect complete one-server view privacy
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+Fix the database. The setup and plan depend only on that database
+and the public size, with the plan depending on the public size alone.
+In a table part, the first query is uniform and the second is a
+translate of a uniform vector, with zero translation for low targets.
+Each query marginal is uniform for every local target. A singleton query is always empty. The part masks are
+independent, so the joint query law is the same product law for
+every global target, including the queries to dummy parts. Each
+server's setup state is fixed and all subsequent
+computation, addresses, retrieved values, and its reply are
+deterministic functions of its own query and state. Consequently the
+distribution of its complete view is exactly independent of the target.
+This uses no client hint, computational assumption or online server
+communication, and applies to a single request or fresh independent
+masks across requests.
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+## 5. Probe estimates and exact exponent
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+Unless otherwise marked, logarithms are base two. For $n\le 2^{16}$,
+an ordinary one-part plan fits. Let $m_0$ be the least dimension with
+middle binomial coefficient at least $n$. The middle coefficient is
+at least $2^m/(m+1)$ in dimension $m$. Hence $m_0\le2b+2$, since
+$2^{2b+2}/(2b+3)\ge2^b$. By minimality,
+$2^{m_0}<2nm_0\le8nb^2$. Also $2nm_0\le68n<1024n$ for $b\le16$.
+So this dimension meets both caps used at small sizes. For
+$n>2^{16}$ a one-part band always fits at $m=\lfloor\log_2(6n)\rfloor$.
+The band from degree one through $\lfloor m/2\rfloor$ has capacity
+at least $2^{m-1}-1\ge n$, since $2^m\ge3n$. Its compact length is
+at most $2^m\le6n$. This proves feasibility for all sizes.
 
-## 7. Uniform algorithms and full bit-operation accounting
+At $n=1050$ one feasible plan combines the size-1049 affine
+staircase below with a singleton. The summed capacity is 1050,
+the table length per server is $2^{19}+1\le8\cdot1050\cdot11^2$,
+and the total probe count is 71. The same staircase can be used
+as one part at size 1049 and need not be changed when the extra
+position is added.
 
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
+An affine staircase witness at $n=1049$ uses $m=19$, $a=6$,
+$a'=13$ and $(p,p',q,q')=(2,0,0,1)$. Each list has 35 offsets,
+including all 19 singletons and the empty set. Use the types
+$(4,0),(3,1),(1,2),(0,3)$ for the high labels. The first type has
+ambiguous splits of counts $(2,0)$; the other three have,
+respectively, 8, 4 and 4 mandatory role-1 offsets. All four types
+pass the parity test. Their capacities sum to
+$15+260+468+286=1029$. Together with the 20 affine coefficients this
+gives 1049 positions with 70 reads and with $2^{19}\le8nb^2$.
 
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
+At $n=16$ the earlier symmetric homogeneous search uses 14 probes.
+The first feasible middle binomial coefficient occurs at $m=6$,
+where $D=3$ and $2(1+6)=14$. Dimension 5 has capacity 10, and
+larger feasible dimensions are at most 11 because $M=2048$.
+They require $D\ge2$ and hence have symmetric cost at least 16.
+The weighted mode $(m,a,d)=(10,2,3)$ fits the same storage cap and
+uses the 16 labels having one coordinate from each group. In each
+role include the empty offset and each singleton from the $A$ group.
+This covers all four ways to split a two-element label, so the
+planner's cost is at most 6.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+A staircase witness at $n=1024$ uses $m=19$, $a=6$, $a'=13$,
+and $(p,p',q,q')=(2,0,0,1)$. Each reply has the empty offset,
+the six singletons and fifteen pairs from the first group, and the
+thirteen singletons from the second group, for 35 reads in each role.
+The eligibility bounds $H_0,H_1,H_2,H_3$ are $5,3,1,0$ respectively.
+The incomparable label types $(4,0),(3,1),(1,2),(0,3)$ have
+capacities $15,260,468,286$, totaling 1029. Thus this mode fits
+the 1024 labels and costs 70 probes. Its $2^{19}$ table bits fit
+$M=819200$.
 
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
+A short-antichain witness at $n=4437$ uses $m=22$, $a=3$, and
+$a'=19$. The types $(0,4),(1,2),(2,1)$ have capacities
+$3876,513,57$, totaling $4446$. Its $2^{22}=4194304$ table bits
+fit $M=1024\cdot4437=4543488$. The left cover may take
+$(0,0),(0,1),(0,2),(1,0)$ and the right cover
+$(0,0),(0,1),(1,0)$. For a label of type $(0,4)$ this covers any
+split by taking second coordinate at most two on the left or
+at most one on the right. For a label of type $(1,2)$ the side
+with first coordinate zero can cover second coordinate up to
+two on the left or one on the right. In the only remaining split
+with first coordinate zero and second coordinate two on the right,
+the left offset is $(1,0)$ and is covered. For a label of type
+$(2,1)$, if the first-coordinate split is $0+2$ or $2+0$, the
+side with zero first coordinate covers its share. If the split
+is $1+1$, exactly one side has second coordinate zero, and that
+side covers the split. Hence the total weight is
+$(1+19+171+3)+(1+19+3)=217$ or less under the minimum cut.
 
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
+For an asymptotic band witness, take constants $a=7/20$ and $z=17/25$.
+In any sufficiently large dimension $m$, set
+\[
+ D=\lfloor m/2-a\sqrt m\rfloor,\qquad
+ \ell=\lceil m/2-z\sqrt m\rceil .
+\]
+By Stirling's formula, for an integer $j=m/2-t\sqrt m$ with $t$ in
+a fixed bounded interval,
+\[
+  2^{-m}\binom mj=\sqrt{\frac{2}{\pi m}}\exp(-2t^2)(1+o(1)),
+\]
+uniformly in $t$. Indeed the factorial prefactor is
+$\sqrt{2/(\pi m)}(1+o(1))$ since $j/m=1/2+O(m^{-1/2})$.
+Expanding the natural-log entropy at $1/2$ gives the factor
+$\exp(-2t^2+o(1))$ uniformly. The points $t$ are spaced
+$1/\sqrt m$ apart, so the fraction of subsets in the witness band
+converges to $\sqrt{2/\pi}\int_a^z\exp(-2t^2)\,dt$.
 
-## 8. Joint bounds, admission, and score
+This limit exceeds $p=387/2500$. To certify the comparison, use
+$\sqrt{2/\pi}>797/1000$ (from $\pi<22/7$) and the lower Taylor sum
+$\sum_{j=0}^5(-2t^2)^j/j!$ on $[a,z]$, where $2t^2<1$.
+The integrated lower bound is positive and equals
+\[
+ \frac{797}{1000}\sum_{j=0}^5
+ \frac{(-2)^j(z^{2j+1}-a^{2j+1})}{j!(2j+1)}
+ =\frac{13548879950219207196363409}{87500000000000000000000000}
+ >p.
+\]
+By symmetry of the binomial distribution and the same uniform
+estimate on $[0,z]$, the witness's compact fraction tends to
+$1/2+\sqrt{2/\pi}\int_0^z e^{-2t^2}\,dt$. The even Taylor sum
+through power four of $-2t^2$ bounds the exponential above.
+Using $\sqrt{2/\pi}<4/5$ (from $\pi>25/8$) gives
+\[
+ \frac12+\frac45\sum_{j=0}^4
+ \frac{(-2)^j z^{2j+1}}{j!(2j+1)}
+   =\frac{6592811560168289}{7209777832031250}<\eta.
+\]
+Thus each witness band is eligible in its dimension for large $m$.
+Its larger radius is
+\[
+ R_1=D-\lceil \ell/2\rceil\le m/4-(a-z/2)\sqrt m
+      = m/4-\sqrt m/100.
+\]
+Write $h=H_2(1/4)=\log_2(4/3^{3/4})$, where $H_2$ is binary
+entropy. The weighted binomial theorem bounds a role's reply by
+\[
+ \sum_{i=0}^{R_1}\binom mi
+ \le3^{R_1}\sum_{i=0}^m\binom mi3^{-i}
+ \le2^{hm}3^{-\sqrt m/100}.
+\]
+The cheapest eligible band in each selected dimension costs at
+most twice this amount. In the rounded plan all table dimensions
+are $\log_2 n+O(1)$ and there are at most seven tables. Consequently
+$T=O(n^h3^{-\sqrt{\log_2 n}/100})$ for the selected protocol.
 
-For this one scheme and parameter choice, the preceding sections establish:
+Here is an exact rational bracket for $h$, with
+$\alpha=7520430552529828574906441356056916836440843379523818538573180567/9269854968101831272075969142328821118659846194446517878133936074$ as the upper endpoint and
+$\beta=1732954550647750691589280225478373296280928559527671844820147132/2136079475584388374837405183669259626032564806512169789943947407$ as the lower endpoint.
+For $z=2,3$, put
+\[
+ I_z(j)=\left\lfloor\frac{2\cdot10^{140}}{(2j+1)z^{2j+1}}\right\rfloor.
+\]
+The integrated geometric series gives
+$\ln((z+1)/(z-1))=2\sum_{j\ge0}1/((2j+1)z^{2j+1})$.
+After the first 280 terms the remaining tail, scaled by $10^{140}$,
+is less than one for both $z$ values. Indeed for $z=2$ it is
+bounded above by $2\cdot10^{140}/(561\cdot2^{561}(1-1/4))<1$,
+and the $z=3$ tail is smaller. Each scaled floor error is less
+than one. Denote the two column sums below by $L_2,L_3$,
+respectively, and put $U_2=L_2+281$, $U_3=L_3+281$.
 
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| Range of $j$ | $\sum I_3(j)$ | $\sum I_2(j)$ |
+|---|---:|---:|
+| 0–39 | 69314718055994530941723212145817656807543767846626678032803001491618851780703002138218491963068984681939014024143122341373546635994620239959 | 109861228866810969139524522341407327815458369602607395394123655648197236673220407017464658321811199268870320667550485084352531927218564469540 |
+| 40–79 | 6245589398847379264999457720510416266448132643531319200899398807787471998881285843446865245880950257 | 1350845242649290686179666985430165206134118045579003470545244250525204076873369168357303851972610359752184385499018 |
+| 80–119 | 21289724309417371984673453346605915064849880230424943615605597 | 564349180571581434147069324744951451817504665506250272161916386905762313189172155868872242 |
+| 120–159 | 96271328097391696259815 | 312274173200849129692426292222928116553571108238873065880635265436 |
+| 160–199 | 0 | 194062423848800972646721717952979709984086 |
+| 200–239 | 0 | 128552173887891672 |
+| 240–279 | 0 | 0 |
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
+Thus $L_2<10^{140}\ln2<U_2$ and $L_3<10^{140}\ln3<U_3$.
+Write $\alpha=p/q$ and $\beta=r/s$ in reduced terms as displayed.
+The integer cross products are
+\[
+ 3L_3q-4(2q-p)U_2=\mathtt{66652945557732591193296632683260624383441698621755189642371459190943126746152}>0,
+\]
+\[
+ 4(2s-r)L_2-3U_3s=\mathtt{14550700485806245992769045252605918402591503779783221185316331418877447584409}>0.
+\]
+The first proves $2-(3/4)\log_2 3<\alpha$ and the second proves
+$\beta<2-(3/4)\log_2 3$. Also $ps-rq=1$ and $q+s>10^{64}-1$.
+If $u/v$ in reduced terms lies strictly between $\beta$ and
+$\alpha$, then $us-rv\ge1$ and $pv-uq\ge1$. Multiplying by $q$
+and $s$ respectively and adding gives $v\ge q+s$, so no permitted
+64-digit denominator represents a rational strictly between them.
+In particular $\alpha$ is the smallest rational above $h$ with
+a permitted denominator. Its numerator also has at most 64 digits.
+The proof of the growth bound only needs the upper comparison.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+The planner uses only integers. The auxiliary witness for the
+asymptotic estimate is among its candidates. Since
+$\sqrt{\log n}/\log\log n\to\infty$, the probe estimate gives
+$T=O(n^\alpha(\log n)^{-J})$ for every fixed $J>0$. We declare $J=128$.
+The exact worst-case communication is $T+2\sum_j m_j$, with $m_j=0$ for a
+singleton, and the dimension sum is $O((\log n)^2)$ since the grid uses
+at most one part per dimension. Communication has the same upper envelope.
+
+## 6. Uniform bit-operation accounting and joint bounds
+
+Use a uniform bit-addressed RAM. Addresses are explicit binary
+integers, single Boolean operations cost one, and operations on longer
+integers are charged to their bit algorithms. All table initialization,
+metadata and addressing are included, as is scratch work.
+
+**Plan and labels.** Compute the binomial rows up to $1+\lfloor\log_2 M\rfloor$
+with Pascal additions on $O(\log n)$-bit integers. All searched dimensions
+are $O(\log n)$. There are $O((\log n)^3)$ weighted modes to check.
+Each network has $O((\log n)^2)$ vertices, $O((\log n)^4)$ arcs, and
+$O(\log n)$-bit capacities. Edmonds–Karp searches each residual
+path by breadth-first search. Its saturated-arc bound gives
+$O(VE^2)$ elementary graph and capacity operations for $V$ vertices
+and $E$ arcs: residual distances from the source do not decrease, and
+a directed edge saturated on a shortest path cannot be saturated again
+until the tail's distance has increased by at least two, because the
+next reverse use lies on a later shortest path. There are $O(VE)$
+saturations, at least one each augmentation, and $O(E)$ operations per
+augmentation. When the sink is unreachable, the reachable cut has
+every outgoing original arc saturated and every incoming flow zero,
+so its capacity equals the flow and it is minimum. Capacities, indices,
+and counters take $O(\log n)$ bits. Even allowing $O((\log n)^2)$ bit
+operations per elementary graph, address or arithmetic operation, the
+ordinary and weighted mode search takes $O((\log n)^{17})$ bit operations, including
+network construction and binomial products. There are $O((\log n)^6)$
+staircase candidates, and each eligibility and antichain computation
+uses $O((\log n)^4)$ pair checks and arithmetic operations. Even storing
+and copying full maximizing chains for tie comparisons per operation
+costs at most $O((\log n)^2)$ bit operations, so the staircase search
+fits the same bound as the preceding searches. A short-antichain
+candidate fixes at most five increasing first and decreasing second
+counts, so there are $O((\log n)^{12})$ such candidates, counting
+dimensions and group splits. For each candidate there are
+$O((\log n)^2)$ vertices and arcs: each of the at most five label types
+has at most $(a+1)(a'+1)$ ordered splits. The same
+$O(VE^2)$ algorithm with explicit bit costs gives at most
+$O((\log n)^8)$ bit operations per network, including its construction.
+Affine staircase eligibility and relative correction vectors use
+$O((\log n)^4)$ pair checks over all types for each shape, with at
+most $O((\log n)^2)$ bit work per check including binomial products.
+The filtered dynamic program uses the same bound as the unfiltered
+one. The $O((\log n)^3)$ band profiles use capacity and cost sums
+from the same binomial rows, so computing all profiles still takes
+$O((\log n)^{20})$ bit operations.
+There are $O((\log n)^{12})$ profiles and $O((\log n)^2)$ length
+groups, since the compact lengths are specified by $(m,\ell)$. Comparison sorting and scanning suffix minima use
+$O((\log n)^{12}\log\log n)$ record operations. The one-part test and
+the pair search together use $O((\log n)^{14}\log\log n)$ such
+operations including the binary searches. With $O((\log n)^2)$ bit
+work per operation for capacities, lengths, costs, profile identifiers
+and explicit addresses, the $O((\log n)^{20})$ overall bound still
+holds. The rounded plan can find its best band profiles by one pass
+over the band records. In the grid, $N_g,M_g=O(b^2)$, there are
+$O(b^4)$ states per layer and at most $O(b^2)$ band choices per
+dimension. Full path records of $O(b^2)$ bits can be copied and
+compared in $O(b^2)$ bit operations, including explicit addresses.
+The $O(b)$ layers thus take at most $O(b^9)$ bit operations in all.
+Store only the profile data, suffix indices and grid records until
+the winners are known, then recompute their detailed covers and labels.
+
+For degree-band labels, subtract whole degree-block counts to find
+the degree of the requested rank. For ordinary and band labels,
+use the binomial counts to unrank a combination
+without scanning preceding labels. For grouped labels, subtract entire
+type-block sizes using the product of the two binomial counts, divide
+the remaining zero-based rank by the size of the second group
+combination family, and unrank the two resulting ranks. There are
+$O((\log n)^2)$ types in a mode. Ordinary integer division and binary
+counters imply a finite fixed polynomial in $\log n$ cost for
+unranking, bounded by $O((\log n)^{17})$. For setup, iterate labels
+in order, maintaining the type and one lexicographic combination per
+group. Each emitted label costs $O((\log n)^2)$ bit operations including
+support and address generation, in addition to a single polylogarithmic
+cost for starting and switching type blocks.
+
+**Setup.** For each non-singleton part, initially every cell of an
+array of $2^m$ bits is zero. Write
+the database coefficients at their selected supports. In pass $j$ of
+the transform, for each subset $X$ containing $j$ XOR the bit stored at
+$X\setminus\{j\}$ into the bit at $X$. After the first $j$ passes the value
+at $X$ is the sum of the initial values at subsets obtainable by deleting
+only coordinates among the first $j$. The induction follows because the
+donor lacks the current coordinate and stays unchanged during the pass.
+This yields $\sum_{Y\subseteq X} c_Y=f(1_X)$ after all passes. For
+non-band modes copy the table to the other server. In an affine
+staircase first apply the
+high-coefficient corrections while writing the coefficient array.
+Precompute the relative correction vectors once, then scan each
+high label and use its relative entries and the low coefficients
+in $O(m\log n)$ bit operations per label, charging for explicit addresses.
+After copying the transformed table, XOR $\ell(1_X)$ into each cell
+of the second copy, also within $O(m\log n)$ bit operations per cell.
+In a band run the transform in a full temporary array and copy
+only its compact entries in the designated order. Iterate these
+subsets with combination iterators and read each value by its
+temporary binary address. Discard the coefficient input and all
+database-dependent scratch. The $m$ passes over $2^m$ entries take
+$O(2^m m\log n)$ bit operations with $O(\log n)$ explicit bit operations
+per visited address. The copy costs at most $O(2^m(\log n)^2)$,
+including address generation. Every part has $m=O(\log n)$.
+The full temporary lengths sum to at most $2M$,
+since each compact table occupies at least half of its full table.
+Singleton setup costs $O(\log n)$ including addressing. Total setup
+work is $O((\log n)^{20}+n(\log n)^2+M(\log n)^2)=O(n(\log n)^2)$.
+If $B$ is the sum of table lengths, per-server persistent length is
+$B+O(\log n)=O(n)$ including the public size. The
+aggregate persistent length is $2B+O(\log n)$ bits. The plan can be
+recomputed each query, so no table of offset types or networks is
+presumed free.
+
+**Online work.** The public plan, unranking and random bit generation
+take $O((\log n)^{20})$ bit operations per actor. For each designated
+type, emit its offsets by lexicographic combination iterators in its
+coordinate groups, traversing only chosen types and their actual
+offsets. Empty or unused types cost at most a polynomial in $\log n$.
+Each offset, address and output bit takes $O((\log n)^2)$ bit operations
+at the server. For a band, test the shifted weight first. For a
+stored position, add the counts of earlier weights and its
+lexicographic combination rank to the table's base address.
+That rank is obtained by scanning the coordinate choices and
+adding the binomial counts for skipped choices. There are
+$O(m)$ such additions on $O(\log n)$-bit integers. Each client inclusion test, complementary-type lookup, optional ownership change
+and XOR takes at most $O((\log n)^2)$ bit operations as well. Using a
+conservative bound, the sum of server work and separately the
+client work are each $O((\log n)^{20}+T(\log n)^4)$, including
+input and output buffering and scratch addressing. The memory for
+buffers and public calculations is transient, at most $O(T)$ plus
+a fixed polynomial in $\log n$, and is discarded. In an affine staircase the low-target client can locate each common
+offset by scanning both replies once, then compute the affine
+coefficients with polylogarithmic scratch and extra work. For a band,
+the client uses a table of Pascal row-prefix parities for the
+$\lambda(U)$ weights, computed in public scratch space. An offset's
+intersection, weight and ownership tests use $O((\log n)^2)$ bit
+operations with explicit addressing, within the same scan bound.
+Each bound holds on every random branch. Program arithmetic and table addressing
+depend only on public dimensions, the actor's query and its transient
+state.
+
+The six full worst-case upper envelopes for this one protocol are:
+
+| Resource | Envelope | Growth index |
+|---|---:|---:|
+| $T$ total data-memory bit probes | $n^\alpha(\log_2 n)^{-128}$ | $\alpha$ |
+| $S$ maximum persistent bits on a server | $n$ | $1$ |
+| $C$ total message bits | $n^\alpha(\log_2 n)^{-128}$ | $\alpha$ |
+| $P$ total preprocessing bit operations | $n(\log_2 n)^2$ | $1$ |
+| $U$ total server online bit operations | $n^\alpha(\log_2 n)^{-124}$ | $\alpha$ |
+| $L$ client bit operations | $n^\alpha(\log_2 n)^{-124}$ | $\alpha$ |
+
+The fixed polynomial in $\log n$ is absorbed because $\alpha>0$.
+Since $\alpha<9/10$, the bounds are jointly within the budgets.
+The exact growth index of $n^\alpha(\log_2 n)^j$ is $\alpha$ by the
+logarithmic limsup, as $\log_2\log_2 n/\log_2 n\to0$. Claim 0 supplies
+the scored probe index. No constant-probe milestone is claimed.
+
+## 7. Sharp probe scale at the cap
+
+Let $h=H_2(1/4)$, $g=\log_2 3$ and $L=\log_2 n$. With $F_c$
+as defined in Section 8, let $c_*$ solve $F_{c_*}=1/6$. The planner
+satisfies
+\[
+ \log_2 T(n)=hL-g c_*\sqrt L-\tfrac12\log_2 L+O(1).
+\]
+Here the sharpness is for the listed profiles and their reply rules,
+with either at most two parts or distinct table dimensions, under the
+shared cap $6n$.
+
+For the analytic estimates, write $J_m\sim\operatorname{Bin}(m,1/2)$.
+The [Berry–Esseen theorem](https://doi.org/10.1090/S0002-9947-1941-0003498-3)
+applied to $m$ independent symmetric signs bounds the uniform
+distribution-function error of $(m/2-J_m)/\sqrt m$ against $Q$ by
+$O(m^{-1/2})$. The signs have unit variance and finite absolute third
+moment, and the scaling by $1/2$ matches the variance of $Q$.
+Rounding a threshold changes its Gaussian probability by at most
+$O(m^{-1/2})$ because $Q'$ is bounded. Thus, uniformly for all bands,
+writing $D=m/2-a\sqrt m$ and $\ell=m/2-z\sqrt m$ gives
+\[
+ K/2^m=Q(z)-Q(a)+O(m^{-1/2}),\qquad
+ G/2^m=Q(z)+O(m^{-1/2}).
+\]
+The denominator $G/2^m$ is at least $1/2$. If
+$R_1\le m/4-c\sqrt m$, then $a-z/2\ge c-1/(2\sqrt m)$
+by the rounding in $R_1=D-\lceil\ell/2\rceil$. Writing
+$c'=c-1/(2\sqrt m)$, whenever $c'>0$ we have
+$z\le 2a-2c'$ and $a\ge2c'$, so $K/G\le F_{c'}+O(m^{-1/2})$.
+In particular for $c$ near $c_*$ this is $F_c+O(m^{-1/2})$
+by the local slope bounds below.
+
+The maximum in $F_c$ exists and is positive for each $c\ge0$.
+Its expression vanishes at $a=2c$, is positive at any $a>2c$
+and is bounded above by $1-Q(a)$, which tends to zero. This tail
+bound also implies $F_c\to0$ as $c\to\infty$. The maximum is continuous
+on a compact neighborhood of any $c\ge0$, by the same uniform
+tail bound and by extending the expression to zero where $a<2c$.
+At any $0\le c_1<c_2$ a maximizing $a$ for $c_2$ exceeds $2c_2$,
+and its expression is strictly larger at $c_1$.
+The witness in Section 5 gives $F_{1/100}>1/6$, since
+$\eta/p<6$ and $a-z/2=1/100$. This proves existence and
+uniqueness of $c_*>1/100$. For $c$ sufficiently near $c_*$
+all maximizing $a$ are in a common bounded interval and separated
+from the boundary $a=2c$ by a uniform positive margin, by the tail
+bound, continuity, and positivity. On this compact region the
+derivative with respect to $c$ of $1-Q(a)/Q(2a-2c)$ is negative
+and its magnitude is bounded above and below by positive constants.
+To compare $F_{c_1}$ and $F_{c_2}$ nearby, evaluate each maximum's
+optimizer at both arguments and apply the mean value theorem.
+Consequently there are $0<\mu\le H$ with
+\[
+ \mu(c_2-c_1)\le F_{c_1}-F_{c_2}\le H(c_2-c_1)
+\]
+for all $c_1\le c_2$ in a fixed neighborhood of $c_*$.
+
+For the upper bound take an optimizer $a_*$, set $z_*=2a_*-2c_*$,
+and put $\eta_*=Q(z_*)$ and $p_*=\eta_*/6$.
+Use the following only as an existence witness for the integer grid.
+For each $m=L+O(\log L)$ let
+\[
+ D=\lfloor m/2-a_*\sqrt m+A\rfloor,\qquad
+ \ell=\lceil m/2-z_*\sqrt m\rceil .
+\]
+They form legal bands for large $n$ since $z_*>a_*>0$.
+The uniform binomial estimate and $m/L\to1$ give a fixed $B>0$
+with $G/2^m\le\eta_*+B/\sqrt L$. Its error bound is independent
+of $A$. Since $Q'(a_*)>0$, choosing the fixed $A$ sufficiently
+large gives $K/2^m\ge p_*+(B+3)/\sqrt L$ eventually. Define
+$p_L=p_*+(B+2)/\sqrt L$ and take $x=n/p_L$. Round upwards to
+a multiple of $2^{\lfloor\log_2 x\rfloor-\lceil\log_2 L\rceil}$.
+The resulting $Y$ satisfies $x\le Y\le(1+1/L)x$.
+Use one witness band per dimension in its binary expansion.
+Their dimensions all satisfy $m=L+O(\log L)$ and number
+$O(\log L)$. Before integer grid rounding their total capacity
+exceeds $n$ by at least $Y/\sqrt L$. Their combined actual length
+is at most $(\eta_*+B/\sqrt L)Y$. This is below $6n$
+by $\Omega(n/\sqrt L)$, since
+$6p_L-(\eta_*+B/\sqrt L)=(5B+12)/\sqrt L$
+and the relative virtual rounding is at most $1/L$.
+Rounding capacities down and lengths up on the grid loses at most
+$O(u_g\log L)=O(n\log L/L^2)$ in each total. Thus the witness
+is admitted by the integer grid.
+
+In each witness band $R_1\le m/4-c_*\sqrt m+A$.
+Stirling's formula and the entropy derivative at $1/4$ give
+\[
+ \binom m{\lfloor m/4-c_*\sqrt m+A\rfloor}
+   = O(2^{hm-gc_*\sqrt m}/\sqrt m).
+\]
+The preceding binomial terms decrease geometrically with a ratio
+bounded above by a constant less than one for all sufficiently large $m$, since their top
+index is $m/4+O(\sqrt m)$. The two reply balls therefore satisfy
+the same bound. The witness dimensions are distinct,
+$\sqrt m=\sqrt L+O(\log L/\sqrt L)$ and $m\le L+O(1)$.
+Summing $2^{hm}$ over their dimensions is $O(n^h)$ by the geometric
+series. This proves the stated upper bound for the chosen layout.
+
+For the lower bound call a dimension small if $m<L-2\log_2 L$.
+Across a layout each dimension occurs at most twice, so the sum
+of full lengths in these dimensions is $O(n/L^2)$ by a geometric
+series. A singleton adds at most two labels. All other dimensions
+have $L-2\log_2 L\le m\le L+\log_2 12$. Each of the first five modes
+has an antichain of high labels plus at most $m+1$ affine labels.
+The antichain capacity is at most $\binom m{\lfloor m/2\rfloor}$,
+since a uniform random maximal chain meets at most one member and
+meets each fixed $W$ with probability $1/\binom m{|W|}$.
+Stirling's estimate bounds this by $O(2^m/\sqrt m)$.
+Since the sum of non-small full lengths is $O(n)$, the total
+non-band capacity is $O(n/\sqrt L)$.
+
+Suppose for some fixed $E>0$ the total worst-case probes are at
+most $2^{hL-gc_*\sqrt L-E}/\sqrt L$. In any non-small band,
+the exact larger reply ball cost lower bounds this total.
+To bound its radius, put
+\[
+ r_m=\left\lfloor m/4-c_*\sqrt m+(h/g)(L-m)-E/g+A_0\right\rfloor .
+\]
+For each fixed $E$ and all sufficiently large $L$,
+$|r_m-m/4|\le(c_*+1)\sqrt m$. Stirling and Taylor expansion
+uniformly on that interval give
+\[
+ \log_2\binom m{r_m}
+ \ge hm+g(r_m-m/4)-\tfrac12\log_2 m-O(1).
+\]
+The constant here is independent of $E$. Also $\sqrt m=\sqrt L+o(1)$
+and $\log_2 m=\log_2 L+o(1)$ uniformly. Choose fixed $A_0$
+large enough that the right hand side exceeds the assumed
+logarithmic probe bound. Then $R_1<r_m$ for every such band.
+With
+$\delta_m=((E-h(L-m))/g-A_0)/\sqrt m$ we have
+$R_1\le m/4-(c_*+\delta_m)\sqrt m$, so the ratio estimate and
+the two-sided slopes of $F_c$ above yield
+\[
+ K/G\le 1/6-\frac{\mu E}{g\sqrt m}
+       + O\big((1+(L-m)_+)/\sqrt m\big),
+\]
+with constants independent of $E$. Indeed $\delta_m=o(1)$ for fixed
+$E$, and the shift $E/(g\sqrt m)$ decreases $F_c$ by at least
+$\mu E/(g\sqrt m)$ while the remaining shift can increase it by
+at most $H(A_0+(h/g)(L-m)_+)/\sqrt m$.
+
+Let $W$ be the sum of these band lengths. The discarded capacities
+above give $W\ge n-O(n/\sqrt L)$ because $K\le G$.
+The weighted error is at most $O(n/\sqrt L)$, since
+$G\le2^m$ and $\sum_m 2^m(1+(L-m)_+)=O(n)$ over the allowed
+dimensions with multiplicity at most two. Summing over bands and
+adding the discarded capacities now gives
+\[
+ n\le W/6-\frac{\mu En}{2g\sqrt L}+O(n/\sqrt L).
+\]
+Here $W\le6n$ and $\sum G/\sqrt m\ge n/(2\sqrt L)$ for large $L$.
+A sufficiently large fixed $E$ contradicts the inequality.
+This proves the claimed logarithmic lower bound.
+
+## 8. Storage constant and the reply-ball saving
+
+For compact degree bands with fixed full reply offset lists, fix a
+constant $c>0$ and define
+\[
+ Q(t)=\frac12+\sqrt{2/\pi}\int_0^t e^{-2v^2}\,dv,\qquad
+ F_c=\max_{a\ge2c} \left(1-\frac{Q(a)}{Q(2a-2c)}\right).
+\]
+Among layouts with a uniformly bounded number of these profile
+parts, the infimum asymptotic per-server table-length ratio for
+$T=O(n^h3^{-c\sqrt{\log_2 n}})$ is $1/F_c$. The first five table
+families and the singleton can participate in the layouts. This
+comparison uses the stated encodings and exact worst-case probes
+of their reply rules.
+
+For the upper direction take any $C>1/F_c$. By continuity choose
+rational $a,z,p,\eta$ with $z>a$, $a-z/2>c$,
+$p<Q(z)-Q(a)$, $\eta>Q(z)$ and $\eta/p<C$. One can choose
+these by slightly shortening a sufficiently good interval
+$[a,2a-2c]$ and then choosing $p,\eta$ near the indicated masses.
+Choose a fixed integer $J\ge1$ with $\eta(1+2^{-J})/p<C$.
+As in Section 1, round $x=n/p$ upwards to a multiple of
+$2^{\lfloor\log_2 x\rfloor-J}$ and use its binary expansion.
+At most $J+1$ dimensions of size $\log_2 n+O(1)$ suffice.
+In each one the corresponding band with endpoints $a,z$
+has capacity at least $p2^m$ and compact length at most
+$\eta2^m$ eventually by Section 5. Its radius meets the desired
+saving, and the combined actual length is below $Cn$.
+Integer profile tests and fixed rational constants suffice to
+choose each band.
+
+For the lower direction suppose a layout has at most $K$ parts,
+total actual table length at most $(C+o(1))n$, and the stated
+probe bound. Fix $\varepsilon>0$. Parts with table length below
+$\varepsilon n$ contribute at most $2K\varepsilon n+o(n)$ labels,
+since full lengths of compact tables are at most twice their
+actual lengths. All other parts have $m=\log_2 n+O_\varepsilon(1)$.
+Non-band capacities are $o(n)$ there by the antichain estimate in Section 7.
+For the remaining bands, Section 3 shows that the worst-case cost
+includes every point in the larger reply ball of each part.
+It follows that $R_1\le m/4-c\sqrt m+o(\sqrt m)$. Otherwise, for
+some fixed $\delta>0$, the larger ball contains the one of radius
+$\lfloor m/4-(c-\delta)\sqrt m\rfloor$ along a subsequence. Its
+logarithmic size is at least
+$hm-(c-\delta)\log_2 3\sqrt m-O(\log m)$ by Stirling's formula,
+contradicting the assumed probe bound.
+
+Write $D=m/2-a_m\sqrt m$ and $\ell=m/2-z_m\sqrt m$.
+Then $a_m-z_m/2\ge c-o(1)$. If $a_m$ tends to infinity along a
+subsequence, the fraction of all subsets in the band tends to
+zero by Chebyshev's inequality, and its actual length is at
+least half the full length. For bounded $a_m$ the inequality
+also bounds $z_m$. The uniform binomial estimates in Section 5
+then give a capacity-to-actual-length ratio
+$1-Q(a_m)/Q(z_m)+o(1)$. It is at most $F_c+o(1)$ because
+$a_m\le z_m\le2a_m-2c+o(1)$ and $Q$ is increasing.
+In both cases the bound on the ratio holds, hence it holds
+along the full sequence. Summing the capacities gives
+$n\le(CF_c+2K\varepsilon+o(1))n$. Taking the limit and letting
+$\varepsilon$ decrease gives $C\ge1/F_c$.
+
+## 9. Strict improvement over the fixed rounding planner
+
+The optimizer $a_*$ used in Section 7 is unique.
+In fact put $f=Q'/Q$. For fixed $c>0$, maximizing the expression
+in $F_c$ is equivalent to maximizing $\ln(Q(2a-2c)/Q(a))$.
+Its derivative in $a$ is $2f(2a-2c)-f(a)$. Since
+$f'/f=-4a-f(a)$ at argument $a$, the derivative of
+$\ln(f(2a-2c)/f(a))$ at a critical point is
+$-12a+16c<0$ for $a>2c$. Thus each critical point is a strict
+downward crossing of the derivative. The objective is zero at the
+boundary and tends to zero at infinity, with positive values
+inside. It follows that the critical point exists and is unique.
+
+We give elementary certificates that $c_*<1/40$, $a_*<17/50$,
+and $p_*<387/2500$. For $0\le t\le 33/50$, put
+\[
+ E_j(t)=\sum_{k=0}^j\frac{(-2t^2)^k}{k!},\qquad
+ I_j(t)=\sum_{k=0}^j\frac{(-2)^kt^{2k+1}}{k!(2k+1)} .
+\]
+Use $E_5\le e^{-2t^2}\le E_6$ and
+$Q_-(t)=1/2+(797/1000)I_5(t)\le Q(t)\le
+Q_+(t)=1/2+(4/5)I_6(t)$.
+At $c=1/40$, the sign of the derivative above is the sign of
+$2e^{-2z^2}Q(a)-e^{-2a^2}Q(z)$ for $z=2a-1/20$.
+The following rational bounds follow by substituting into the
+indicated polynomials.
+\[
+\begin{aligned}
+2E_5(3/5)Q_-(13/40)-E_6(13/40)Q_+(3/5)&>4/1000,\\
+2E_6(61/100)Q_+(33/100)-E_5(33/100)Q_-(61/100)&<-5/1000,\\
+2E_6(63/100)Q_+(17/50)-E_5(17/50)Q_-(63/100)&<-30/1000,\\
+Q_-(13/40)&>7418/10000,\\
+Q_+(61/100)&<8899/10000,\\
+Q_+(33/50)&<908/1000.
+\end{aligned}
+\]
+The optimizer at $c=1/40$ lies between $13/40$ and $33/100$.
+Thus $F_{1/40}\le 1-Q(13/40)/Q(61/100)<1/6$, as
+$6\cdot7418>5\cdot8899$. By strict decrease $c_*<1/40$.
+The third inequality shows the derivative is negative at $a=17/50$
+and $c=1/40$. Since $f$ is decreasing on positive arguments,
+the derivative at that same $a$ is negative also at $c=c_*$.
+Hence $a_*<17/50$. Since $c_*>1/100$, we have $z_*<33/50$ and
+$p_*=Q(z_*)/6<(908/1000)/6<387/2500$.
+
+Let $\theta=(13/2)p_*$ and $n_j=\lfloor\theta 2^j\rfloor$.
+Consider the predecessor planner which uses only the one-part and
+two-part search and the fixed rounded band plan of Section 1.
+Its probes exceed those of the grid planner asymptotically on this
+sequence by a factor at least $3^{\varepsilon\sqrt{\log_2 n_j}}$
+for some fixed $\varepsilon>0$ and all sufficiently large $j$.
+To see the gap, suppose there is a subsequence on which the
+predecessor's probes are at most
+$n_j^h3^{-(c_*-o(1))\sqrt{\log_2 n_j}}$.
+Pass to a further subsequence using the same plan kind and part
+count, with a fixed mode kind in each slot. All lengths are at most
+$6n_j$. For each table slot the integer $m-j$ is bounded above, so on
+a further subsequence it is constant or tends to minus infinity.
+The latter slots, and any singleton, contribute $o(n_j)$ labels.
+
+For each constant-offset table, $m=\log_2 n_j+O(1)$ and its length
+is a positive fraction of $n_j$. Non-band capacity is $o(n_j)$
+by Section 7. For each band, Stirling's estimate and the assumed
+probe bound give $R_1\le m/4-(c_*-o(1))\sqrt m$, since a fixed
+loss in the square-root saving would contradict the assumption.
+Section 7 then gives $K/G\le 1/6+o(1)$. Since total capacity is at
+least $n_j$ and total length is at most $6n_j$, every constant-offset
+slot must be a band with $K/G\to1/6$. For such a band the values
+$a=(m/2-D)/\sqrt m$ and $z=(m/2-\ell)/\sqrt m$ must be bounded
+by the lower-tail and radius bounds. Every limit of $(a,z)$ satisfies
+$z\le2a-2c_*$ and $1-Q(a)/Q(z)=F_{c_*}$. Strict increase in $z$
+and uniqueness of the optimizer force the limit $(a_*,z_*)$.
+In particular $K/2^m\to p_*$ and $G/2^m\to6p_*$.
+The fixed rounded plan requires $K/2^m\ge387/2500$ in each slot, so
+cannot meet this condition. For one or two parts the capacity and
+length constraints force $\theta=p_*\sum 2^{m-j}$ over the
+constant-offset slots. But $13/2$ is not a sum of one or two
+integer powers of two. Its binary expansion has three nonzero bits,
+whereas adding two powers gives at most two. This contradiction
+bounds the predecessor saving coefficient away from $c_*$ on the
+sequence. Combining the gap with the grid upper bound proves the
+stated factor.
