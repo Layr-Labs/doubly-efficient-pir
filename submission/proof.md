@@ -1,21 +1,26 @@
-# Scored reference: finite-difference two-server PIR
+# Two-server finite-difference PIR with a bounded dimension search
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+**Source of the retrieval identity:** Alexandra Henzinger and Seyoon Ragavan,
+[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008).
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+The protocol searches homogeneous encodings under one public table budget,
+then uses finite differences to recover the desired coefficient. Its chosen
+probe count never exceeds the supplied reference protocol's, and the bound
+is strictly stronger asymptotically. The allowed search uses at most
+$8n\lceil\log_2 n\rceil^2$ table bits per server, and an in-place subset
+transform bounds preprocessing by $O(n\log^4 n)$ bit operations.
+Put $a=811278124459132863909695792040/10^{30}$, also written $20281953111478321597742394801/25000000000000000000000000000$ in reduced form.
+The claimed worst-case probe envelope is $n^a(\log_2 n)^{-128}$.
 
 ## 1. Public parameters and representations
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
+For each integer $n\ge2$, set $b=\lceil\log_2 n\rceil$ and $M=8nb^2$.
+Among integers $m\ge2$ with $2^m\le M$, keep those with
+$\binom{m}{\lfloor m/2\rfloor}\ge n$. For each retained $m$ take
+the least $D\in[1,\lfloor m/2\rfloor]$ with $\binom mD\ge n$, and put
+$k=\lfloor D/2\rfloor$. Choose the triple $(m,D,k)$ minimizing
+$\sum_{j=0}^k\binom mj$, breaking ties by the smallest $m$.
+Section 6 proves the feasible set is nonempty. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
 lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
 Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
 $\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
@@ -134,41 +139,91 @@ query statistic. The two queries together reveal $v$, which is why the servers
 must not collude. There are no computational assumptions, hints, correlated
 setup coins, online server communication, or inter-request client state.
 
-## 6. Elementary parameter bounds
+## 6. Dimension and probe envelopes
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+Use base-two logs except where $\ln$ is written. The maximum of row $m$
+of the binomial coefficients is the middle coefficient and is at least
+$2^m/(m+1)$. Let $m_0$ be the least dimension with middle coefficient at
+least $n$. Taking dimension $2b+2$ shows $m_0\le 2b+2$, because
+$2^{2b+2}/(2b+3)\ge 2^b\ge n$ for $b\ge1$. Minimality at $m_0-1$ gives
+$2^{m_0}<2nm_0\le 8nb^2$. Thus $m_0$ is feasible. Replacing the middle
+degree there by the least fitting degree can only lower the offset
+radius. The minimizing triple therefore has no more probes than the
+reference for every $n$. For example, at $n=4$ the reference uses $m_0=4$,
+degree $2$ and $2(1+4)=10$ total probes. Degree $1$ fits in the same
+dimension and has radius zero, so the search uses $2$ probes.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+We exhibit a lower-degree feasible family for the asymptotic bound. For
+integer $s\ge2$ set
+\[
+  \Delta_s=\left\lfloor \frac{\sqrt{s\lfloor\log_2 s\rfloor}}{16}\right\rfloor,
+  \qquad D_s=\max\{1,\lfloor s/2\rfloor-\Delta_s\}.
+\]
+For all sufficiently large $s$ we have $1\le\Delta_s<s/8$ and
+$D_s=\lfloor s/2\rfloor-\Delta_s$. Writing $h_s=\lfloor s/2\rfloor$, the
+ratio between the coefficients at degrees $h_s-j$ and $h_s-j+1$ is
+$(h_s-j+1)/(s-h_s+j)\ge 1-4j/s$. For $0\le x\le1/2$ the integral
+$-\ln(1-x)=\int_0^x dt/(1-t)$ is at most $2x$. Multiplying the
+ratios, using $\Delta_s+1\le2\Delta_s$, gives
+\[
+  \frac{\binom s{D_s}}{\binom s{h_s}}
+   \ge \exp(-4\Delta_s(\Delta_s+1)/s)
+   \ge \exp(-\lfloor\log_2 s\rfloor/32)
+   \ge s^{-1/16},
+\]
+where $\ln 2>1/2$. In particular $\binom s{D_s}\ge 2^s/((s+1)s^{1/16})$.
+Let $s$ be the least dimension for which $\binom s{D_s}\ge n$. It exists
+by this bound and has $s=\Theta(\log n)$. Indeed $2^s\ge n$, and the
+capacity lower bound at $2b$ exceeds $n$ for all sufficiently large $n$.
+Using minimality at $s-1$ then yields
+$2^s<2ns(s-1)^{1/16}=O(n(\log n)^{17/16})$. This is within $M$ for
+sufficiently large $n$. The construction searches all feasible
+dimensions, and the degree used at dimension $s$ is at most $D_s$.
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+For $k_s=\lfloor D_s/2\rfloor\le s/4-\Delta_s/2$, the weighted binomial
+theorem gives
+\[
+ \sum_{t=0}^{k_s}\binom st
+ \le 3^{k_s}\sum_{t=0}^s\binom st3^{-t}
+ \le (4/3^{3/4})^s 3^{-\Delta_s/2}.
+\]
+The selected $V$ is no larger. We now certify
+$\log_2(4/3^{3/4})<a$ by integer arithmetic. For $z=2,3$, let
+\[
+  I_z(j)=\left\lfloor\frac{2\cdot 10^{36}}{(2j+1)z^{2j+1}}\right\rfloor.
+\]
+Integrating $2/(1-t^2)$ gives the log series
+$\ln((z+1)/(z-1))=2\sum_{j\ge0}1/((2j+1)z^{2j+1})$.
+At $z=3$ the omitted tail after the first 80 terms, scaled by $10^{36}$,
+is at most $2\cdot10^{36}/(161\cdot3^{161}(1-1/9))<1$.
+The following grouped sums use the fixed floor formula above.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+| Range of $j$ | $\sum I_3(j)$ | $\sum I_2(j)$ |
+|---|---:|---:|
+| 0–9 | `693147180549811719739178275051828284` | `1098612229785205969023451608590927474` |
+| 10–19 | `10133589676557877184542638` | `58882874590829123945585959834` |
+| 20–29 | `1495969221516735` | `29131523907580674011802` |
+| 30–39 | `288892` | `18762088563174148` |
+| 40–49 | `0` | `13508442075` |
+| 50–59 | `0` | `10343` |
+| 60–69 | `0` | `0` |
+| 70–79 | `0` | `0` |
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+The floor errors scale to less than 80. Thus $\ln 2<U/10^{36}$ and
+$\ln 3>L/10^{36}$ for $U=\texttt{693147180559945309417232121458176630}$ and $L=\texttt{1098612288668109691395245236922525676}$.
+If $a=p/q$ is reduced, the denominator-cleared comparison is
+\[
+ 3Lq-4(2q-p)U=\texttt{59766225709033644601715916206802520}>0.
+\]
+This proves $2-(3/4)\log_2 3<a$.
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
-
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
-
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
-
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+Since $\Delta_s=\Omega(\sqrt{\log n\log\log n})$, the factor
+$3^{-\Delta_s/2}$ is $O((\log n)^{-J})$ for every fixed positive $J$:
+the ratio $\sqrt{\log n\log\log n}/\log\log n$ tends to infinity.
+Together with $2^{as}=O(n^a(\log n)^{17a/16})$, this proves
+$V=O(n^a(\log n)^{-128})$, and in fact the same estimate with any fixed
+inverse logarithmic power. The finite dimension search uses no limiting
+approximations or real arithmetic.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -179,34 +234,42 @@ $w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost
 For transient working memory, bit addressing/counter manipulation is included
 in the estimates below. A public program generates every table and parameter.
 
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
+**Parameter computation and index encoding.** All searched dimensions
+are $O(\log n)$ by the table cap. Build Pascal's triangle through the
+largest such dimension and for each eligible row scan its degrees and
+accumulate its offset-count prefixes. This uses $O((\log n)^2)$
+additions or comparisons on $O(\log n)$ bits. Lexicographic unranking
+uses binomial counts of completions, subtracting whole blocks, and
+requires at most $O((\log n)^2)$ such comparisons or subtractions.
+The estimates include the public parameter selection in $O((\log n)^4)$
+bit operations allowing scratch addressing. No persistent public lookup
+table is assumed free.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+**Setup.** Initialize an array indexed by subsets of $[m]$ with all zeros.
+Place each of the first $n$ supports' database bits at that support's
+address, using the deterministic combination iterator and charging input
+reads. For each coordinate in increasing order, for every subset $X$
+containing that coordinate, XOR the cell at $X$ without it into the cell
+at $X$. After completing the first $j$ coordinates the cell at $X$ is
+the sum of the original cells at all $Y$ obtained from $X$ by deleting
+only coordinates among the first $j$. This holds initially with $j=0$.
+At the next coordinate, the donor is unchanged during its pass, and
+the two summands correspond to deletions excluding or including the
+coordinate. Thus the final cell is $\sum_{Y\subseteq X} c_Y=f(1_X)$.
+Copy this table for the second server and discard the input database
+and all temporary database-dependent state.
+
+The initialization and combination enumeration take
+$O(2^m m+n m^2)$ bit operations. The transform has $m$ passes
+over $2^m$ addresses, each performing at most two reads and a write,
+with binary counters, explicit address generation and coordinate tests
+costing $O(m)$ per visited address. Copying the table costs $O(2^m m)$.
+Parameter generation and all these loops together take
+$O((\log n)^4+n m^2+2^m m^2)=O(n(\log n)^4)$ bit operations across both
+servers. Scratch memory is discarded. Each persistent table is
+$2^m\le8nb^2$ bits with at most $O(\log n)$ public metadata.
+The aggregate persistent length across both servers is $2^{m+1}$
+database-dependent bits, or $2^{m+1}+O(\log n)$ counting that metadata.
 
 **Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
 combination iterator, never by scanning all $2^m$ vectors and filtering. At most
@@ -233,29 +296,27 @@ $V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
 and is discarded afterward. Both server and client bounds are worst case,
 including every randomness branch; none is an amortized bound.
 
-## 8. Joint bounds, admission, and score
+## 8. Joint bounds, admission and score
 
-For this one scheme and parameter choice, the preceding sections establish:
+For the single public choice above let $a=20281953111478321597742394801/25000000000000000000000000000$. All envelopes denote
+worst-case Big-O upper bounds in the same bit model.
 
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| Resource | Full envelope | Growth index |
+|---|---:|---:|
+| $T$ | $n^a(\log_2 n)^{-128}$ | $a$ |
+| $S$ | $n(\log_2 n)^2$ | $1$ |
+| $C$ | $n^a(\log_2 n)^{-128}$ | $a$ |
+| $P$ | $n(\log_2 n)^4$ | $1$ |
+| $U$ | $n^a(\log_2 n)^{-124}$ | $a$ |
+| $L$ | $n^a(\log_2 n)^{-124}$ | $a$ |
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
-
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+The exact probe count is $2V$ and communication is $2m+2V$. The
+additional $O(\log n)$ query bits fit the communication envelope
+because $a>0$. The work estimates in Section 7 include parameter
+search and unranking, each of which is at most $O((\log n)^4)$ and
+fits the corresponding work envelope. Correctness and privacy hold
+for every $n\ge2$ and on every randomness branch. Since $a<9/10$,
+the storage, setup, communication and both online work bounds satisfy
+their admission budgets. The limsup index of $n^a(\log_2 n)^b$ is $a$
+because $\log_2\log_2 n/\log_2 n\to0$. Claim 0 supplies the only
+scored objective. No constant-probe milestone is claimed.
