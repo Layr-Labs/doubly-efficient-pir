@@ -1,261 +1,854 @@
-# Scored reference: finite-difference two-server PIR
+# Even-ball PIR with smaller records and shifted chunks
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+We give an even-ball two-server PIR under an exact per-server
+allowance $B$. A public density search first finds an indexed layout.
+The final layout can replace each block by a higher-dimensional
+block with smaller records. Each translated chunk then holds all its
+coefficient words in place and uses one shared shift for a run of reads.
+The public comparison guarantees no increase in worst-case probes,
+state, or communication relative to the indexed density-search plan at
+any input length. At all sufficiently large lengths the probe ratio
+is at most $8/9+o(1)$, and at the lengths identified in Section 7
+it is at most $16/27+o(1)$.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+Write $L=\log_2 n$, $H=H_2(1/4)$, and let $F_0$ be the cap-specific
+baseline defined in Section 5. The direct probe bound is
+$O(2^{F_0}(\log_2 L)^{1-H})$. The growth index is the same as for
+the indexed plan. Sections 1 through 6 specify and analyze that
+plan, including its correctness and its comparison with an earlier
+fixed-increment construction. Section 7 defines the final public
+choice and its bounds. Henzinger and Ragavan's quadratic-phase
+selector supplies the reconstruction geometry in both layouts.
+[Quadratic-phase method, Section 6](https://arxiv.org/html/2611.11859v1)
 
-## 1. Public parameters and representations
+## 1. Public layout and exact budget
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+For $n\ge2$ let $m_0=\lceil\log_2 n\rceil$. Define
+$$
+A(d,D)=\sum_{\substack{0\le j\le D\\ j\ {\rm even}}}\binom d j
+$$
+for dimensions $d\ge1$, summing only weights at most $d$, and take
+$A(d,D)=0$ if $D<0$. Let $d_o$ be the least positive integer $d$
+with $A(d,\lfloor d/2\rfloor-\lfloor\sqrt d\rfloor)\ge n$. It is
+finite and $d_o=\log_2 n+O(1)$ by the elementary tail estimate in
+Section 5. The public budget and parameters are
+$$
+m=\max\{d_o,m_0+2\lfloor\log_2 m_0\rfloor\},\quad
+B=2^m,\quad h=\lceil\log_2(m+1)\rceil,\quad
+b=40h+8,\quad M=2^{h-1}.
+$$
+The symbols $b$ and $M$ denote record width and chunk length. Put
+$$
+R_0=\max\{1,\lfloor\sqrt{\lfloor m/h\rfloor}\rfloor\},\qquad
+p_0=n/B,\qquad p_j=(1+j/R_0)p_0 \quad(0\le j\le h).
+$$
+These rational densities are computed by integer comparisons. Put
+$N=\lfloor n/b\rfloor$. If $N=0$ the raw protocol is used.
+For each $j$ with $p_j<1/2$ form a tentative plan as follows, writing
+$p=p_j$. For $d$ from $d_{\min}=\max(1,\lfloor m/2\rfloor)$
+through $m+1$, set $A_d=A(d,D_d)$ for the largest even
+$D_d\in[0,d]$ such that $A(d,D_d)\le p2^{d-1}$. Set $A_d=0$ if
+there is no such even cutoff. If none of these capacities exceeds $N$,
+discard this tentative plan. Otherwise start just below the first dimension
+whose capacity exceeds $N$. Beginning with remainder $N$, process the
+dimensions in descending order and take as many full blocks of capacity
+$A_d>0$ as fit in the current remainder. Subtract the used capacity
+before advancing to the next dimension. At $d_{\min}$ stop and leave
+the unused input bits as a raw suffix. If there are no blocks, discard the
+tentative plan. Each block gets the next $A_d$ consecutive $b$-bit records
+and uses all the even masks of weight at most $D_d$ as data labels, with
+coordinate $d$ the least significant bit in their numeric order.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+Use $t$ for the raw suffix bit count, and $t_0=\lceil t/2\rceil$ and
+$t_1=\lfloor t/2\rfloor$ for its public split. A block of dimension $d$
+contributes $2^{d-1}$ residues to each role's transform array. Let $V$ be
+their total over selected blocks and $\nu=\lceil V/M\rceil$.
+Section 3 gives exact persistent lengths $bV+\nu+t_j$ for roles
+$j=0,1$, and aggregate $2(bV+\nu)+t$. For each block let
+$k=D_d/2$ and $\kappa(d,k)=\sum_{i=0}^k\binom di$.
+Let $Z$ be the sum of these $\kappa(d,k)$ over selected blocks.
+The public probe upper count for this plan is
+$$
+\widehat T=2(b+1+34h)Z+t.
+$$
+Keep a tentative plan only if $bV+\nu+t_0\le B$ and $\widehat T\le n$.
+Among the kept plans and the raw protocol choose the smallest public
+probe upper count, breaking ties by smaller maximum state and then
+by increasing $j$, with the raw protocol last. The raw protocol's
+public probe count is $n$. All choices use exact integers.
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+In the raw protocol there are no coded records and both queries are
+empty. Role $j$ stores and returns its public half of the entire database,
+using $t=n$. The total probes and communication are both $n$ and the
+maximum state is at most $B$ since $B\ge n$. The client selects the bit
+in the proper reply. The complete role views are constant for fixed
+database and $n$, independent of the index. All planning and both tests
+are deterministic and depend only on $n$. Our analysis proves eventual
+selection of a coded plan.
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+## 2. Transform blocks and queries
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+Work separately for each block, using its width $w$, dimension $d$
+and cutoff $D$. Every coded block has $w=b$. A record is its
+little-endian integer in $[0,2^b)$. Use the ring $R_w=\mathbb Z/(2^w+1)\mathbb Z$ with canonical
+representatives $0,\ldots,2^w$. The canonical reply and temporary buffer width is $w+1$ bits.
+The ring modulus is odd and two has explicitly computable inverse
+$(2^w+2)/2$. Addition, multiplication and reduction are ordinary integer
+operations.
 
-## 2. The five algorithms
+Write $E=\{x\in\mathbb F_2^d: |x|\text{ is even}\}$ and
+$R=\{y\in\mathbb F_2^d:y_d=0\}$. For a binary vector $u$ let
+$\overline u=u+u_d\mathbf 1$, where $\mathbf 1$ has all coordinates one.
+Then $\overline u\in R$ and $\overline u\cdot x=u\cdot x$ for $x\in E$.
+In numerical order on the first $d-1$ bits, an element of $E$ sets
+its last bit to their parity and an element of $R$ sets it to zero.
+This makes the dot product between the two sets the ordinary binary
+dot product on the first $d-1$ bits. Write
+$$
+Q(x)=\sum_{1\le j\le \ell\le d}x_j x_\ell\pmod 2.
+$$
+On even vectors, expanding gives
+$Q(x+i)+Q(x)+Q(i)=i\cdot x$. Also $Q(x)=|x|(|x|+1)/2\bmod2$.
+Denote the ring value of the record at label $x$ by $f(x)$, and set
+$f(x)=0$ at unused labels. Role $j\in\{0,1\}$ stores
+$$
+F_j(y)=\sum_{x\in E}f(x)(-1)^{jQ(x)+y\cdot x},\qquad y\in R,
+$$
+in numerical address order. Each role concatenates these arrays in the
+public block order, encodes the resulting vector as in Section 3, and
+appends its raw suffix interval. Public size and role determine the
+layout. Setup retains no original database or temporary arrays.
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+The client computes the active block and label $i$ of its desired record
+when the target lies in the coded database. It uses a fixed first label
+as a dummy in every other block. If the target is in the raw tail, all
+labels are dummy. In each block it draws $d-1$ fresh unbiased bits for
+an independent uniform $r\in R$. Role 0 receives $r$ and role 1 receives
+$r+\overline i$. Queries concatenate these words, one per block.
+Each role enumerates all binary offsets $u$ with $|u|\le k$ in increasing
+weight and then increasing numeric order. On local query $q$ it uses
+Section 3 to decode and return the canonical word at $F_j(q+\overline u)$
+for each offset. It also appends its entire raw interval in order. Each
+bit read is charged, including any repeat. Queries and replies have public lengths.
+There is exactly one message in each direction for each role, with no
+server-to-server messages.
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+### Selector, perfect correctness and privacy
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+For each block choose $a_j\in R_w$ for $0\le j\le k$ so that
+$$
+h(v)=\sum_{j=0}^k a_j\binom vj,\qquad h(4\ell)=\mathbf1_{\ell=0}
+\quad (0\le\ell\le k).
+$$
+The binomial inputs are integer coefficients reduced in the ring.
+Taking row $r$ to the $r$-th forward difference at zero is a unit lower
+triangular row operation. The $j$-th column is the evaluation of
+the rational polynomial $x\mapsto\binom{4x}{j}$ of degree $j$
+with leading coefficient $4^j/j!$. Its $r$-th difference is zero
+for $r>j$ and $4^j$ for $r=j$. These are integer identities.
+All diagonal values are units in the odd ring, so back substitution
+solves the system for every $k$, including zero. The needed inverses
+are powers of the explicit inverse of two. Define
+$$
+c_s=(-1)^s\sum_{j=s}^k a_j 2^{-j}\binom{d-s}{j-s}\quad(0\le s\le k).
+$$
+For binary $z$ one has
+$h(|z|)=\sum_{|u|\le k} c_{|u|}(-1)^{u\cdot z}$.
+Indeed $\binom{|z|}{j}$ is the elementary symmetric polynomial of degree
+$j$ in the coordinate bits. Write each bit as
+$(1-(-1)^{z_\ell})/2$ and expand. A given size-$s$ product of
+characters occurs in exactly $\binom{d-s}{j-s}$ choices of the degree-$j$
+support, with factor $(-1)^s 2^{-j}$.
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+In the active block the client computes
+$$
+\frac12\sum_{|u|\le k} c_{|u|}(-1)^{(r+\overline u)\cdot i}
+\left(F_0(r+\overline u)+(-1)^{Q(i)}
+                         F_1(r+\overline i+\overline u)\right).
+$$
+After expanding the two transforms, the coefficient of $f(x)$ is
+$$
+(-1)^{r\cdot(x+i)}
+h(|x+i|)\frac{1+(-1)^{Q(x+i)}}2 .
+$$
+Here $\overline u$ and $u$ have the same dot product on even vectors,
+and the phase identity applies since both labels are even. All populated
+labels in the block have weight at most $D$. Thus $x+i$ has even weight
+at most $2D=4k$. At an even weight $v$, the gate
+$(1+(-1)^{Q(x+i)})/2$ is one exactly when $v$ is a multiple of four.
+The interpolation then vanishes unless $v=0$. At zero the coefficient
+is one, so the expression is the active record as a canonical residue.
+The client outputs its requested bit. A raw target is read from the
+prescribed position in the raw tail replies. The protocol is correct
+on every input and every mask.
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+For a fixed database, either role's query is product uniform across
+the public sequence of blocks. In each block its local query is either
+the uniform mask or its translation by a fixed vector. The
+preprocessing is deterministic and independent of the target.
+The complete view including addresses, values, local operations and
+replies is a deterministic function of that role's original state,
+public size and role, and its own query. Its law is identical across
+indices. All client randomness is fresh and there is no persistent
+client state or private hint.
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+## 3. Chunk storage and charged reads
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+For $V>0$, split each role's ordered vector into consecutive chunks of
+$M$ residues and a last shorter chunk if required. Let $\nu=\lceil V/M\rceil$.
+A chunk of length $k_0\in[1,M]$ is described below. All role state
+offsets and chunk boundaries are public. The chunk representation consists
+of $bk_0+1$ bits. For the description of its exception index put
+$\lambda=\lceil\log_2(k_0+1)\rceil\le h$. An exceptional index is one whose canonical ring value is $2^b$. Let $r$ count the exceptional indices. The $bk_0+1$ bits consist of a mode bit and  $k_0$ words of $b$ bits. When $r=0$ the mode is zero and the ring elements are stored as ordinary words in place. When $r>0$ the mode is one. The first $rb$ bits after the mode encode the set of exceptional indices and zero padding. The remaining $b(k_0-r)$ bits store the ordinary words in their original relative order. In this mode a lookup needs the membership of index $i$ and the number $s$ of exceptional indices strictly less than $i$. If $i$ is exceptional its value is $2^b$. Otherwise its ordinary word is at zero-based word index $r+i-s$ after the mode bit. This layout leaves the requested data accessible once membership and rank are known.
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+### Exception-set layout
 
-## 3. Finite differences give the required coefficients
+All fields are little-endian fixed-width integers. Put
+$$
+\gamma=\lceil\log_2(h+1)\rceil,\qquad p=\left\lfloor\frac h\gamma\right\rfloor .
+$$
+Here $1\le\gamma\le h$ and $p\ge1$. Write $r$ in a $\lambda$-bit prefix and immediately after it write an encoding of the sorted $\lambda$-bit exceptional indices. This encoding is recursive. At its root the input is a sorted list of $a=r$ distinct keys of width $w=\lambda$. Each child uses the suffixes of the keys in a fixed prefix interval, with its key count $a$ and remaining bit width $w$ known to the decoder. A subtree is encoded only for a nonempty list.
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+For $a>p$, set $\ell=\lceil\log_2 a\rceil$, so $1\le\ell\le w$. Partition the keys by their $\ell$ most significant bits into $2^\ell$ buckets. A table at the start of the node has one entry per bucket in increasing numeric order. Its three fields are the number of keys in strictly earlier buckets, the number of keys in this bucket, and a bit offset relative to the start of the node. Use $\ell+1$ bits for each count and $h_{\rm ptr}=\ell+\gamma+7$ bits for the bit offset. The offset points to that bucket's child encoding after the table. For an empty bucket use offset zero and no child. For a nonempty bucket encode its subtree of $w-\ell$-bit suffixes after the table, concatenating the child encodings in bucket order. The size estimate below ensures that all offsets fit. A singleton child with width zero has an empty encoding and its relative offset may be the end of the node.
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+For $a\le p$ the node is a leaf of this outer recursion. A singleton stores just its one $w$-bit suffix. When $a\ge2$, store a binary tree of the $a$ suffixes followed by the $a$ suffixes in sorted order. To define the tree, a nonsingleton interval splits at the most significant bit at which its first and last suffixes differ. Its children are the nonempty consecutive intervals with bit zero and bit one at that position. A singleton is one terminal. There are $2a-1$ nodes, numbered in preorder starting with zero. Each node record contains, in order, one terminal bit, an $\omega$-bit split position, two $\iota$-bit child node indices, and an $\iota$-bit suffix rank relative to this leaf. Use
+$$
+\omega=\lceil\log_2(w+1)\rceil,\qquad \iota=\lceil\log_2(2a+1)\rceil.
+$$
+The suffix rank is used at terminals. Split positions count from the most significant bit, starting at zero. Every unused field is zero. This binary tree records just the first differing positions and rank order of the keys, so a decoder does not need to access a suffix word at every split.
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+### Space bound and point lookup
 
-Substitute $x=q+tv$. Multilinearity gives
+At an internal node of the outer recursion, $a>h/\gamma$ implies $\gamma\le2\ell+2$. For $\gamma\ge4$ this follows from $h\ge2^{\gamma-1}$ and $\log_2\gamma\le\gamma/2$, and the smaller $\gamma$ satisfy it because $\ell\ge1$. So each bucket entry has at most $16\ell$ bits. The node's own table has at most $32a\ell$ bits, since $2^\ell\le2a$. A bottom leaf of width $w$ and count $a\ge2$ has $\omega\le w$ and $\iota\le w+2$, using $a\le2^w$ and $w\ge1$. Each tree node has at most $11w$ bits. Including the suffix list gives at most $23aw$ bits. A singleton fits this estimate even at $w=0$ by its separate rule.
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+Charge table bits to the keys in that table's node at rate $32\ell$ per key, and bottom leaf bits at rate at most $32w$ per key. On any path the total consumed prefix width plus its remaining suffix width equals the starting width. Thus every subtree of width $w$ and count $a$ occupies at most $32aw$ bits. At an internal node
+$$
+2^{h_{\rm ptr}}\ge 128a(h+1)>32aw,
+$$
+so even an offset equal to the end of the node fits. The count prefix and whole exception-set encoding occupy at most $\lambda+32r\lambda\le33rh\le rb$ bits. Remaining metadata-region bits are zero padding. Thus there is room for every ordinary payload in exactly $bk_0+1$ bits, including the mode.
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+A mode-one reader first obtains $r$ and starts at the root. At an internal node, the current query suffix's first $\ell$ bits select one bucket entry. Add its count of earlier keys to the accumulated rank. If the bucket is empty, return a membership miss with this rank. Otherwise follow the relative pointer and continue with that bucket's count and the remaining suffix bits. With a singleton at the bottom, compare the query suffix with the one stored value. The known shared prefix gives the unique value when the suffix width is zero.
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+For a bottom leaf of count $a\ge2$, read its entire binary tree into transient memory. Follow the split bits of the query suffix $x$ to a terminal and read the single stored suffix $y$ at that terminal's rank. If $x=y$, membership and local rank are known. Otherwise, let $q$ be the first differing bit between $x$ and $y$. Consider the subtree on the followed path after all splits at positions less than $q$. Its keys share their prefix through position $q$ with $y$. In fact every split is the earliest varying bit in its interval, and the next split cannot be at $q$ because following $x$ there could not reach a key with the other bit at $q$. Sibling subtrees rejected at earlier splits differ from $x$ at a position less than $q$, which places all of their keys on a fixed side of $x$. Therefore the keys of the selected subtree are exactly the keys having the common prefix before bit $q$. If $x$ has zero at $q$, its insertion rank is the minimum rank of this subtree. If it has one at $q$, the rank is one past the maximum. Both extrema are obtained by following left or right children in the already-read binary tree. This proves exact local rank on misses as well as hits. Adding the accumulated counts gives the chunk rank $s$ used to retrieve an ordinary record.
 
-## 4. Perfect correctness
+At an outer internal node the reader accesses one entry of at most $16\ell$ bits. The sum of these widths on a path is at most $16\lambda$. At a bottom leaf of count $a\le p$, its tree record size is at most $1+\gamma+3(\gamma+1)=4\gamma+4$, and the whole tree uses at most $16a\gamma\le16h$ bits. Reading one $w$-bit suffix costs at most $h$ additional probes. Counting the mode, $r$, these steps, and at most one $b$-bit ordinary read, every lookup uses at most $1+b+34h$ bit probes. It uses no cached paths across queries, and this bound charges each mode and metadata read.
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+Each lookup can be implemented in $O(h^2)$ bit operations. Addresses are $O(h)$ bits. Reading all persistent bits in a lookup with $O(h)$ address and indexing work per bit costs $O(h^2)$. Each internal bucket's entry address multiplies an $O(\ell)$-bit index by a field layout width of $O(\ell)$, so its multiplication costs $O(\ell\log_2(h+1))=O(h\ell)$ by binary arithmetic. All relative addresses, chunk bit offsets, ranks and counts require at most $O(h)$ work per step, and there are at most $h$ steps. In the bottom tree each traversed node record has $O(\gamma)$ bits, each indexed operation is charged at most $O(h)$ per bit, and there are at most $O(a)$ traversal steps including the two extremal paths. Local arithmetic for each of these steps costs $O(\gamma^2)$, since the temporary node indices, their field boundaries and bit positions use $O(\gamma)$ bits. The result is $O(a\gamma h)\le O(h^2)$. Reading and returning the canonical representation also fits this bound.
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+An indexed read first determines the chunk index and local index by splitting
+the binary position at bit $h-1$. If its chunk index is $c$, its starting
+bit position is $c(bM+1)$, because every preceding chunk is full. The
+multiplier $bM+1$ has $O(h)$ bits, so schoolbook arithmetic computes
+the starting position with $O(mh)$ bit work. With that base retained
+in transient memory, adding a local offset and charging all indexed accesses
+costs $O(m)$ bit work per probed bit. The $O(b)$ bits from the chunk
+and its $O(h^2)$ local work therefore take $O(mb)$ bit work in total.
+This also handles the shorter last chunk, whose length follows from $V$.
 
-## 5. Perfect one-server view privacy
+## 4. Uniform setup and online work
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+The planner is computed by Pascal tables and integer arithmetic on
+$O(m)$-bit counts, including the dimension search, comparisons to
+$p2^{d-1}$, block quotients, state and probe totals. This takes a fixed
+polynomial in $m$ bit operations. The number of dimensions and block
+copies is $O(m)$ on the eventual coded plan by Section 5. Implement the
+block plan without enumerating copies during the cap test, storing
+multiplicities and multiplying their candidate costs by exact integer
+arithmetic. Testing the $h+1$ densities adds at most a polynomial
+in $m$. Any selected coded plan in the finite remaining range can
+be absorbed into the absolute constants of the work bounds. All selected
+states meet the exact budget.
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+Initialize a block by scanning the even inputs in numeric order and
+using the next record when its weight qualifies, otherwise zero. Compute
+the weight and quadratic sign using a scan of the label. Charge at most
+$O(m)$ bit work per bit accessed, including initialization addresses.
+The client can unrank a label in polynomial bit work from its record
+number: choose each digit in numeric order by comparing the remaining
+rank with the Pascal count of allowed even-weight completions for its
+zero choice. This also identifies the public first label for a dummy
+query. Each party can calculate block boundaries and reply offsets from
+the same counts.
 
-## 6. Elementary parameter bounds
+Use $d-1$ binary Walsh passes on each block as determined by the first
+$d-1$ coordinates. Ring sums and differences on canonical words cost
+$O(b)$ bit operations. In each pass, for every group of two halves,
+copy and rewind the first half to a work tape. Read it together with
+the second half and append sums to the output stream and differences to
+another tape. Rewind and append the differences. Heads move by one bit
+at a time and traversals add a constant factor. Binary loop counters for
+sequential halves cost amortized constant per increment because a carry
+into position $a$ occurs at most once per $2^a$ steps. These passes cost
+$O(bd2^{d-1})$ per block across both roles.
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+Build the chunks in order, reusing one chunk-sized temporary workspace
+with local $O(h)$-bit addresses. A sequential scan gives each chunk's
+exceptional indices in increasing order and the remaining payloads in
+order. A chunk with $r$ exceptions takes $O(rh^2)$ local bit work to
+build its rank metadata as follows. For each internal trie node, reserve
+its bucket table, then scan the node's interval of the sorted keys.
+Only the next $\ell$ bits of its keys are needed. Consecutive key addresses
+in the scan use stride $\lambda$. One bucket entry has $O(\ell)$ bits,
+and there are at most twice as many buckets as keys. Using local addresses,
+each internal node with $a$ keys charges $O(ah\ell)$ bit operations,
+including computing prefix counts, allocating the child offsets, filling
+the table, and passing child intervals to the routine. The recursion
+stores the cursors on a sequential stack. The charged $\ell$ values on
+each key's path sum to at most $\lambda$.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+At a bottom leaf copy its suffixes in sorted order. Construct the binary
+tree by reading the first and last suffix of each subinterval, finding
+their first differing bit, and locating its split boundary via binary
+search on the sorted suffixes. Each such interval requires $O(h^2)$
+bit operations including local addresses. In particular the at most
+$O(\log_2(h+1))$ search steps can multiply an $O(h)$-bit index by
+the stride $\lambda$, which has $O(\log_2(h+1))$ bits, and add the
+result to an offset. Their work is $O(h(\log_2(h+1))^2)=O(h^2)$.
+The preorder positions of both children follow from the child counts.
+There are at most $2r$ tree records across the bottom leaves.
+This gives the claimed $O(rh^2)$ local build bound.
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+Reading the chunk inputs, appending their completed layouts in order,
+and writing the suffix segments cost $O(bVm+nm)$ bit operations even
+charging $O(m)$ per indexed bit. Over both roles the sum of the local
+build costs is $O(Vh^2)$. If local workspace accesses are charged at
+the global address width, their total is still $O(Vmh)$: the internal
+table and key scans cost $O(am\ell)$ per node, and the bottom leaf
+operations cost $O(mh)$ per key or record. For the latter computation,
+global addresses can add an $O(m)$-bit base to the same local offsets
+during each binary search step. A chunk adds one mode bit. Processing all
+of these bits costs $O(\nu m)$ and $\nu\le V$ for $V>0$.
+The coded layout has $bV\le B=O(n(\log_2 n)^2)$ and
+$b=\Theta(h)$. Initialization, streamed butterflies, charged chunk
+index creation and raw copying thus cost
+$O(\operatorname{poly}(m)+m(bV+n))=O(n(\log_2 n)^3)$.
+The raw alternative fits the same bound.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+In the coded plan, total communication is exactly
+$$
+C=2\sum_{\rm blocks}(d-1)+2(b+1)Z+t .
+$$
+Every offset of a fixed weight may be generated in increasing numeric
+order by moving the lowest one with a zero above it, then moving its
+lower ones to the lowest available positions. Testing the terminal
+combination and generating the successor takes $O(m)$ bit work per
+offset. Public block offsets and word addresses and lookup and reply
+formatting cost $O(mb)$ per returned word. The raw suffix takes
+$O(mt)$ bit work including indexing. Thus total server work is
+$O(\operatorname{poly}(m)+mbZ+mt)$. The client computes coefficients
+in polynomial bit work by Pascal binomial arithmetic, forward
+differences and substitution, using ordinary schoolbook ring
+arithmetic on $O(b)$-bit residues. It computes signs from the masks
+and offsets, reads the appropriate canonical words, multiplies and
+accumulates modulo the explicit odd integer, and parses the reply
+bits with charged buffer accesses. At a word this costs at most
+$O(mb+b^2)=O(mb)$ for large $m$. The client work is
+$O(\operatorname{poly}(m)+mbZ+mt)$. In the raw plan it suffices to
+parse the two fixed-order raw intervals and select the requested bit,
+which fits the online bounds for its finite eventual exception range.
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+## 5. Quantitative tail, storage and probes
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+Write $L=\log_2 n$, let $H=H_2(1/4)$, and denote the Gaussian
+density and survival function by $\phi$ and $\overline\Phi$. For the
+asymptotic analysis, set
+$$
+A_L=\sqrt{L/\ln L},\qquad
+\overline\Phi(u_0)=p_0,\qquad
+F(x)=xH_2\!\left(\frac14-\frac{u_0}{4\sqrt x}\right)
+       -\frac12\log_2 x,\qquad F_0=F(m).
+$$
+These analytic quantities are for the estimates. The planner uses
+only its integer operations.
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+We first record the even-weight tail estimate used for both plans.
+For even $D$ write $u=2(d/2-D)/\sqrt d$. If $d=\Theta(L)$ and
+$\sqrt{\ln L}\le u\le3\sqrt{\ln L}$, then uniformly
+$$
+\frac{A(d,D)}{2^{d-1}}
+ =\overline\Phi(u)
+   \left(1+O\left(\frac{(\ln L)^2}{L}+
+                       \sqrt{\frac{\ln L}{L}}\right)\right).
+\tag{1}
+$$
+For a weight $j$ write $v=2(d/2-j)/\sqrt d$. Stirling's bounds
+and entropy expansion at one half in the window
+$|v|\le5\sqrt{\ln L}$ give
+$$
+\frac{\binom dj}{2^{d-1}}=
+ \frac{4}{\sqrt d}\phi(v)
+ \left(1+O\left(\frac{(\ln L)^2}{L}\right)\right).
+$$
+The logarithmic exponent error there is $O(v^4/d)$, and
+the prefactor error is $O((1+v^2)/d)$. Downward even weights have
+mesh $4/\sqrt d$ in $v$. Since $\phi$ decreases for $v>0$,
+the Gaussian sum starting at $u$ differs from its integral by
+at most $(4/\sqrt d)\phi(u)$ before removing the far tail. The
+standard normal tail bounds
+$$
+u\le \frac{\phi(u)}{\overline\Phi(u)}\le u+1/u\quad(u>0)
+$$
+follow from integration by parts with one remainder term, and
+give the asserted relative mesh error. The excluded tail above
+$5\sqrt{\ln L}$ is $O(L^{-25/2})$ for the even law by comparison
+with twice the binomial tail and its exponential moment bound,
+and the Gaussian tail obeys the same bound. This is negligible
+relative to $\overline\Phi(u)$ on the stated range. The same
+Stirling sum at bounded $u$ gives relative error $o(1)$, by
+using a fixed window followed by a tail bound and then letting
+that window grow. At the trial reference cutoff the normalized
+even capacity therefore tends to $\overline\Phi(2)>0$. In
+particular the reference search stops at $d_o=L+O(1)$. The
+budget parameter then satisfies $m=L+2\log_2 L+O(1)$ and
+$p_0=\Theta(L^{-2})$. The tail bounds also show
+$u_0=(2+o(1))\sqrt{\ln L}$.
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+For all sufficiently large $n$, $R_0=\Theta(A_L)$ and
+$h/R_0=o(1)$, so every trial has $p_0\le p_j\le2p_0$.
+Fix any such trial and $d\in[d_{\min},m+1]$. Equation (1) at the near and
+far endpoints of its range puts the cutoff $u_d=2(d/2-D_d)/\sqrt d$
+and its next even neighbor in that range for large $L$.
+The ratio of their Gaussian tails is $1+O(A_L^{-1})$, by the
+mesh and the bound on the Gaussian logarithmic derivative above.
+The exact maximal cutoff and (1) therefore show uniformly
+$$
+A_d=p_j\,2^{d-1}\bigl(1+O(A_L^{-1})\bigr),
+\qquad
+\ln\frac{\overline\Phi(u_d)}{p_0}
+   =\ln(1+j/R_0)+O(A_L^{-1}).
+\tag{2}
+$$
+In particular the capacities are positive in the search interval,
+and their adjacent ratios are $2+O(A_L^{-1})$. There is a first
+capacity greater than $N\sim n/b$ by dimension $m+1$, and at
+$d_{\min}$ the capacity is smaller than $N$. The largest
+chosen dimension is the one immediately below this first greater
+capacity. It is occupied and satisfies
+$$
+d_{\max}=m-\log_2 b+O(1)
+\tag{3}
+$$
+by (2). Greedy division leaves less than $A_d$ records after each
+dimension, hence there are only a bounded number of blocks per
+dimension. At the end the suffix has
+$$
+t<b(A_{d_{\min}}+1)=O(bL^{-2}2^{m/2}+b).
+\tag{4}
+$$
+In particular $t=n^{1/2+o(1)}$ as an upper bound.
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+Each block has payload $bA_d$ and $b2^{d-1}$ bits of state before
+counting flags. By (2), there is a uniform absolute $c>0$ such that the
+sum of those latter bits is at most $n/[p_j(1-c/A_L)]$ for all large $n$.
+The constant may be chosen uniformly for trial densities between $p_0$
+and $2p_0$: the error and Mills bounds in (1) are uniform on their
+whole range. The flags satisfy $\nu\le V/M+1$. Since $M=\Theta(m)$, one has
+$1/(bM)=o(1/A_L)$, and (4) gives $t+1=o(B/A_L)$.
+Choose a fixed positive integer $J$ large
+enough that $J/R_0\ge (2c+1)/A_L$ for all large $n$.
+The grid contains $J$ eventually since $h$ tends to infinity.
+The storage test for that trial passes: inserting
+$p_J=(1+J/R_0)n/B$ gives the bound
+$$
+bV+\nu+t_0
+ \le \frac{B(1+1/(bM))}
+          {(1+J/R_0)(1-c/A_L)}+1+t_0 < B
+$$
+for all sufficiently large $n$. The planner has no need to know $J$.
 
-## 7. Uniform algorithms and full bit-operation accounting
+For coded probes the Gaussian logarithmic derivative is at least
+a constant times $\sqrt{\ln L}$ on the segment between $u_d$
+and $u_0$. For the fixed trial $J$, (2) gives
+$$
+|u_d-u_0|\sqrt d
+ =O(J A_L/R_0+1)=O(1).
+\tag{5}
+$$
+At $k=D_d/2=d/4-u_d\sqrt d/4$, binary entropy has bounded derivative
+in a fixed neighborhood of one quarter. Stirling and the ratio
+bound on lower layers give
+$$
+\log_2\kappa(d,k)
+ =F(d)+O(1).
+\tag{6}
+$$
+The layer ratio going down from $k$ is at most a fixed constant
+below one, so replacing the final layer by the entire ball changes
+this logarithm by at most an absolute constant. Differentiating
+$F(x)$ at fixed $n$ shows uniformly for $m/2-O(1)\le x\le m+1$
+that $F'(x)=H+O(u_0/\sqrt m+1/m)$. In particular $F'(x)\ge H/2$
+eventually. Bounded multiplicities and a geometric sum now give
+$Z\le 2^{F(d_{\max})+O(1)}$. Using (3) and the
+derivative estimate gives
+$$
+F(d_{\max})=F_0-H\log_2 b+O(1).
+$$
+The raw suffix (4) is negligible relative to $2^{F_0}$:
+Taylor at one quarter gives $F_0=HL-O(\sqrt{L\ln L}+\log_2 L)$
+and $H>1/2$. It follows that the public probe bound satisfies
+$$
+\widehat T_J
+ \le 2^{F_0+(1-H)\log_2 b+O(1)}
+ =O(2^{F_0}(\log_2 L)^{1-H}).
+\tag{7}
+$$
+The trial passes the probe test eventually, since its upper bound is
+$o(n)$. The planner selects some coded trial with public probe count
+at most that of trial $J$. Equation (7) bounds its actual worst-case
+probes as well.
+It also bounds communication after absorbing the polynomial-size
+queries, and multiplying by $O(m)$ plus $\operatorname{poly}(m)$
+gives the server and client bit work. The setup and state bounds
+from Sections 1 and 4 hold jointly. All quantitative estimates
+above are for this same protocol and public parameters.
 
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
+## 6. Actual worst-case probe comparison
 
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
+The preceding fixed-increment indexed even-ball plan uses the same
+cap and greedy dimension range, with $b_{\rm old}=4h^2+8$ and
+$p_{\rm old}=(1+\Delta)p_0$ for
+$\Delta=\min(1/4,h/\lfloor\sqrt m\rfloor)$.
+For large $n$ it selects its coded plan. Equations (1) and (2)
+apply to its density and largest occupied dimension
+$d_{\rm old}=m-\log_2 b_{\rm old}+O(1)$, with $j/R_0$ replaced by
+$\Delta$. Here
+$$
+\Delta A_L=\Theta(\sqrt{\ln L})\longrightarrow\infty .
+$$
+The logarithmic Gaussian tail difference is
+$\ln(1+\Delta)+O(A_L^{-1})=\Theta(\Delta)$ and is positive.
+Since the magnitude of its derivative is at most a constant times
+$\sqrt{\ln L}$ on this interval, the old cutoff fulfills
+$(u_0-u_{\rm old})\sqrt{d_{\rm old}}=\Omega(\sqrt{\ln L})$.
+The binary entropy derivative at the corresponding relative offsets
+near one quarter is bounded below by a positive constant. Thus Stirling
+gives
+$$
+\log_2\kappa(d_{\rm old},D_{\rm old}/2)
+ \ge F(d_{\rm old})+\Omega(\sqrt{\ln L})-O(1).
+$$
+The all-zero database has no exceptions in either role's transforms.
+Each indexed retrieval in the old plan then reads its mode bit and
+its $b_{\rm old}$ payload bits. In particular, its actual worst-case
+total probe count $T_{\rm old}$ is at least
+$2(b_{\rm old}+1)\kappa(d_{\rm old},D_{\rm old}/2)$.
+Using the derivative bound on $F$, this proves
+$$
+\log_2 T_{\rm old}
+ \ge F_0+(1-H)\log_2 b_{\rm old}+\Omega(\sqrt{\ln L})-O(1).
+$$
+Together with (7) this gives the stated ratio for all sufficiently
+large $n$. This comparison is against actual worst-case probes of the
+specific preceding fixed-increment plan. The same new upper bound
+continues to improve the unindexed single-block fallback comparison
+of that preceding proof. Section 5 alone establishes the direct
+growth-index upper bound in this submission.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+## 7. Smaller records with shifted chunks
 
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
+The protocol first computes the public density-search plan in
+Section 1, called the indexed plan here. It uses that plan as one
+option and may replace all its transform blocks by the shifted-chunk
+layout below. If the indexed plan is raw, the final protocol is raw.
+Otherwise the raw suffix and its split are retained in every option.
+Every option is determined by $n$ alone.
 
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
+### Block replacement and public comparison
 
-## 8. Joint bounds, admission, and score
+For a coded indexed plan, always test $a_*=3$. Also test $a_*=4$
+if $16$ divides $b$, which is exactly the case of odd $h$. Set
+$w=b/2^{a_*}$ and in each block replace $(d,D)$ by
+$(d',D')=(d+a_*,D+2)$. The new even ball must contain at least
+$2^{a_*}A(d,D)$ labels. Test this by exact binomial counts, and
+discard the option if any block fails. Use only the first
+$2^{a_*}A(d,D)$ even masks of weight at most $D'$ in numeric order,
+setting all other coefficients to zero. In that block, take the
+exact same consecutive segment of original database bits and
+partition it into words of width $w$ instead of $b$. Thus every
+coded input bit and each raw suffix bit keeps its public block
+assignment. The resulting labels are unranked as in Section 4.
 
-For this one scheme and parameter choice, the preceding sections establish:
+Set
+$$
+\lambda_*=\min\{w-1,d_{\min}+a_*-1\},\qquad M_*=2^{\lambda_*}.
+$$
+Each new transform has length $2^{d'-1}$ and this length is a
+multiple of $M_*$. For each role concatenate the new transforms
+in block order and split into full chunks of $M_*$ entries.
+All chunks align with block boundaries. Write $V_*=2^{a_*}V$
+for the total entries for each role, where $V$ is its indexed
+plan's count. The ring for width $w$ is $R_w$ from Section 2.
+Each chunk takes $wM_*+w+1$ bits as described below, so role $j$
+has exact length
+$$
+wV_*+(w+1)V_*/M_*+t_j.
+$$
+The aggregate length is twice the common transform portion plus $t$.
+The equality $wV_*=bV$ accounts for all ordinary stored bits.
 
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+Set $k'=D'/2$. Define
+$$
+Z_*=\sum_{\rm blocks}\kappa(d',k'),\qquad
+J_*=\sum_{\rm blocks}\left(
+    \kappa(d'-1-\lambda_*,k')+
+    \kappa(d'-1-\lambda_*,k'-1)\right),
+$$
+with $\kappa(s,k)=0$ for $k<0$ and the sum in $\kappa(s,k)$
+stopping at $\min(k,s)$ for $k\ge0$. The exact total probes and
+communication in this option are
+$$
+T_* = 2w Z_*+2(w+1)J_*+t,\qquad
+C_* = 2\sum_{\rm blocks}(d'-1)+2(w+1)Z_*+t.
+\tag{8}
+$$
+Test that the new maximum state is at most the indexed plan's
+maximum state, $T_*<2(b+1)Z+t$, and $C_*$ is at most the indexed
+plan's exact communication from Section 4. The all-zero database
+makes the indexed mode bits zero, so $2(b+1)Z+t$ is a lower bound
+on the indexed plan's actual worst-case probes. Consequently each
+passing option strictly improves that worst case and respects the
+indexed storage and communication bounds. Use the passing option
+with smallest $T_*$, breaking ties by smaller state, then smaller
+$a_*$. If none passes, use the indexed plan. The comparison also
+preserves the exact cap $B$ and the universal bound $T\le n$.
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
+### Shifted chunks and probes
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+Compute the Walsh values as in Section 2 at width $w$. For a chunk
+of $M_*$ canonical residues, at least one $a$ among $0,\ldots,M_*$
+is absent, since there are only $M_*$ entries and all $M_*+1$ of
+these are distinct in $R_w$. Deterministically choose the smallest
+such $a$. Record the canonical residue $\sigma=2^w-a\bmod(2^w+1)$
+in a $w+1$-bit header. For each original entry $y$, store
+$y+\sigma\bmod(2^w+1)$ at its original position in the payload
+array, using exactly $w$ bits. The value $2^w$ cannot occur after
+translation: its unique preimage would be the missing $a$. Each
+stored payload word therefore fits. A lookup reverses the shift
+to send the original entry in its $w+1$-bit canonical format.
+
+Use the same independent uniform masks and dummy-label convention
+as in Section 2 for the new blocks and their new dimensions.
+The following offset schedule assigns offsets to runs having the same
+shift header. Write an offset as upper prefix, lower suffix, and
+last bit $e$, of lengths $d'-1-\lambda_*,\lambda_*,1$ respectively.
+For $e=0,1$ in that order, enumerate prefixes of weight at most
+$k'-e$ by weight and then numeric order. For each prefix $v$,
+enumerate suffixes of weight at most $k'-e-|v|$ in the same order.
+Since $\overline u=u+e\mathbf1$, every offset in one such run
+has the same upper prefix of the transform address $q+\overline u$.
+The block starts at a chunk boundary and the lower $\lambda_*$
+bits identify positions within that chunk. Read the entire
+header once per run, then the $w$ payload bits for each offset.
+Each run is nonempty, so the number of runs is exactly $J_*$.
+Two different runs can hit the same chunk; both header reads
+are counted. The schedule enumerates all and only the offsets
+of weight at most $k'$. Each role appends its raw suffix interval.
+This proves both counts in (8). No shift information other than
+the restored coefficient is communicated.
+
+Reconstruction applies the selector from Section 2 in the same
+run order, using the new ring, dimensions and cutoffs. The
+selector only needs that occupied labels have even weight at
+most $D'$, which holds for the chosen initial segment. The
+coefficient is exactly one at the target and zero at all other
+occupied labels, so the reconstructed residue is the requested
+$w$-bit record. For a raw target the retained suffix replies
+supply the answer. Perfect correctness holds for every database
+and mask. Setup is deterministic. Each role's query is product
+uniform for every index and every later operation in its complete
+view is a deterministic function of its state and query. This
+proves exact privacy including header addresses, header values,
+and the arithmetic reversing the shift.
+
+Computing the additional options uses polynomial work in $m$
+through the same integer counts as before and the public block
+multiplicities. Their parameter bit lengths are $O(m)$. Preprocessing
+initializes and transforms the new blocks as in Section 4, costing
+$O(\operatorname{poly}(m)+mwV_*+mn)$ including the original input
+addresses. To find a missing residue in a chunk, clear a transient
+array of $M_*+1$ bits. Scan the chunk and mark each canonical
+value at most $M_*$ in the array. Its first unmarked bit
+determines $a$. Then scan the chunk again to write the translated
+words. The array and buffered chunk can be reused. Charging
+$O(m)$ per transient address and per accessed bit and $O(w)$
+per ring operation gives $O(mwV_*)$ total extra bit work, including
+writing all headers. Since $wV_*=bV\le B$, total $P$ remains
+$O(n(\log_2 n)^3)$.
+
+In a run, the persistent chunk start is obtained by multiplying
+the chunk index by $wM_*+w+1$. This multiplier has $O(w)$ bits.
+Its address calculation, header reads and local operations take
+$O(mw)$ work. Each payload address and decoded reply word also
+takes $O(mw)$ bit work including all charged addresses. Offset
+and prefix generation fit $O(m)$ per emitted word or run. The
+same coefficient calculations and the reconstruction work from
+Section 4 apply to the client, which can reproduce the run
+order and its offsets before reading any coefficients. Including
+the raw intervals and polynomial planning work, both online work
+bounds are $O(\operatorname{poly}(m)+mT_*)$.
+
+### Eventual comparison with the indexed density-search plan
+
+Let $T_{\rm idx}(n)$ be the actual worst-case total probes of the
+indexed density-search plan of Section 1, before block replacement.
+That plan is coded for all sufficiently large $n$. Uniformly in
+its chosen trial $0\le j\le h$ and occupied dimensions,
+(2) gives $D=d/2-O(\sqrt{m\ln m})$ with
+$d/2-D=\Theta(\sqrt{m\ln m})$. Thus $k/d\to1/4$ and eventually
+$D+2$ is below the center of the binomial distribution on
+$d-1$ bits.
+
+For an even $D$, Pascal's identity gives
+$A(d,D)=\sum_{i=0}^D\binom{d-1}{i}$. Write $G(v)$ for this last
+kind of cumulative sum at argument $v$ and dimension $d-1$.
+Then
+$$
+A(d+a_*,D+2)=\sum_{j=0}^{a_*}\binom{a_*}{j}G(D+2-j).
+$$
+The increments of $G$ are nondecreasing on the range from $D-2$
+through $D+2$ under the preceding center bound. For $a_*=4$ the
+sum pairs $G(D+s)$ with $G(D-s)$ using equal weights, so the sum
+is at least $16G(D)$. For $a_*=3$ the formula is
+$G(D+2)+3G(D+1)+3G(D)+G(D-1)$. The pair
+$G(D+1)+G(D-1)$ is at least $2G(D)$, and each remaining summand
+is at least its weight times $G(D)$. Thus the capacity test passes
+for $a_*=3$ as well.
+
+In both options $w\ge(5h+1)/2$ and
+$\lambda_*=w-1$ eventually. Relative to the indexed mode overhead
+$\nu\ge V/M$, the header cost obeys
+$$
+\frac{(w+1)V_*/M_*}{V/M}
+=\frac{(w+1)2^{a_*}M}{M_*}=o(1).
+$$
+Here $M=2^{h-1}$ and $M_*=2^{w-1}$. So the state comparison
+passes for every eligible option eventually.
+
+If $N=d'$, $K=k'$, then each of the two prefix counts for one
+block in $J_*$ is at most $\kappa(N-1-\lambda_*,K)$. To bound
+this relative to $\kappa(N,K)$, compare layers at weight $i$.
+For $i\ge K/2$ one has
+$$
+\frac{\binom{N-1-\lambda_*}{i}}{\binom N i}
+\le (1-i/N)^{1+\lambda_*},
+$$
+including the zero numerator cases. This follows by deleting
+the last $1+\lambda_*$ coordinates one at a time in the ratio.
+For $i<K/2$, the total portion of the original ball is exponentially
+small in $K$, since consecutive layer ratios down from $K$ are
+uniformly bounded above by some constant below one. Since $K/N$
+tends uniformly to $1/4$ and $\lambda_*\longrightarrow\infty$,
+the ratio of the prefix count to the ball tends uniformly to
+zero. Summing over blocks gives $J_*=o(Z_*)$.
+
+The ratio of the ball count to its largest binomial layer tends
+uniformly to $3/2$ when $k/d\to1/4$. Indeed each fixed downward
+step has limiting layer ratio $1/3$, and all ratios are dominated
+by a geometric sequence with fixed ratio below one, uniformly
+on the dimensions and cutoffs here. This applies to both
+$(d,k)$ and $(d+a_*,k+1)$. The exact layer ratio is
+$$
+\frac{\binom{d+a_*}{k+1}}{\binom d k}
+=\frac{\prod_{j=1}^{a_*}(d+j)}
+       {(k+1)\prod_{j=1}^{a_*-1}(d-k+j)}
+=\frac{1+o(1)}{(1/4)(3/4)^{a_*-1}} .
+$$
+It follows that the ratios $Z_*/(2^{a_*}Z)$ tend to $8/9$ for
+$a_*=3$ and $16/27$ for $a_*=4$, uniformly when the option is
+eligible. By (3) there is a block of dimension $m-\log_2 b+O(1)$.
+Stirling at its cutoff gives $Z\ge n^{H-o(1)}$, whereas (4)
+gives $t=O(n^{1/2+o(1)})$. The raw tail, query bits and header
+reads are therefore negligible in the online comparisons.
+In particular the probe and communication tests both pass
+eventually: the common limiting ratio for (8) compared with
+$2(b+1)Z+t$ and the indexed communication is $8/9$ or $16/27$
+respectively. Pointwise for all $n$ final worst-case probes
+are at most $T_{\rm idx}(n)$. For all large $n$ they satisfy
+$$
+T(n) \le (8/9+o(1))\,T_{\rm idx}(n),
+$$
+and along the lengths with odd $h$ they satisfy
+$T(n)\le (16/27+o(1))\,T_{\rm idx}(n)$. These lengths occur
+arbitrarily far out because eventually $m=m_0+2\lfloor\log_2
+m_0\rfloor$, which has increments at most three as $m_0$ runs
+through the integers, while the intervals for a fixed $h$ have
+length tending to infinity. The comparisons use actual worst-case
+probes of the indexed plan, with its all-zero reads as the lower
+bound. They also preserve the direct estimate in (7), the exact
+cap $B$, and the six joint asymptotic bounds. The dimensional
+replacement and missing-residue shifts are the changes to the
+indexed plan's construction. The underlying selector is the
+same quadratic-phase method.
+
+## 8. Exact declared envelopes
+
+Let
+$$
+a=\frac{7520430552529828574906441356056916836440843379523818538573180567}
+        {9269854968101831272075969142328821118659846194446517878133936074}.
+$$
+Put $a=A/B$ for the numerator and denominator displayed above.
+The entropy identity is $H=2-3\ln 3/(4\ln 2)$.
+We use denominator $Q=10^{140}$ for two exact logarithm bounds.
+For $d\in\{2,3\}$ let
+$$
+J_d=\sum_{j=0}^{255}
+    \left\lfloor\frac{2Q}{(2j+1)d^{\,2j+1}}\right\rfloor .
+$$
+The series comes from integrating $2\sum_{j\ge0}t^{2j}$ from zero
+to $1/d$. It sums to $\ln((d+1)/(d-1))$ before integer rounding
+and truncation. This gives $J_2/Q<\ln 3$. For $d=3$, the discarded
+tail is at most $2/(513(1-3^{-2})3^{513})<1/Q$. The last inequality
+follows even from $3^{513}>10^{153}$, using $3^{10}>10^3$.
+The 256 floor operations cost less than another $256/Q$.
+Consequently $\ln 2<(J_3+257)/Q$.
+
+The integer sums and the cross-product difference evaluate to
+the following exact values.
+
+~~~~text
+J_3 = 69314718055994530941723212145817656807550013436025525412068000949339362196969471560586332699641868754200148102057068573368552023575813055628
+J_2 = 109861228866810969139524523692252570464749055782274945173469433363749429321860896687361575481373208878797002906595786574236800422593051981994
+3 B J_2 − 4 (2 B − A) (J_3 + 257) =
+66652945558790442014129320744308192088587368260239559147270904043841817137928
+~~~~
+
+Here is a reproducible integer recurrence for the sums and cross
+product. At the start of term $j$, the variable `power` equals
+$d^{2j+1}$, so each update adds precisely the stated floor.
+
+~~~~python
+A = 7520430552529828574906441356056916836440843379523818538573180567
+B = 9269854968101831272075969142328821118659846194446517878133936074
+Q = 10**140
+
+def rounded_log(d):
+    total, power = 0, d
+    for j in range(256):
+        total += (2*Q) // ((2*j+1)*power)
+        power *= d*d
+    return total
+
+J_2, J_3 = rounded_log(2), rounded_log(3)
+print(J_3)
+print(J_2)
+print(3*B*J_2 - 4*(2*B-A)*(J_3+257))
+~~~~
+
+The displayed difference is positive and $2B-A>0$. Therefore
+$3B\ln3>4(2B-A)\ln2$, proving $H<a$ by the entropy identity.
+This calculation uses integer constants and bounds on the
+discarded series terms.
+
+For this fixed $a>H$, $n^{a-H}/(\log_2 n)^j$ tends to infinity for every fixed real $j$. Indeed its base-two logarithm is $(a-H)\log_2 n-j\log_2\log_2 n$, which tends to infinity. Consequently Sections 4, 5, and 7 imply the following structured envelopes with the same exact rational growth index as the earlier cone submissions.
+
+| Resource | Declared Big-O envelope | Growth index |
+| --- | --- | --- |
+| $T$ | $n^a(\log_2 n)^{-128}$ | $a$ |
+| $S$ | $n(\log_2 n)^2$ | $1$ |
+| $C$ | $n^a(\log_2 n)^{-128}$ | $a$ |
+| $P$ | $n(\log_2 n)^3$ | $1$ |
+| $U$ | $n^a(\log_2 n)^{-127}$ | $a$ |
+| $L$ | $n^a(\log_2 n)^{-127}$ | $a$ |
+
+The negative logarithmic powers in the rational envelopes follow solely from the strict exponent margin. Sections 4, 5, and 7 give the direct estimates at $H$. The displayed envelopes satisfy all joint budgets because $a<9/10$ by the given ratio, and the stated storage and setup powers satisfy the remaining caps. The probe bound grows with $n$ and we claim no constant-probe milestone.
