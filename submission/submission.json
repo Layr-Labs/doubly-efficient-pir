@@ -1,71 +1,191 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Two-server punctured-flat PIR with short Walsh prefixes",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit database and target, the uniform single-round two-server protocol and public plan selection in proof.md and Sections 8 through 53 have perfect correctness for every client mask and perfect privacy of each complete individual server view. The stateless client uses separate uniform query marginals in each binary component. The raw role reads the in-range database entries in a shifted public union of coordinate subspaces. In a nonempty Walsh branch the other role returns the coefficients on the annihilator of a subspace obtained from the public code and its own translated query. Odd-ring character orthogonality recovers the flat sum, and subtracting the puncture yields the requested bit. The selected plan includes the charged code generation, exact padded raw costs, guarded dyadic partitioning and Walsh layouts. Each role computes its reply and all probed addresses using its local query and state. The fixed-length layouts used at large widths and their nested radix storage require no database-dependent selectors. The final protocol has actual worst-case probes of order n to the power (log2 3)/2, with an eventual direct upper below 2.641 times N to that power for N the next power of two. Nested radix layouts reduce the fixed 512-coefficient state from 51224465897 M/512 to 883529689 M/512 bits on the Walsh role, where M is the padded record count, while retaining identical per-query probes and reply lengths. At n=1048576 the shared compact layout saves 214695936 further persistent Walsh bits relative to the rank-selected compact layout and retains the exact worst-case probe count of 75734. The large-width removal of adaptive selectors gives O(n log2 n) total preprocessing and permits at most a factor of 125/124 in actual worst-case probes and communication compared with the prior adaptive plan. The fixed 512-coefficient option can use a larger linear storage constant, and the subsequent sharing never increases worst-case probes or communication. The final dyadic split can use the full packed protocols on its segments. It is guarded to strictly reduce actual worst-case probes without increasing worst-case communication, and may use more linear state. At n=1048577 it uses at most 75735 probes versus an earlier actual lower of 84854. The selective layouts delete unused orientations, cosets and compact selectors with the same per-query probe count and message contents. At n=1048576 they further reduce the nested compact Walsh state from 262012928 to 168469845 bits while retaining the exact worst-case count of 75734. For this same protocol the worst-case total server data-memory bit probes is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "header-packing.md",
+        "plane-gray.md",
+        "unique-rank.md",
+        "trit-block.md",
+        "shared-activation.md",
+        "disjoint-walsh.md",
+        "volume-guard.md",
+        "dyadic-split.md",
+        "odd-radix.md",
+        "parity-paired.md",
+        "all-sizes-pairing.md",
+        "bulk-walsh.md",
+        "wide-walsh.md",
+        "rotated-prefix.md",
+        "compact-prefix.md",
+        "rank-selected-prefix.md",
+        "fixed-512.md",
+        "hierarchical-radix.md",
+        "repacked-dyadic.md",
+        "selective-layout.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit database and target, the uniform single-round two-server protocol and public plan selection in proof.md and Sections 8 through 53 have perfect correctness for every client mask and perfect privacy of each complete individual server view. The stateless client uses separate uniform query marginals in each binary component. The raw role reads the in-range database entries in a shifted public union of coordinate subspaces. In a nonempty Walsh branch the other role returns the coefficients on the annihilator of a subspace obtained from the public code and its own translated query. Odd-ring character orthogonality recovers the flat sum, and subtracting the puncture yields the requested bit. The selected plan includes the charged code generation, exact padded raw costs, guarded dyadic partitioning and Walsh layouts. Each role computes its reply and all probed addresses using its local query and state. The fixed-length layouts used at large widths and their nested radix storage require no database-dependent selectors. The final protocol has actual worst-case probes of order n to the power (log2 3)/2, with an eventual direct upper below 2.641 times N to that power for N the next power of two. Nested radix layouts reduce the fixed 512-coefficient state from 51224465897 M/512 to 883529689 M/512 bits on the Walsh role, where M is the padded record count, while retaining identical per-query probes and reply lengths. At n=1048576 the shared compact layout saves 214695936 further persistent Walsh bits relative to the rank-selected compact layout and retains the exact worst-case probe count of 75734. The large-width removal of adaptive selectors gives O(n log2 n) total preprocessing and permits at most a factor of 125/124 in actual worst-case probes and communication compared with the prior adaptive plan. The fixed 512-coefficient option can use a larger linear storage constant, and the subsequent sharing never increases worst-case probes or communication. The final dyadic split can use the full packed protocols on its segments. It is guarded to strictly reduce actual worst-case probes without increasing worst-case communication, and may use more linear state. At n=1048577 it uses at most 75735 probes versus an earlier actual lower of 84854. The selective layouts delete unused orientations, cosets and compact selectors with the same per-query probe count and message contents. At n=1048576 they further reduce the nested compact Walsh state from 262012928 to 168469845 bits while retaining the exact worst-case count of 75734. For this same protocol the worst-case maximum persistent bits on one server is O(n) with exact growth index 1, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "header-packing.md",
+        "plane-gray.md",
+        "unique-rank.md",
+        "trit-block.md",
+        "shared-activation.md",
+        "disjoint-walsh.md",
+        "volume-guard.md",
+        "dyadic-split.md",
+        "odd-radix.md",
+        "parity-paired.md",
+        "all-sizes-pairing.md",
+        "bulk-walsh.md",
+        "wide-walsh.md",
+        "rotated-prefix.md",
+        "compact-prefix.md",
+        "rank-selected-prefix.md",
+        "fixed-512.md",
+        "hierarchical-radix.md",
+        "repacked-dyadic.md",
+        "selective-layout.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit database and target, the uniform single-round two-server protocol and public plan selection in proof.md and Sections 8 through 53 have perfect correctness for every client mask and perfect privacy of each complete individual server view. The stateless client uses separate uniform query marginals in each binary component. The raw role reads the in-range database entries in a shifted public union of coordinate subspaces. In a nonempty Walsh branch the other role returns the coefficients on the annihilator of a subspace obtained from the public code and its own translated query. Odd-ring character orthogonality recovers the flat sum, and subtracting the puncture yields the requested bit. The selected plan includes the charged code generation, exact padded raw costs, guarded dyadic partitioning and Walsh layouts. Each role computes its reply and all probed addresses using its local query and state. The fixed-length layouts used at large widths and their nested radix storage require no database-dependent selectors. The final protocol has actual worst-case probes of order n to the power (log2 3)/2, with an eventual direct upper below 2.641 times N to that power for N the next power of two. Nested radix layouts reduce the fixed 512-coefficient state from 51224465897 M/512 to 883529689 M/512 bits on the Walsh role, where M is the padded record count, while retaining identical per-query probes and reply lengths. At n=1048576 the shared compact layout saves 214695936 further persistent Walsh bits relative to the rank-selected compact layout and retains the exact worst-case probe count of 75734. The large-width removal of adaptive selectors gives O(n log2 n) total preprocessing and permits at most a factor of 125/124 in actual worst-case probes and communication compared with the prior adaptive plan. The fixed 512-coefficient option can use a larger linear storage constant, and the subsequent sharing never increases worst-case probes or communication. The final dyadic split can use the full packed protocols on its segments. It is guarded to strictly reduce actual worst-case probes without increasing worst-case communication, and may use more linear state. At n=1048577 it uses at most 75735 probes versus an earlier actual lower of 84854. The selective layouts delete unused orientations, cosets and compact selectors with the same per-query probe count and message contents. At n=1048576 they further reduce the nested compact Walsh state from 262012928 to 168469845 bits while retaining the exact worst-case count of 75734. For this same protocol the worst-case total bits across all query and reply messages is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "header-packing.md",
+        "plane-gray.md",
+        "unique-rank.md",
+        "trit-block.md",
+        "shared-activation.md",
+        "disjoint-walsh.md",
+        "volume-guard.md",
+        "dyadic-split.md",
+        "odd-radix.md",
+        "parity-paired.md",
+        "all-sizes-pairing.md",
+        "bulk-walsh.md",
+        "wide-walsh.md",
+        "rotated-prefix.md",
+        "compact-prefix.md",
+        "rank-selected-prefix.md",
+        "fixed-512.md",
+        "hierarchical-radix.md",
+        "repacked-dyadic.md",
+        "selective-layout.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit database and target, the uniform single-round two-server protocol and public plan selection in proof.md and Sections 8 through 53 have perfect correctness for every client mask and perfect privacy of each complete individual server view. The stateless client uses separate uniform query marginals in each binary component. The raw role reads the in-range database entries in a shifted public union of coordinate subspaces. In a nonempty Walsh branch the other role returns the coefficients on the annihilator of a subspace obtained from the public code and its own translated query. Odd-ring character orthogonality recovers the flat sum, and subtracting the puncture yields the requested bit. The selected plan includes the charged code generation, exact padded raw costs, guarded dyadic partitioning and Walsh layouts. Each role computes its reply and all probed addresses using its local query and state. The fixed-length layouts used at large widths and their nested radix storage require no database-dependent selectors. The final protocol has actual worst-case probes of order n to the power (log2 3)/2, with an eventual direct upper below 2.641 times N to that power for N the next power of two. Nested radix layouts reduce the fixed 512-coefficient state from 51224465897 M/512 to 883529689 M/512 bits on the Walsh role, where M is the padded record count, while retaining identical per-query probes and reply lengths. At n=1048576 the shared compact layout saves 214695936 further persistent Walsh bits relative to the rank-selected compact layout and retains the exact worst-case probe count of 75734. The large-width removal of adaptive selectors gives O(n log2 n) total preprocessing and permits at most a factor of 125/124 in actual worst-case probes and communication compared with the prior adaptive plan. The fixed 512-coefficient option can use a larger linear storage constant, and the subsequent sharing never increases worst-case probes or communication. The final dyadic split can use the full packed protocols on its segments. It is guarded to strictly reduce actual worst-case probes without increasing worst-case communication, and may use more linear state. At n=1048577 it uses at most 75735 probes versus an earlier actual lower of 84854. The selective layouts delete unused orientations, cosets and compact selectors with the same per-query probe count and message contents. At n=1048576 they further reduce the nested compact Walsh state from 262012928 to 168469845 bits while retaining the exact worst-case count of 75734. For this same protocol the worst-case total preprocessing bit operations is O(n log2 n) with exact growth index 1, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "header-packing.md",
+        "plane-gray.md",
+        "unique-rank.md",
+        "trit-block.md",
+        "shared-activation.md",
+        "disjoint-walsh.md",
+        "volume-guard.md",
+        "dyadic-split.md",
+        "odd-radix.md",
+        "parity-paired.md",
+        "all-sizes-pairing.md",
+        "bulk-walsh.md",
+        "wide-walsh.md",
+        "rotated-prefix.md",
+        "compact-prefix.md",
+        "rank-selected-prefix.md",
+        "fixed-512.md",
+        "hierarchical-radix.md",
+        "repacked-dyadic.md",
+        "selective-layout.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit database and target, the uniform single-round two-server protocol and public plan selection in proof.md and Sections 8 through 53 have perfect correctness for every client mask and perfect privacy of each complete individual server view. The stateless client uses separate uniform query marginals in each binary component. The raw role reads the in-range database entries in a shifted public union of coordinate subspaces. In a nonempty Walsh branch the other role returns the coefficients on the annihilator of a subspace obtained from the public code and its own translated query. Odd-ring character orthogonality recovers the flat sum, and subtracting the puncture yields the requested bit. The selected plan includes the charged code generation, exact padded raw costs, guarded dyadic partitioning and Walsh layouts. Each role computes its reply and all probed addresses using its local query and state. The fixed-length layouts used at large widths and their nested radix storage require no database-dependent selectors. The final protocol has actual worst-case probes of order n to the power (log2 3)/2, with an eventual direct upper below 2.641 times N to that power for N the next power of two. Nested radix layouts reduce the fixed 512-coefficient state from 51224465897 M/512 to 883529689 M/512 bits on the Walsh role, where M is the padded record count, while retaining identical per-query probes and reply lengths. At n=1048576 the shared compact layout saves 214695936 further persistent Walsh bits relative to the rank-selected compact layout and retains the exact worst-case probe count of 75734. The large-width removal of adaptive selectors gives O(n log2 n) total preprocessing and permits at most a factor of 125/124 in actual worst-case probes and communication compared with the prior adaptive plan. The fixed 512-coefficient option can use a larger linear storage constant, and the subsequent sharing never increases worst-case probes or communication. The final dyadic split can use the full packed protocols on its segments. It is guarded to strictly reduce actual worst-case probes without increasing worst-case communication, and may use more linear state. At n=1048577 it uses at most 75735 probes versus an earlier actual lower of 84854. The selective layouts delete unused orientations, cosets and compact selectors with the same per-query probe count and message contents. At n=1048576 they further reduce the nested compact Walsh state from 262012928 to 168469845 bits while retaining the exact worst-case count of 75734. For this same protocol the worst-case total online server bit operations, including code generation and explicit addressing is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "header-packing.md",
+        "plane-gray.md",
+        "unique-rank.md",
+        "trit-block.md",
+        "shared-activation.md",
+        "disjoint-walsh.md",
+        "volume-guard.md",
+        "dyadic-split.md",
+        "odd-radix.md",
+        "parity-paired.md",
+        "all-sizes-pairing.md",
+        "bulk-walsh.md",
+        "wide-walsh.md",
+        "rotated-prefix.md",
+        "compact-prefix.md",
+        "rank-selected-prefix.md",
+        "fixed-512.md",
+        "hierarchical-radix.md",
+        "repacked-dyadic.md",
+        "selective-layout.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, every n-bit database and target, the uniform single-round two-server protocol and public plan selection in proof.md and Sections 8 through 53 have perfect correctness for every client mask and perfect privacy of each complete individual server view. The stateless client uses separate uniform query marginals in each binary component. The raw role reads the in-range database entries in a shifted public union of coordinate subspaces. In a nonempty Walsh branch the other role returns the coefficients on the annihilator of a subspace obtained from the public code and its own translated query. Odd-ring character orthogonality recovers the flat sum, and subtracting the puncture yields the requested bit. The selected plan includes the charged code generation, exact padded raw costs, guarded dyadic partitioning and Walsh layouts. Each role computes its reply and all probed addresses using its local query and state. The fixed-length layouts used at large widths and their nested radix storage require no database-dependent selectors. The final protocol has actual worst-case probes of order n to the power (log2 3)/2, with an eventual direct upper below 2.641 times N to that power for N the next power of two. Nested radix layouts reduce the fixed 512-coefficient state from 51224465897 M/512 to 883529689 M/512 bits on the Walsh role, where M is the padded record count, while retaining identical per-query probes and reply lengths. At n=1048576 the shared compact layout saves 214695936 further persistent Walsh bits relative to the rank-selected compact layout and retains the exact worst-case probe count of 75734. The large-width removal of adaptive selectors gives O(n log2 n) total preprocessing and permits at most a factor of 125/124 in actual worst-case probes and communication compared with the prior adaptive plan. The fixed 512-coefficient option can use a larger linear storage constant, and the subsequent sharing never increases worst-case probes or communication. The final dyadic split can use the full packed protocols on its segments. It is guarded to strictly reduce actual worst-case probes without increasing worst-case communication, and may use more linear state. At n=1048577 it uses at most 75735 probes versus an earlier actual lower of 84854. The selective layouts delete unused orientations, cosets and compact selectors with the same per-query probe count and message contents. At n=1048576 they further reduce the nested compact Walsh state from 262012928 to 168469845 bits while retaining the exact worst-case count of 75734. For this same protocol the worst-case client bit operations, including code generation, query formation and reconstruction is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "header-packing.md",
+        "plane-gray.md",
+        "unique-rank.md",
+        "trit-block.md",
+        "shared-activation.md",
+        "disjoint-walsh.md",
+        "volume-guard.md",
+        "dyadic-split.md",
+        "odd-radix.md",
+        "parity-paired.md",
+        "all-sizes-pairing.md",
+        "bulk-walsh.md",
+        "wide-walsh.md",
+        "rotated-prefix.md",
+        "compact-prefix.md",
+        "rank-selected-prefix.md",
+        "fixed-512.md",
+        "hierarchical-radix.md",
+        "repacked-dyadic.md",
+        "selective-layout.md"
       ]
     }
   ],
