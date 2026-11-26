@@ -1,71 +1,167 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Two-server PIR from punctured binary flats with weighted padded tails",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For each integer n >= 2 and every n-bit database and target, the uniform stateless-client single-round two-server punctured-flat protocol in proof.md, layouts.md and rates.md has perfect correctness for each finite mask branch and perfect privacy of each complete one-server view. Each role gets one separately uniform shared mask for the whole partition. The exact total upload is O(log2 n) and actual worst-case probes and reply lengths do not increase. The raw reply provides the puncture and the odd-ring Walsh reply recovers the affine-flat sum. The public plan selects the least direct bound across single components, a power partition, and weighted or balanced padded tails after power or fixed capped prefixes. Before applying the shared masks, the guarded compact address, orientation, code, and radix trials compare the independent-mask plan and may strictly lower its probe, communication or persistent-state costs. The actual batched preprocessing costs O(n log2 n / log2 log2 n) eventually including temporary lookup construction and explicit addressing. All preprocessing, selectors, temporary work and explicit online addressing are charged. It gives T(n) below 2.553 times N to the power (log2 3)/2 and below 2.8514 times n to that power at all sufficiently large sizes, where N is the next power of two. The same public choices jointly satisfy all six bounds in bounds.json and bounds-proof.md. For this same protocol the worst-case total server data-memory bit probes is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "layouts.md",
+        "balanced-order.md",
+        "record-widths.md",
+        "wide-4096.md",
+        "compact-order.md",
+        "exact-raw-trie.md",
+        "independent-orientations.md",
+        "storage-tied-columns.md",
+        "shared-chains.md",
+        "ten-quotient.md",
+        "weighted-chains.md",
+        "rates.md",
+        "bounds-proof.md",
+        "bounds.json",
+        "direct-certificate.md",
+        "shared-queries.md",
+        "batched-setup.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For each integer n >= 2 and every n-bit database and target, the uniform stateless-client single-round two-server punctured-flat protocol in proof.md, layouts.md and rates.md has perfect correctness for each finite mask branch and perfect privacy of each complete one-server view. Each role gets one separately uniform shared mask for the whole partition. The exact total upload is O(log2 n) and actual worst-case probes and reply lengths do not increase. The raw reply provides the puncture and the odd-ring Walsh reply recovers the affine-flat sum. The public plan selects the least direct bound across single components, a power partition, and weighted or balanced padded tails after power or fixed capped prefixes. Before applying the shared masks, the guarded compact address, orientation, code, and radix trials compare the independent-mask plan and may strictly lower its probe, communication or persistent-state costs. The actual batched preprocessing costs O(n log2 n / log2 log2 n) eventually including temporary lookup construction and explicit addressing. All preprocessing, selectors, temporary work and explicit online addressing are charged. It gives T(n) below 2.553 times N to the power (log2 3)/2 and below 2.8514 times n to that power at all sufficiently large sizes, where N is the next power of two. The same public choices jointly satisfy all six bounds in bounds.json and bounds-proof.md. For this same protocol the worst-case maximum persistent bits on one server is O(n) with exact growth index 1, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "layouts.md",
+        "balanced-order.md",
+        "record-widths.md",
+        "wide-4096.md",
+        "compact-order.md",
+        "exact-raw-trie.md",
+        "independent-orientations.md",
+        "storage-tied-columns.md",
+        "shared-chains.md",
+        "ten-quotient.md",
+        "weighted-chains.md",
+        "rates.md",
+        "bounds-proof.md",
+        "bounds.json",
+        "direct-certificate.md",
+        "shared-queries.md",
+        "batched-setup.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For each integer n >= 2 and every n-bit database and target, the uniform stateless-client single-round two-server punctured-flat protocol in proof.md, layouts.md and rates.md has perfect correctness for each finite mask branch and perfect privacy of each complete one-server view. Each role gets one separately uniform shared mask for the whole partition. The exact total upload is O(log2 n) and actual worst-case probes and reply lengths do not increase. The raw reply provides the puncture and the odd-ring Walsh reply recovers the affine-flat sum. The public plan selects the least direct bound across single components, a power partition, and weighted or balanced padded tails after power or fixed capped prefixes. Before applying the shared masks, the guarded compact address, orientation, code, and radix trials compare the independent-mask plan and may strictly lower its probe, communication or persistent-state costs. The actual batched preprocessing costs O(n log2 n / log2 log2 n) eventually including temporary lookup construction and explicit addressing. All preprocessing, selectors, temporary work and explicit online addressing are charged. It gives T(n) below 2.553 times N to the power (log2 3)/2 and below 2.8514 times n to that power at all sufficiently large sizes, where N is the next power of two. The same public choices jointly satisfy all six bounds in bounds.json and bounds-proof.md. For this same protocol the worst-case total bits across all query and reply messages is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "layouts.md",
+        "balanced-order.md",
+        "record-widths.md",
+        "wide-4096.md",
+        "compact-order.md",
+        "exact-raw-trie.md",
+        "independent-orientations.md",
+        "storage-tied-columns.md",
+        "shared-chains.md",
+        "ten-quotient.md",
+        "weighted-chains.md",
+        "rates.md",
+        "bounds-proof.md",
+        "bounds.json",
+        "direct-certificate.md",
+        "shared-queries.md",
+        "batched-setup.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For each integer n >= 2 and every n-bit database and target, the uniform stateless-client single-round two-server punctured-flat protocol in proof.md, layouts.md and rates.md has perfect correctness for each finite mask branch and perfect privacy of each complete one-server view. Each role gets one separately uniform shared mask for the whole partition. The exact total upload is O(log2 n) and actual worst-case probes and reply lengths do not increase. The raw reply provides the puncture and the odd-ring Walsh reply recovers the affine-flat sum. The public plan selects the least direct bound across single components, a power partition, and weighted or balanced padded tails after power or fixed capped prefixes. Before applying the shared masks, the guarded compact address, orientation, code, and radix trials compare the independent-mask plan and may strictly lower its probe, communication or persistent-state costs. The actual batched preprocessing costs O(n log2 n / log2 log2 n) eventually including temporary lookup construction and explicit addressing. All preprocessing, selectors, temporary work and explicit online addressing are charged. It gives T(n) below 2.553 times N to the power (log2 3)/2 and below 2.8514 times n to that power at all sufficiently large sizes, where N is the next power of two. The same public choices jointly satisfy all six bounds in bounds.json and bounds-proof.md. For this same protocol the worst-case total preprocessing bit operations is O(n log2 n) with exact growth index 1, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "layouts.md",
+        "balanced-order.md",
+        "record-widths.md",
+        "wide-4096.md",
+        "compact-order.md",
+        "exact-raw-trie.md",
+        "independent-orientations.md",
+        "storage-tied-columns.md",
+        "shared-chains.md",
+        "ten-quotient.md",
+        "weighted-chains.md",
+        "rates.md",
+        "bounds-proof.md",
+        "bounds.json",
+        "direct-certificate.md",
+        "shared-queries.md",
+        "batched-setup.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For each integer n >= 2 and every n-bit database and target, the uniform stateless-client single-round two-server punctured-flat protocol in proof.md, layouts.md and rates.md has perfect correctness for each finite mask branch and perfect privacy of each complete one-server view. Each role gets one separately uniform shared mask for the whole partition. The exact total upload is O(log2 n) and actual worst-case probes and reply lengths do not increase. The raw reply provides the puncture and the odd-ring Walsh reply recovers the affine-flat sum. The public plan selects the least direct bound across single components, a power partition, and weighted or balanced padded tails after power or fixed capped prefixes. Before applying the shared masks, the guarded compact address, orientation, code, and radix trials compare the independent-mask plan and may strictly lower its probe, communication or persistent-state costs. The actual batched preprocessing costs O(n log2 n / log2 log2 n) eventually including temporary lookup construction and explicit addressing. All preprocessing, selectors, temporary work and explicit online addressing are charged. It gives T(n) below 2.553 times N to the power (log2 3)/2 and below 2.8514 times n to that power at all sufficiently large sizes, where N is the next power of two. The same public choices jointly satisfy all six bounds in bounds.json and bounds-proof.md. For this same protocol the worst-case total online server bit operations, including code generation and explicit addressing is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "layouts.md",
+        "balanced-order.md",
+        "record-widths.md",
+        "wide-4096.md",
+        "compact-order.md",
+        "exact-raw-trie.md",
+        "independent-orientations.md",
+        "storage-tied-columns.md",
+        "shared-chains.md",
+        "ten-quotient.md",
+        "weighted-chains.md",
+        "rates.md",
+        "bounds-proof.md",
+        "bounds.json",
+        "direct-certificate.md",
+        "shared-queries.md",
+        "batched-setup.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For each integer n >= 2 and every n-bit database and target, the uniform stateless-client single-round two-server punctured-flat protocol in proof.md, layouts.md and rates.md has perfect correctness for each finite mask branch and perfect privacy of each complete one-server view. Each role gets one separately uniform shared mask for the whole partition. The exact total upload is O(log2 n) and actual worst-case probes and reply lengths do not increase. The raw reply provides the puncture and the odd-ring Walsh reply recovers the affine-flat sum. The public plan selects the least direct bound across single components, a power partition, and weighted or balanced padded tails after power or fixed capped prefixes. Before applying the shared masks, the guarded compact address, orientation, code, and radix trials compare the independent-mask plan and may strictly lower its probe, communication or persistent-state costs. The actual batched preprocessing costs O(n log2 n / log2 log2 n) eventually including temporary lookup construction and explicit addressing. All preprocessing, selectors, temporary work and explicit online addressing are charged. It gives T(n) below 2.553 times N to the power (log2 3)/2 and below 2.8514 times n to that power at all sufficiently large sizes, where N is the next power of two. The same public choices jointly satisfy all six bounds in bounds.json and bounds-proof.md. For this same protocol the worst-case client bit operations, including code generation, query formation and reconstruction is O(n^(1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407) (log2 n)^(-10000)) with exact growth index 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407, jointly with the other five resource bounds. All constants are independent of the database, index, and mask.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "layouts.md",
+        "balanced-order.md",
+        "record-widths.md",
+        "wide-4096.md",
+        "compact-order.md",
+        "exact-raw-trie.md",
+        "independent-orientations.md",
+        "storage-tied-columns.md",
+        "shared-chains.md",
+        "ten-quotient.md",
+        "weighted-chains.md",
+        "rates.md",
+        "bounds-proof.md",
+        "bounds.json",
+        "direct-certificate.md",
+        "shared-queries.md",
+        "batched-setup.md"
       ]
     }
   ],
