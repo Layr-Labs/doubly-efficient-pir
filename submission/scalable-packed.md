@@ -1,0 +1,720 @@
+# Growing packed blocks for online bit work
+
+For a component with physical address width $p$,
+use the growing layouts below on eligible labels
+from record-widths.md when $2p\ge\log_2 n$.
+The other components retain the previous layouts.
+Replace the older wide trials on a component
+whenever at least one growing trial is available
+at a qualifying width. For each such component
+compare the eligible growing trials with the
+same direct probe selector. Generate the growing
+plans first without enumerating any legacy raw
+offset list at a qualifying component. Only if
+every growing trial is ineligible use legacy
+planning for that component. The partition
+portfolio of rates.md is unchanged. The finite
+compact layouts are excluded from the growing
+trials. All the indicated growing labels
+eventually pass the public tests below, uniformly
+at their permitted occupancies.
+
+## Code with many raw batching directions
+
+Let $M=2^p$,
+$H_p=\lceil\log_2 p\rceil$, and choose
+\[
+ K=\left\lfloor\log_2(p/H_p)\right\rfloor,
+ \qquad \lambda=\log_2(3/2),\quad L=\lfloor\lambda K\rfloor-30.
+\]
+Compute $H_p$ and $K$ by integer
+comparisons with powers of two. Compute
+$L+30$ as the largest integer $j\ge0$ with
+$2^{K+j}\le3^K$, also by exact integer comparisons.
+Use this layout when $p\ge128$, $L\ge24$,
+$d\ge K-L$, $p-d\ge L$, and $K\le a$,
+where $2^a=B_0$ is the packed input word
+capacity in batched-setup.md. These tests
+eventually pass because $2^K$ is of order
+$p/\log p$, while $B_0$ is of order $p$.
+Set $q=2^L=\Theta((p/\log p)^{\lambda})$.
+
+Write $Z(x)=K-\mathrm{wt}(x)$ for the local
+number of zero positions. For a parity space
+$P$ of dimension $L$ define
+\[
+ \begin{split}
+ F(P)&=2^{L-K}\sum_{\substack{x\in P^\perp\\
+                \#\{j:x_j=0\}<L}}2^{-\mathrm{wt}(x)-Z(x)},\\
+ F_*&=2^{-K}\sum_{\substack{x\in\mathbb F_2^K\\
+                \#\{j:x_j=0\}<L}}2^{-\mathrm{wt}(x)-Z(x)}.
+ \end{split}
+\]
+Also define the absolute parity moment
+\[
+             D(P)=\sum_{x\in P\setminus\{0\}}3^{-\mathrm{wt}(x)}.
+\]
+Select the first full-rank $L$ by $K$ generator
+in binary order that satisfies both tests
+\[
+        F(P)\le 3F_*,\qquad
+        D(P)\le 3\,2^L(2/3)^K .
+\]
+These are exact rational comparisons using
+at most $2^K$ local words per generator.
+Omit the trial if no such generator exists.
+The construction costs
+$2^{O(K^2)}\operatorname{poly}(p)$ bit work.
+
+To prove existence, take a uniform
+$L$-dimensional subspace of $\mathbb F_2^K$.
+For any nonzero $x$, its probability of
+belonging to $P^\perp$ is
+$(2^{K-L}-1)/(2^K-1)<2^{-L}$ by symmetry
+and counting nonzero elements. The restricted
+sums exclude $x=0$. Thus
+$\mathbb E[F(P)]\le F_*$.
+A nonzero word belongs to $P$ with
+probability $(2^L-1)/(2^K-1)<2^{L-K}$,
+so
+\[
+ \mathbb E[D(P)]\le 2^{L-K}((4/3)^K-1)
+                   <2^L(2/3)^K .
+\]
+By Markov, each test fails with probability
+at most one third, so some space passes
+both. Every chosen generator and test is
+public and independent of the database.
+
+Prescribe the first $K$ generator columns of the
+puncture code as a fixed generator onto $P^\perp$,
+with zero rows up to message dimension $d$.
+For message $v$, let $Z_v$ be the number
+of zeros in its prescribed prefix. Call it
+bad when $Z_v<L$. For the full code word
+$c(v)$, let
+\[
+ \begin{split}
+ A^-&=\sum_{v\ne0}2^{p-\mathrm{wt}(c(v))},\\
+ B^-&=\sum_{v:\,Z_v<L,\;v\ne0}2^{p-\mathrm{wt}(c(v))-Z_v},\\
+ A^+&=\sum_{v\ne0}2^{\mathrm{wt}(c(v))}.
+ \end{split}
+\]
+Also use the pair intersection volume
+\[
+ D=\sum_{0<v<w}2^{p-\mathrm{wt}(c(v)\mathbin{\mathrm{OR}}c(w))}.
+\]
+Here $0<v<w$ orders distinct nonzero binary
+messages, and the OR takes the union of
+their codeword supports. This is the exact
+sum of sizes of $E_v\cap E_w$ over pairs.
+Use conditional expectation on the suffix
+columns, with the objective
+\[
+          H(A^-+2^L B^-+W D)+A^+,\qquad
+          H=2^{\lfloor(1-\theta)p/2\rfloor},\quad W=2^{\lfloor p/32\rfloor}.
+\]
+One can evaluate each exact conditional
+expectation by summing over all nonzero messages
+and unordered pairs for every proposed column.
+This costs $2^{3d}\operatorname{poly}(p)$ bit work,
+with the known initial flags and weights. The unbiased
+remaining columns give the factors $3/4$ for
+$2^{-\mathrm{wt}}$ and $3/2$ for $2^{\mathrm{wt}}$
+per column. For distinct $v,w$ the bits from
+one uniform column give an independent uniform
+pair, because the two binary messages are
+linearly independent. Thus the suffix factor
+in $D$ per remaining column is
+$1/4+(3/4)/2=5/8$.
+Using only the bound one for each prefix factor,
+the initial expectation is at most
+\[
+ 2^p 2^{2d}(5/8)^{p-K}
+   = O\bigl(2^{\gamma p}\operatorname{poly}(p)\bigr),
+ \qquad \gamma=\log_2(5/3).
+\]
+Since $(5/3)^4<2^3$ and $2^{25}<3^{16}$,
+$\gamma+1/32<\theta$, so the weighted
+term $W D$ adds $o(2^{\theta p})$ to the
+objective after division by $H$.
+Integer comparison after clearing denominators
+determines each selected column.
+
+A uniform message with zero included projects
+uniformly onto $P^\perp$. The expansion via
+the parity characters of $P$ bounds each
+ordinary local moment relative to its unbiased
+value by $1+D(P)$. For the positive moment
+take absolute values of its signed parity coefficients.
+The choice of $L$ gives
+\[
+             2^L(2/3)^K\le 2^{-30},
+             \qquad D(P)\le 3\cdot2^{-30}.
+\]
+
+For the bad negative moment the selected
+space has $F(P)\le3F_*$. Under the
+unconditioned negative-weight tilt, the
+number of zeros is $Z\sim\operatorname{Bin}(K,2/3)$.
+The extra factor of $2^{-Z}$ on the bad
+event has expectation at most its
+unrestricted mean $(2/3)^K$. Thus the
+added weighted term $2^L B^-$ contributes
+at most the fraction $3\cdot2^{-30}$
+of the unbiased expected negative moment.
+Dropping the zero message
+only lowers these bounds. In particular
+the selected code satisfies
+\[
+ A^-\le(1+6\cdot2^{-30}+o(1))2^d(3/2)^p,\quad
+ B^-=O(2^{-L}2^d(3/2)^p),\quad
+ A^+/M=O(M^{-(1-\theta)/2}),\quad D=O(2^{(\theta-1/32)p}).
+\]
+The $o(1)$ comes from the $A^+$ term
+divided by $H$ and the weighted pair expectation,
+both normalized by the unbiased negative moment.
+It is uniform over the fixed trial labels since $d=(1-\theta)p+O(1)$ and
+$H=2^{\lfloor(1-\theta)p/2\rfloor}$.
+Also $6\cdot2^{-30}<10^{-7}$, leaving strict
+slack for the same eventual $\kappa_0$.
+At this $K$, the exponent $\lambda$ saturates
+the packing rate allowed by a bounded ordinary
+parity moment. In fact the zero word in the
+negative-moment average on $P^\perp$ gives
+$1+D(P)\ge 2^L(2/3)^K$, requiring
+$L\le\lambda K+O(1)$ if the moment stays bounded.
+Omit a trial failing $A^-<M$. This test eventually
+passes and makes the code injective.
+
+For padded layouts construct the hash rows in
+balanced-order.md using only suffix coordinates
+beyond the first $K$. The number of freely
+varying coordinates in $E_v$ is reduced by
+at most $K$, so the new-row failure sum is
+bounded by $2^{K+j}A^+/M$ at stage $j$.
+Use the stricter test $2^{K+k-1}A^+<M$,
+with the same $k$ as balanced-order.md.
+This eventually passes since $2^K$ is polynomial
+in $p$. Complete the rows within the suffix
+and keep the first $K$ low coordinates fixed
+in the logical order. This gives the same exact
+fiber sizes and occupancy upper $\rho$.
+For a full physical cube use $J=I$ and $\rho=1$.
+
+## Raw block layout and reply
+
+For each prefix word $x\in P^\perp$, form the
+axis set of its first $\min(Z(x),L)$ zero
+coordinates. Build an array only for
+each distinct set on this list. There are
+at most $2^{K-L}$ arrays. Enumerate the
+$2^{K-L}$ prefix words from the public
+basis and deduplicate their axis masks.
+Every code message has one of these
+prefixes and selects its listed set.
+
+Write $s=R b2^K+h$ with $0\le h<b2^K$.
+For an axis set, store the first $R$
+complete logical prefix cubes in order
+of their suffix indices. Within a cube
+order records first by the other low
+axes and then by the selected axes.
+The formula thus leaves all complete
+prefix cubes at their original
+logical starting bit offsets.
+Store the last $h$ true bits once in
+ordinary logical order in a common tail
+used by all raw layouts. Neither the
+raw arrays nor this shared tail contain
+any padding. The exact raw data length
+is $R b2^K$ times the number of arrays,
+plus $h$.
+
+For each nonzero code message, the raw role
+returns the true bits of those records in $E_v+r$
+whose offset belongs to no earlier message.
+A given record appears at most once in a component reply.
+Omit positions outside the real data,
+which the client interprets as zero.
+For message $v$ choose the first
+$g_v=\min(Z_v,L)$ zero coordinates within
+the prefix, with $g_v=0$ giving one record
+per block. Enumerate
+the affine cubes along these axes in the
+Gray order of the remaining free coordinates
+of $E_v+r$, followed by lexicographic lanes
+on the chosen axes. Here the Gray order uses
+the free bits of the unshifted offsets, and
+the lexicographic order uses the actual
+translated lane coordinates.
+For each planned cube, maintain its logical
+representative by $O(p)$ bit XOR updates
+per Gray toggle. If its entire $K$-coordinate
+prefix cube lies inside the real data, access
+the $b2^{g_v}$ bits in one contiguous block,
+charging its $O(p)$ address and payload bits.
+If outside the data, append nothing.
+At most one $K$-coordinate prefix cube meets
+the cutoff per component. For a given
+message, access its true bits in this
+boundary cube individually from the common
+tail, using the original logical low
+coordinates and the public cutoff $h$.
+There are at most $2^K$ such records,
+including any partial last record. Keep
+their output order in the orientation's
+lane order specified above.
+
+### Remove repeated offsets with a short marker list
+
+From each pair $w<v$, enumerate the
+offsets $x\in E_w\cap E_v$ by Gray order
+on the free axes. Append the marker $(v,x)$.
+Sort and deduplicate the at most $D$ markers.
+An offset remains in the block for its least
+witness and is marked for every later witness.
+The enumeration, sorting and all explicit
+marker addresses cost $D\operatorname{poly}(p)$
+bit work plus $2^{2d}\operatorname{poly}(p)$
+pair planning. No database bits are needed.
+
+Both the raw server and the client know $r$.
+For each marker compute its index $u$ in the
+message's nominal reply order by inverting
+the Gray map on the unshifted free axes
+and taking the translated lane bits, exactly
+as in the affine map below. Translate the
+offset to its logical record and determine
+the number of real bits there using the
+public component cutoff. Sort the resulting
+records by $(v,u)$. In the raw scan, merge
+with this list to process complete blocks.
+For a full block with $m$ marks, read only
+the contiguous runs between marked records,
+using at most $m+1$ transfers, each charged
+its full address and actual length. The
+boundary block running order is unchanged
+and marked records are skipped there too;
+fully padded blocks read nothing. The
+additional work is at most $O(p)$ per
+ordinary block plus $D\operatorname{poly}(p)$,
+using a sorted pointer rather than an
+unaddressed membership operation on every lane.
+
+The reply length equals the raw probe
+count on every branch, which is at most
+$b\rho A^-$. For a full cube it is
+exactly $b(A^--\#\mathrm{markers})=b|E|$,
+counting the deduplicated unshifted
+marker list. Use this exact raw count in the
+full-cube public direct score. The real records
+of each translate lie within the permitted number
+of whole high hash buckets, and each bucket
+contains the same number of positions from
+its own $E_v$. Both roles continue to use
+the same linear mask split.
+
+### Exact prefix ranks in the shortened reply
+
+For a fixed mask $r$ and message $v$, let $a_v$
+be the dimension of $E_v$. View the ordered
+record list of $E_v+r$ before clipping as
+indexed by $u\in[0,2^{a_v})$. The high index
+bits are the Gray counter for the free axes
+outside the block, and the low $g_v$ bits
+are the actual lane values. The physical
+record address is an affine injection
+of these binary bits because the Gray
+mapping is linear and invertible, followed
+by fixed lane placement and translation.
+The logical address $P_v(u)$ remains an
+affine injection after applying $J$.
+
+For a chosen prefix $u<u_0$, count the full
+real records by the simultaneous conditions
+\[
+                 u<u_0,\qquad P_v(u)<\lfloor s/b\rfloor .
+\]
+A binary integer below an interior cutoff
+belongs to one of the disjoint prefix slices
+associated to its set bits. For each set
+bit of the cutoff, fix all higher bits to
+the cutoff's higher bits and fix that bit
+to zero. There are at most $p$ such slices.
+A zero cutoff selects none, and a cutoff
+equal to the whole cube selects it with
+no constraints. The intersection of one
+slice on $u$ and one on $P_v(u)$ gives an
+affine linear system over $\mathbb F_2$ on
+the bits of $u$. Count it by elimination,
+getting zero if inconsistent and a power
+of two from its nullity otherwise. Sum
+over all slice pairs. If $s\bmod b>0$,
+test the partial record by equality
+$P_v(u)=\lfloor s/b\rfloor$ with the
+same $u$ cutoff. Multiply the full count
+by $b$ and add the partial bit count.
+All systems and exact counts require
+$\operatorname{poly}(p)$ charged work
+per rank. From this count subtract the
+real bit counts on markers with index
+less than $u_0$ in the message. Compute
+marker prefix sums once for the known mask
+and use a binary search at each rank, at
+$\operatorname{poly}(p)$ work including
+addresses. This gives the exact rank
+in the deduplicated shortened reply.
+
+The client determines each message block
+length this way with $u_0=2^{a_v}$ and keeps
+their prefix sums. For each needed record
+use its first witness: test the offset
+against the stored codewords and find
+the least $v$ with $x\in E_v$. This costs
+$2^d\operatorname{poly}(p)$ per needed
+puncture. Invert the affine map for that
+message by inverse Gray rank and lane rank.
+Its prefix bit count inside the shortened block identifies the
+record's true bits, and any absent padding
+is reconstructed as zero. For $y\in E$ use
+the first message witnessing membership.
+The growing component lengths are functions
+of the known public plan and client masks.
+Parse concatenated replies in order, using
+those lengths for growing components and the
+existing self-delimiting fields for legacy
+components. There are no new headers.
+The $2^{2d}\operatorname{poly}(p)$ witness,
+rank and puncture access costs and the
+$D\operatorname{poly}(p)$ marker work
+fit the client bound below.
+
+The raw server's bit work, apart from
+uniform public plan generation, is
+\[
+ O\bigl(p2^{-L}A^-+p B^-+(2^{2d}+D)\operatorname{poly}(p)\bigr).
+\]
+Indeed for $Z_v\ge L$ the number of block
+addresses is $2^{-L}$ times its number of
+records. Otherwise that number is
+$2^{p-\mathrm{wt}(c(v))-Z_v}$, exactly its
+summand in $B^-$. The polynomial term
+covers boundary cubes and per-message
+initialization. This work bound
+includes recognizing empty and boundary
+blocks and emitting all real replies.
+
+## Walsh blocks
+
+Use the independent-zero evaluation rule
+of independent-orientations.md with parity
+space $P$. It gives an $L$-dimensional
+subspace of each queried annihilator.
+There are at most $2^K$ possible spans,
+since each is determined by a subset of
+coordinate evaluations.
+For each span, lay out all its affine chunks
+of $q$ coefficients. Subdivide each one
+into subchunks of fixed size $q_0=2^{24}$
+using the first 24 ordered directions of
+that basis. Encode
+each subchunk independently in
+$e_{b,0}=\lceil\log_2(2^b+1)^{q_0}\rceil$
+bits. Order them by the remaining basis
+bits, and concatenate their fields into a
+single outer block of $e_b=(q/q_0)e_{b,0}$
+meaningful bits.
+Fix and order the basis for each span and
+use its pivot-zero representatives for the
+affine chunks. A chunk basis lies inside
+the fixed low prefix. The suffix-only $J$
+sends physical frequencies to logical
+frequencies by $J^{-T}$, preserving the
+basis exactly. The physical query coset is
+enumerated by Gray steps on a complement
+to the chunk span in the query annihilator.
+Each step can update the logical
+representative and quotient index in
+$O(p)$ bit work using precomputed columns.
+Store these outer fields consecutively with
+the exact stride $e_b=2^{L-24}e_{b,0}$.
+Given the chunk index, multiply it by
+the fixed integer $e_{b,0}$ using the
+fixed set of shifts and additions in
+its binary expansion. All operands have
+$O(p)$ bits and there are a constant
+number of operations, which each cost
+$O(p)$ bit work. Shift the product by
+$L-24$ positions and add the public
+array base address. The entire address
+calculation takes $O(p)$ bit work.
+Read and return exactly $e_b$ bits,
+charging every probe and paying the
+same response width as before.
+The client scans the returned outer blocks
+in order, using a running bit offset
+updated by addition. Read its $e_b$ meaningful
+bits in one addressed packed transfer before
+streaming the inner fields to fixed-width
+scratch. Decode the inner fields one at a time by
+successive division by the fixed modulus.
+The inner length is constant. Arithmetic
+and local indexing in this fixed-width
+scratch cost a constant per decoded value.
+The client precomputes once per query the
+$q$ sign bits for the ordered chunk basis
+and its physical target index, in
+$\operatorname{poly}(p)$ work. For each
+outer block, it computes the phase of the
+physical base in $O(p)$ work and reads
+the packed $q$ sign bits in one charged
+transfer. Stream these bits alongside the
+decoded residues to accumulate the signed
+sum. All charged work per outer block is
+$O(p+q)=O(p)$.
+The old correctness
+proof applies to the recovered coefficients
+and the puncture values in the raw reply.
+
+The spectral probe cost is
+$(e_b/q)2^{p-d}$, with the fixed ratio $e_{b,0}/q_0$ certified below.
+Its online bit work for the Walsh role and client is
+$O((p/q)2^{p-d})$, apart from
+public generation and polynomial per-query
+initialization.
+
+## Charged setup and joint costs
+
+The suffix-only address map lets the
+batched setup transform the logical vector
+directly. There is no need for the
+temporary frequency permutation used
+by batched-setup.md for general $J$.
+### Assemble orientations inside packed input words
+
+The input and output arrays are scanned in
+order of the suffix coordinates. Each input
+word contains complete $K$-coordinate prefix
+cubes, since $K\le a$. For each selected raw
+or spectral orientation, the desired order
+of residues within a prefix cube is a
+fixed permutation. A raw block puts its
+chosen axes first in the lane order and
+uses the remaining axes for representatives.
+For Walsh encoding, use the pivot-zero
+representatives of the chunk subspace,
+followed by the lanes of the chosen
+ordered basis. These permutations do
+not depend on the suffix.
+
+Construct one temporary lookup table
+per orientation for the whole packed
+input word. Its entries permute the
+residues inside each prefix cube in
+the word, keeping the cube order.
+The table is formed uniformly by
+enumerating all input bit patterns
+and moving their bits according to
+the fixed permutation. With input
+width at most $p/64$ bits its size and
+construction cost are at most
+$2^{p/64}\operatorname{poly}(p)$.
+This remains $o(M)$ after summing
+over all orientations.
+
+Each global input read and table
+transfer charges its full address
+and $O(p)$ bits of data. Stream the
+result in lane order. For raw arrays,
+stop after the $R$ complete cubes, truncating
+the last packed transfer at that public
+boundary. A final full-width input or
+lookup transfer can be charged at $O(p)$
+per array even if fewer output records
+are kept. Store the common $h$-bit tail
+once from the unpermuted input, with
+$O(2^K+p)$ charged work using packed
+input words. For Walsh arrays process
+the next fixed-size inner field in a fixed
+scratch buffer. Append its exact radix
+bits with no padding between fields. The fixed inner encoding and
+local addressing cost a constant
+per residue, and all global output
+blocks cost their full addressed
+widths. Streaming and materialization
+therefore cost $O(M)$ per orientation.
+All temporary tables and buffers are
+released. The materialization
+work and raw data state of the raw role
+are $O(M2^{K-L})$, including the common tail
+and the subleading temporary permutation
+tables for these layouts. The exact
+raw array identifiers and base addresses
+also use only $2^{K-L}\operatorname{poly}(p)$
+public planning work and subleading state
+if retained. The total layout setup and
+the maximum persistent data state are
+$O(M2^K)=O(Mp/\log p)$, and the batched
+Walsh transform has the same setup order.
+
+The public generation for each candidate
+costs at most
+$\bigl(2^{3d}+2^{O(K^2)}+D\bigr)\operatorname{poly}(p)$.
+Here $3(1-\theta)<\theta$ and
+$D=O(2^{(\theta-1/32)p})$, so the work
+is subleading on the query scale.
+A padded component uses the same direct
+upper $b\rho A^-+(e_b/q)2^{p-d}$.
+A full component uses the exact deduplicated
+raw term in place of $b\rho A^-$.
+Temporary marker memory is charged to
+the time needed to write it and is not
+retained in the server states.
+A leading fixed prefix and any residual
+mixed cut each use a bounded number of
+trials per width, and the ordinary
+residual power lengths decrease
+geometrically. Larger components have
+$p$ within constant factors of $\log_2 n$.
+All remaining components of sizes at
+most $O(\sqrt n)$ have subleading
+legacy costs in aggregate. All tested
+large layouts in the fixed phase table
+eventually qualify at every indicated
+size. The normalized raw and Walsh factors
+are eventually below their new rational
+bounds in the phase table at the end of
+this proof. The real-length certificate
+uses those bounds with the same partition
+and endpoint argument.
+
+Since $q=\Theta((p/\log p)^{\lambda})$,
+the raw and Walsh address work, including
+client parsing, is
+$O(M^\theta p^{1-\lambda}(\log p)^{\lambda})$
+on a growing component.
+Rank computation and public generation
+are strictly subleading. Summing the
+selected components gives server and
+client work
+\[
+ O\bigl(n^\theta(\log_2 n)^{1-\lambda}
+                    (\log_2\log_2 n)^{\lambda}\bigr).
+\]
+Since $2^{K-L}=\Theta((p/\log p)^{1-\lambda})$,
+the raw role's actual state globally is
+$O(n(\log_2 n/\log_2\log_2 n)^{1-\lambda})$.
+The geometric sum of legacy work from
+components of size $O(\sqrt n)$ is
+$o(n^\theta)$. Both preprocessing and
+persistent state have the actual
+upper $O(n\log_2 n/\log_2\log_2 n)$,
+with all materialized orientations
+charged. This version pays the
+additional online logarithmic factor
+while lowering both setup and state
+relative to the probe-scale layout.
+
+## Exact communication relative to probes
+
+A growing raw response sends each true bit
+as probed. The growing Walsh response sends
+each meaningful field bit as probed. The
+legacy raw modes also send only the true
+bits that they read, by the original
+omitted-zero rule. The legacy fixed Walsh
+modes send each read fixed field. In the
+compact modes the two stored mode bits and
+every adaptive test bit are sent along with
+all of the probed fixed lower fields. A
+length-one component sends its raw bit after
+one probe. No layout needs an extra data-memory
+probe to determine response syntax, since
+the address plans and ranks are public.
+
+Thus on every branch of every selected
+partition, the two downloads have combined
+length equal to the combined bit probe count.
+The upload width $2w(n)$ in shared-queries.md
+is fixed by the selected public plan. Taking
+the worst case on both quantities gives
+\[
+                   C(n)=T(n)+2w(n),\qquad
+                   w(n)=O(\log_2 n).
+\]
+
+## Exact padded-scale constant
+
+For $b=1,2,3,5$ the corresponding strict rational uppers on $e_{b,0}/q_0$ are
+$1.5849626,2.3219282,3.1699251,5.0443942$.
+For example, with $t=(x-1)/(x+1)$ and
+$F(x)=2\sum_{j=0}^{31}t^{2j+1}/(2j+1)$,
+\[
+ F(x)<\ln x<F(x)+\frac{2t^{65}}{65(1-t^2)}
+          \quad (x>1).
+\]
+Use the upper at $x=(2^b+1)/2^b$ and
+the lower at $x=2$ to verify the four
+strict comparisons with
+$\log_2(2^b+1)+2^{-24}$. The fixed
+radix rounding contributes at most
+the added $2^{-24}$. Also the negative moment
+factor is eventually bounded above by
+$\kappa_0=10000001/10000000$.
+These bounds are below the four
+wide-4096.md constants and its moment
+multiplier, respectively.
+
+Using these rational widths in the
+full-occupancy list of wide-4096.md
+gives the following exact padded-phase
+estimates. Let $v=z^2$. Insert the active
+interior switches of the lower envelope
+between $1$ and $4$. They come from
+equating neighboring lines
+$A\kappa_0+Bv$. At each endpoint and
+switch, test the minimum of their
+squared prices $(A\kappa_0+Bv)^2/(3v)$.
+The right column is the least integer
+strictly above $10^8$ times the square root.
+
+| $v$ | Rounded numerator |
+|---:|---:|
+| $1$ | 249526653 |
+| $10000001/7369656$ | 255285357 |
+| $10000001/4239985$ | 253315116 |
+| $4$ | 249526653 |
+
+Each comparison follows by squaring the
+rounded integer and clearing denominators.
+On every intervening branch the price
+is convex in $z$, so the joint padded
+upper is strictly below $2.55286$ after
+absorbing uniform vanishing terms.
+The full-occupancy price also bounds
+smaller occupancy for the same virtual
+length because each branch increases
+with occupancy and remains eligible.
+
+
+## Rational occupancy lists for the joint certificate
+
+Write $W_1,W_2,W_3,W_5$ for the four rational
+width uppers above. Use the same eligible
+labels as wide-4096.md with these widths
+and the common multiplier $\kappa_0$.
+
+| Occupancy upper | Ordered list $(A,B)$ |
+|---|---|
+| $U\le5/8$ | $(8/3,W_3/2),(32/9,W_5/4),(16/3,W_3/4)$ |
+| $5/8<U\le3/4$ | $(8/3,W_3/2),(4,W_2/2),(16/3,W_3/4)$ |
+| $3/4<U\le1$ | $(2,W_2),(3,W_1),(4,W_2/2),(6,W_1/2)$ |
+
+In each row the consecutive equality switches
+$(A_{i+1}-A_i)/(B_i-B_{i+1})$ are increasing
+by rational cross multiplication. This
+identifies the lower envelope of the lines
+$A\kappa_0 U+Bv$. With these inputs the exact
+joint certificate gives $2.8513n^\theta$
+on the real-length scale.
