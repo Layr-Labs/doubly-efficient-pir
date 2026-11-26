@@ -1,0 +1,113 @@
+# One pair of masks for the entire selected partition
+
+Apply this final query change after selecting all
+components and local layouts. Use their logical
+record addresses. Every relevant physical-to-logical
+map $J$ is invertible and binary linear, including the
+identity in a standard layout. All power components
+in a prefix or pure partition fill their physical
+record cubes. There is at most one component with
+padding, and it contains all records in its lower
+logical half. Indeed its permitted occupancy is
+at least one half of its physical record capacity.
+A length-one component needs no mask.
+
+Let $h$ be the greatest address width among full
+components, or zero when there is none. If there
+is no padded component, set $w=h$. Otherwise
+let its address width be $p\ge1$ and set
+\[
+                   w=1+\max(h,p-1).
+\]
+For a full component of width $p_c$, define
+$\pi_c:\mathbb F_2^w\to\mathbb F_2^{p_c}$ as
+the low $p_c$ bits. For the padded component,
+use the low $p-1$ bits followed by the highest
+bit of the common word. That highest bit belongs
+to none of the full projections. This defines
+a public linear surjection for every nontrivial
+component.
+
+For the target component with logical record
+address $i_c$, pick a word $v$ with
+$\pi_c(v)=i_c$. Set all unspecified bits to zero.
+In particular the reserved highest bit is zero
+when the target lies in a full component.
+For a singleton target use $v=0$. The projected
+dummy record $\pi_a(v)$ at every other component
+$a$ is legal. Full components contain every
+record. When a padded component is inactive,
+its reserved bit is zero, placing its projected
+record in the completely present lower half.
+Use the first actual bit of each dummy record.
+
+Sample $R$ uniformly in $\mathbb F_2^w$ and send
+$R$ to the raw role and $Y=R+v$ to the Walsh
+role. Each role expands its word into the earlier
+physical component query using
+$J_a^{-1}\pi_a(R)$ or $J_a^{-1}\pi_a(Y)$.
+Their sum is the physical index
+$J_a^{-1}\pi_a(v)$ by linearity.
+The earlier two replies recover the requested bit.
+The client knows the projections and all the
+earlier public reply syntax and can ignore
+dummy reconstructions. Every operation is
+finite, with no stored client information.
+
+Both common mask words are separately uniform
+on the same fixed domain for every target.
+The full local view is a deterministic function
+of that word and the preceding local state,
+whose setup is independent of the target.
+This proves exact one-server privacy for
+the whole partition with the correlated
+component queries.
+
+## Exact upload and cost comparison
+
+The former independently masked protocol can
+produce each expanded execution on the same
+database and target. Its full-support dummy
+indices can take these legal projected values,
+and every tuple of component masks was possible.
+The same local component messages and persistent
+probe sequences therefore occur in that protocol.
+On every database, the new whole-plan worst-case
+probe and reply counts are at most the former
+ones. This comparison is applied after all
+earlier layout guards, so it does not require
+their lower witnesses to coexist under the
+new masks. The states and preprocessing are
+unchanged. Computing each projection and
+physical image costs at most polynomial
+address-width work per component, absorbed
+by the charged online bounds.
+
+The exact total upload is now $2w$ rather
+than $2\sum_a p_a$. In particular $w\le
+1+\max_a p_a=O(\log_2 n)$. If any saving in
+this integer formula is positive, the complete
+worst-case communication decreases by at
+least that many bits, with the same proof
+of perfect correctness and privacy. The
+previous direct probe bounds and all six
+structured envelopes remain valid.
+For pure power partitions with standard
+full addresses, the probe maxima can also
+coexist under shared masks. Take $Y$ to be
+the all-one word, so every nontrivial
+component's translated query lies outside $E$
+because its code has full rank. Choose $R=Y+v$.
+The databases on the components may attain
+their Walsh and raw maxima simultaneously
+as in the preceding full-component proofs.
+
+For example at $n=2^{20}+2^{12}+2^8$, the
+public plan uses the three full power components.
+Their selected record widths have physical
+address widths 19, 11 and seven. The least
+single-component direct bound exceeds their
+sum, and the wide mixed tails are unavailable
+at these widths. Total upload falls from 74
+to 38 bits. This finite illustration does not
+enter the formal claims.
