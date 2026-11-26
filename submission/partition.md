@@ -1,0 +1,174 @@
+# Public recursive partition and one pair of masks
+
+Apply the following selector to a length $s$ and its consecutive
+range of true bits. A power uses the full or raw-only layout in proof.md,
+with the optional fields.md rate guard below. For a nonpower, let $N=2^m$ enclose $s$
+and put $u=s/N$.
+
+- If $u<75/128$, take a full power component of size
+  $N/2$ (or raw-only if small) and apply this selector to
+  the remaining length.
+- If $3/4<u\le49/64$, take a full three-bit component of
+  length $3N/4$ and apply this selector to the remaining
+  length. Its physical size is $M=N/4=2^p$. Here $N\ge64$
+  since the fringe has width $N/64$ and contains an integer
+  strictly above $3N/4$, so $p\ge4$.
+- Otherwise try the applicable single components in
+  balanced.md. Choose the passing one of least public
+  probe bound, with a fixed public tie order. If none
+  passes, use the ordinary pure binary partition for $s$.
+
+The full three-bit component has odd modulus $9$.
+For its ungrouped fallback store one four-bit residue
+per coefficient. Use the pure code
+construction with $d$ the least nonnegative integer
+satisfying $3\cdot4^d3^p\ge2\cdot4^p$.
+Then $x=2^{d-\xi p}$ lies between $\sqrt{2/3}$ and
+$2\sqrt{2/3}$. The raw moment bound is less than $M$
+since $(2/\sqrt3)^4>2\sqrt{2/3}$, so it has full rank.
+The full reply price is at most
+$M^\theta(3x+4/x)\le\sqrt6\,N^\theta$
+by convexity and evaluating both endpoints.
+All full components use the identity logical order.
+
+For any full ordinary component, also try the prefix
+code and fields from fields.md, using both $b=1$ and $b=2$
+for a power $s>32$. The one-bit option has $M=s$ and $Q=3$. Put $W_b=e/8$
+and take $d$ the least nonnegative integer with
+$4^d3^p\ge(W_b/(2b\kappa_b))4^p$.
+Here $\kappa_b$ is $\kappa_1$ from fields.md for $b=1$
+and $\kappa$ otherwise. Require $p\ge K$, $p-d\ge3$,
+and $A^-<M$. The exact public cost $V=bA^-+W_b2^{p-d}$
+must satisfy the applicable squared rate guard:
+$V^2<(327/125)^2 3^t$ for a power $2^t$,
+and $V^2<(221/100)^2 3^m$ for the full three-bit prefix
+of $3N/4$ with $N=2^m$. Choose the passing option
+of least bound with a public tie rule, or use the
+ungrouped full layout when none passes.
+Only the selected fields are stored.
+
+For a power the continuous balancing dimension is
+$\chi_b=\xi p+\tfrac12\log_2(W_b/(b\kappa_b))$.
+For sufficiently large $p$ the exact comparator above
+takes $d=\lceil\chi_b-1/2\rceil$, a nearest integer.
+The negative moment bound gives
+$V\le M^\theta(b\kappa_b x+W_b/x)$,
+where $x=2^{d-\xi p}$. The rounding factor over the
+continuous minimum is
+$(2^{d-\chi_b}+2^{\chi_b-d})/2$.
+For $b=1,2$ the respective physical widths are $t,t-1$.
+The center separation $\delta=\chi_1-\chi_2$ satisfies
+$2^{2\delta}=104\kappa/(57\kappa_1)$, between $2^{4/5}$
+and $2$ by exact fifth powers. Therefore the gaps in
+their union of integer translates are at most $3/5$.
+One label has $|d-\chi_b|\le3/10$, with rounding
+factor below $511/500$. Indeed $12312/10000>2^{3/10}$
+by tenth powers and $(12312/10000+10000/12312)/2<511/500$.
+The squared continuous coefficient on $s^\theta$ is
+$(13/2)\kappa_1$ for the first label and $(19/3)\kappa$
+for the second. The first is larger and its product
+with $(511/500)^2$ is less than $(327/125)^2$.
+The moment and dimension guards hold eventually for
+both labels since $d=\xi p+O(1)$ and $A^-=O(M^\theta)$.
+Thus a packed power option eventually always passes.
+
+For the full three-bit prefix the bracket on
+$2^{d-\xi p}$ gives an upper coefficient
+$\sqrt{(39/8)\kappa}$ on $N^\theta$ by endpoint
+convexity. Its square is below $(221/100)^2$.
+All its guards therefore hold eventually as well.
+
+The subproblem strictly shrinks, and in a recursive
+step the full leading component covers more than
+half the current length. There is at most one selected
+padded component, since a padded selection ends the
+recursion. The final pure suffix, if any, has distinct
+power sizes. All selection and layout work depend
+only on $n$, and only the chosen states are built.
+
+## Query projections and legal dummy positions
+
+Use logical record addresses in the shared query
+projections. Let $h$ be the largest width of any
+full component, or zero if there is none. If there
+is no selected padded component let the common width
+be $w=h$. Otherwise let its width be $p$, put
+$h_0=\max(h,p-1)$ and $w=h_0+1$.
+For full components use the low bits of the common
+word of their respective widths. The padded component
+takes the low $p-1$ bits followed by the extra bit
+at position $h_0$, as its highest logical bit.
+Each projection is surjective. A raw-only component
+needs no projection. Without padding $w=h$ and
+$2^h\le n$. With padding the root size is nonpower,
+so $h\le\lfloor\log_2 n\rfloor$ because every full
+component has at most $n$ records, and
+$p\le\lceil\log_2 n\rceil$ because its enclosing
+power is at most the root enclosing power.
+Then $w=\max(h+1,p)\le\lceil\log_2 n\rceil$.
+
+For the requested true bit, choose the common shift
+$a$ whose appropriate projection is its logical record
+address, setting unspecified bits to zero. For a
+raw-only target use $a=0$. In an inactive padded
+component the extra bit is zero in this shift, so
+its dummy position lies in the fully present lower
+logical half. Indeed each allowed padded layout has
+true occupancy at least half its physical capacity.
+Full components have every record, so all other
+dummy positions are valid. Sample a uniform common
+word $R$ and send $R$ and $Y=R+a$ to the respective
+roles. Translate the two projected words to physical
+coordinates by the padded $J^{-1}$ there, or by the
+identity in a full component. Their sum is the physical
+target or dummy address by linearity. Both common
+words are separately uniform, and the complete view
+and every-mask correctness proofs follow component
+by component. Concatenate all replies in public
+component order, with lengths recoverable by the client.
+
+## Direct rate and state sums
+
+Let $C_*=1483/500$. In the low recursive branch,
+the leading fraction is $v=1/(2u)\ge64/75$.
+For sufficiently large sizes its normalized recurrence
+is at most $(327/125)v^\theta+C_*(1-v)^\theta$ before a
+constant tail error. It decreases for $v\ge1/2$ and at
+$64/75$ is less than
+$(327/125)(8823/10000)+C_*(2196/10000)<C_*$.
+
+These rational powers follow from $\theta>79/100$ by
+comparing 79th and 100th powers.
+
+In the high fringe, at sufficiently large sizes the
+full three-bit prefix uses less than $(221/100)N^\theta$
+probes. The remaining length is at most $N/64$, whose
+$\theta$ power is at most $N^\theta/27$.
+Hence $(221/100)+C_*/27<C_*(79/100)<C_*(3/4)^{4/5}$,
+which suffices for the recurrence there as
+$s\ge3N/4$ and $\theta<4/5$.
+
+For the padded cases, balanced.md proves eventual
+eligibility on the whole range and exact selected
+price below $C_*s^\theta$. Fix a finite constant
+covering the excess of the finitely many smaller
+lengths below the uniform padded and full guard ranges. By induction,
+a recursive trailing call adds this constant at most
+once. The two leading-part inequalities and the power
+case give total $T(n)\le C_*n^\theta+O(1)$.
+Hence $T<2.97n^\theta$ eventually.
+
+Full components' packed spectral bits are at most
+$(1763/8)s$ for one-bit powers, $(3001/16)s$ for two-bit
+powers, and $(1511/12)s$
+for a full three-bit prefix. The exact padded factor
+is strictly below 245 by balanced.md, and the raw-only
+and ungrouped cases are smaller. The total spectral
+state is at most $245n$, and the sole raw copy uses $n$.
+Thus maximum state is at most $245n$ and aggregate
+state at most $246n$.
+Across recursive steps the remaining length decays
+geometrically. Their public trial and transform costs,
+and the subsequent pure size sum, preserve the
+stated joint setup and online envelopes. The extra
+reserved bit does not change their communication order.
