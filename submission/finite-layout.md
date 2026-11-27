@@ -1,0 +1,311 @@
+# A finite coded option with literal raw state
+
+Use proof.md notation and modulus. For $\ell\ge17$ take
+least $B\ge3$ with $4^B3^\ell\ge4^\ell$ and set
+\[
+ a=\min\left(n,\left\lceil\frac{2n}{2^B}\right\rceil
+                      +2^{\lceil3\ell/4\rceil}\right).
+\]
+The first $a$ bits are a raw prefix. Partition the rest
+by the ordinary rule in proof.md with minimum width $B$
+in place of $R$. There may also be a raw suffix.
+Role zero holds the $n$ original bits in order.
+Its answers contain the ordinary raw replies, then the
+literal prefix, then the literal suffix.
+
+For $p\ge\lceil3\ell/4\rceil$ restrict the lowest $B$
+generator columns to first $c=\lfloor B/2\rfloor$ message
+coordinates, with proof.md witness volume, dimension and
+ties. Smaller components use unrestricted canonical fields.
+In each $D=2^B$-coefficient block delete the least missing
+label from $[0,D]\subseteq[0,2^b]$. Store $b$-bit ranks
+then $B+1$-bit labels. Bases and strides are public.
+
+Use the dummy shift for literals and the local ordinal
+for ordinary targets. At full rank send occupied block
+labels in $B+1$ bits then selected ranked coefficients.
+Use proof.md's deletion inverse and block Gray order
+at $h=B$, rank drop, odd-ring identity and raw correction.
+Read the requested literal from its reply. Reply lengths
+depend on public layout and local mask; uniform marginals
+and deterministic replies give full-view privacy.
+
+## Exact size, public guards and finite cost
+
+$3^{200}<2^{317}$ and $3^{12}>2^{19}$ give
+\[
+ \frac15<\frac{83}{400}<\xi<\frac5{24},\qquad
+ \theta>\frac{19}{24}.
+\]
+For $17\le\ell\le19$ this gives $B=4$ and
+$p\ge\lceil3\ell/4\rceil\ge13$ in restricted cubes.
+Thus $c=2\le d$ since $d\ge\xi p-1/2>2$.
+For $\ell\ge20$, $B\ge5$ and
+$B\le\xi\ell+1<\ell/2$. Now
+$d\ge\xi p-1/2\ge\xi\ell/2+1/2\ge c$ because
+$\xi\ell/4>1$. In both ranges $B\le p$ in
+restricted cubes. The expectation multiplier is
+\[
+ \kappa_B=1+2^{-\lfloor B/2\rfloor}(4/3)^B .
+\]
+It is $1+64/81$ at four and at most $1+256/243$
+for $B\ge5$ by decay of the excess by $8/9$ per two
+and comparison at five and six. Since $A\le\kappa_B\sqrt2
+M^\theta$ and $M^\xi>2^{13/5}>4$ in either range,
+$A<M$. Canonical components use the unrestricted
+rank proof. At full rank every occupied frequency
+block contains at least $2^{B-c}$ selected terms.
+In particular $p-d\ge B-c$, since the all-ones
+mask has full rank.
+
+On role one the accumulated exact overhead beyond
+$bM$ bits per ordinary component is
+\[
+  \sum_{\text{block components}} (B+1)M/2^B
+      +\sum_{\text{canonical components}} M
+  \ \le\ \frac{2n}{2^B}+2^{\lceil3\ell/4\rceil}.
+\]
+The first term uses $M\le bM/B$ and $B+1\le 2B$.
+The second uses the strictly decreasing distinct powers
+with $p<\lceil3\ell/4\rceil$. The prefix budget covers
+this overhead, so role one stores at most $n$ bits
+and both roles store at most $2n$ bits in total.
+For the prefix size, $2^\ell\le2n$ and $2^B\ge n^\xi$
+give
+\[
+ a\le 2n^\theta+1+2^{3/2}n^{3/4}.
+\]
+For $\ell\ge17$, $n\ge2^{16}$ and
+$\theta-3/4>1/24$ give
+$2^{3/2}n^{3/4}<2^{5/6}n^\theta<(9/5)n^\theta$.
+Also $n^\theta>100$. Thus $a<(381/100)n^\theta<n$.
+For $\ell\ge25$ the stronger $n\ge2^{24}$
+gives $2^{3/2}n^{3/4}<\sqrt2\,n^\theta
+<(142/100)n^\theta$, hence $a<(343/100)n^\theta$.
+
+The spectral per-term charge in a block component is
+at most $b+(B+1)/2^{B-c}\le b\lambda_B$, with
+$\lambda_4=21/16$, $\lambda_5=23/20$, and
+$\lambda_B=55/48$ for $B\ge6$. For the latter,
+the ratio of the extra charge to $b$ is at most
+$7/48$ at six and at seven, and decreases when
+$B$ increases by two. Also $\kappa_B\le1+2048/2187$
+at $B\ge6$, by the same two-step decay and
+checking six and seven. The component charge in
+$W$ is at most
+\[
+ bM^\theta(\kappa_B z+\lambda_B/z),
+ \qquad z=2^{d-\xi p}\in[1/\sqrt2,\sqrt2].
+\]
+Convexity reduces this factor to the two endpoints.
+It is below $173/50$ at four, $93/25$ at five,
+and $71/20$ at $B\ge6$. To verify the comparisons
+put both endpoints over $\sqrt2$ and square the
+positive numerators. Canonical charges use multiplier one and $\lambda=1+1/b$.
+Each remainder is below $M$, so its fraction of
+$bM+\text{remainder}$ is below $1/(b+1)\le1/(B+1)$.
+Since $b\le2B-1$, the component sum is bounded by
+the corresponding endpoint bound times
+\[
+ \frac{n^\theta(2B-1)^\xi}{1-(B+1)^{-\theta}}.
+\]
+The raw suffix and two upload words cost less than
+$32B+2\ell$.
+
+For $17\le\ell\le24$ the following table gives
+rational upper bounds $v$ on $((2B-1)/\ell)^\xi$,
+$P$ on the prefix charge, and $Q$ on the suffix
+and upload charge. The last two columns are in
+units of $n^\theta\ell^\xi$.
+
+| $\ell$ | $B$ | $1000v$ | $100P$ | $1000Q$ |
+|---:|---:|---:|---:|---:|
+| 17 | 4 | 832 | 140 | 14 |
+| 18 | 4 | 823 | 160 | 8 |
+| 19 | 4 | 813 | 183 | 5 |
+| 20 | 5 | 848 | 105 | 4 |
+| 21 | 5 | 839 | 120 | 2 |
+| 22 | 5 | 831 | 137 | 2 |
+| 23 | 5 | 824 | 156 | 1 |
+| 24 | 5 | 816 | 134 | 1 |
+
+The width entries satisfy
+$v^{400}\ell^{83}>(2B-1)^{83}$.
+For the prefix use the numerator bound
+$2n/2^B+1+2^{\lceil3\ell/4\rceil}$. Its ratio
+to $n^\theta\ell^\xi$ is a positive sum of
+exponentials in $\log_2 n$, so by convexity the
+maximum over the interval is at $n=2^{\ell-1}$
+or $n=2^\ell$. At both respective endpoint
+exponents $k=\ell-1,\ell$, the table satisfies
+\[
+ \left(\frac{2^{k+1-B}+1+2^{\lceil3\ell/4\rceil}}{P}\right)^{24}
+       < \ell^5\,2^{19k},
+\]
+which suffices since $\theta>19/24$.
+For the last column the corresponding test is
+$((32B+2\ell)/Q)^{24}<\ell^5 2^{19(\ell-1)}$.
+These are all finite integer inequalities after
+clearing denominators. The bounds
+$5^{19}7^{24}>25^{24}$ and $6^{19}>4^{24}$
+give $1-(B+1)^{-\theta}>18/25$ at four
+and $>3/4$ at five. The sum of endpoint
+bound times $v$ divided by this denominator
+lower bound, then $P+Q$, is less than
+$23/4$ in each row.
+
+For $\ell\ge25$, $B\ge6$ and
+$(2B-1)/\ell<137/300$ imply
+$((2B-1)/\ell)^\xi<43/50$.
+The inequality $7^{19}11^{24}>50^{24}$ gives
+$(B+1)^{-\theta}<11/50$. The prefix bound divided
+by $\ell^\xi>19/10$ contributes at most $343/190$
+in the same units. The suffix and upload together
+are below $13\ell$ since $B<\ell/3$. Their ratio
+to $n^\theta\ell^\xi$ is below $1/100$, using
+$n/\ell\ge 2^{24}/25$, $\theta>3/4$ and
+$(2^{24}/25)^3>1300^4$. The sum
+\[
+ \frac{71}{20}\frac{43}{39}+\frac{343}{190}
+                   +\frac1{100}<\frac{23}4
+\]
+bounds the total. Finally, for $\ell<17$ use
+the literal cost and
+\[
+ \frac{n}{n^\theta\ell^\xi}
+     =(n/\ell)^\xi
+     \le (2^{16}/16)^{5/24}
+     =2^{5/2}<23/4.
+\]
+Here $2^\ell/\ell$ increases for integer $\ell\ge2$.
+Taking the minimum gives the uniform bound
+$\max(T,C)\le\min(n,(23/4)n^\theta\ell^\xi)$.
+
+The first ordinary component has $bM=n-o(n)$ since
+the prefix is $o(n)$. At least $b2^{p-d}\ge bM^\theta/\sqrt2$
+contributes to $W$, with $b\ge B=\Theta(\ell)$. Thus this
+option costs $\Omega(n^\theta\ell^\xi)$ and eventually loses
+to the main palette, preserving its work bounds.
+
+## Charged setup of this option
+
+Use proof.md's addressed code generation and exact
+selection. Copy role-zero data. Direct Walsh modulo
+$2^b+1$ uses $pM/2$ butterflies per component with
+$O(\ell)$-bit addresses and $O(b)$-bit residues.
+Since $M\le bM/B$, $p=O(\ell)$ and $B=\Theta(\ell)$,
+setup costs $O(n\ell)$ bit ops. For each block set
+$D+1$ transient flags, scan $D$ coefficients to mark
+labels, write least absent and rescan for ranks.
+This costs $O(D\ell)$ per block, including flags and
+addresses. Discard flags and canonical arrays. Online
+terms cost $O(\ell)$ including addresses, literals, order
+and recovery. Code regeneration, selection and radix
+buckets use proof.md's lower-order work.
+
+## Public search for tighter finite layouts
+
+Retain the layout above as one candidate. Write $B_0$ for
+its minimum record width. Also try each integer
+$B_0\le B\le\min(2B_0,\lfloor\ell/2\rfloor-1)$.
+Let $a_0$ be the prefix formula above with this $B$.
+For each $0\le j\le\ell$ start at
+$a=\lfloor ja_0/\ell\rfloor$. Partition $n-a$ using
+minimum width $B$ at each trial.
+
+For original balanced $d_*$ try canonical
+$d=d_*-1,d_*,d_*+1$ in $[1,p-1]$. At
+$p\ge\lceil3\ell/4\rceil$ also try $h\in\{B,b\}$,
+$h\le p$, same $d$, $c=\min(d,c_0)$ with
+$c_0$ one of $\lfloor h/2\rfloor,\lfloor(2h+1)/3\rfloor,
+\lfloor(3h+2)/4\rfloor$. Require $1\le c\le d$,
+$p-d\ge h-c$. Use proof.md's conditional expectation,
+requiring $A<M$. Canonical $d_*$ passes. For blocks
+delete least missing from $[0,2^h]$ in $h+1$ bits, valid
+by $h\le b$. Substitute $h$ for $B$ in protocol above.
+
+Use $V=bA+V_{\rm charge}$, $q_{\rm label}=h+1$ for blocks.
+Overhead $J$ is $M$ canonical or $(h+1)M/2^h$ block.
+From each prefix seed select per component least
+$(V,J,h,c,d)$ or, in second search, $(J,V,h,c,d)$.
+Canonical $h=c=0$. With suffix $s_f$ record as eligible iff
+$S_1=n-a-s_f+\sum J\le n$. Update prefix to
+$\max(0,\min(a_0,\sum J-s_f))$ regardless of eligibility.
+Stop on consecutive repeat or after six evaluations.
+Tie order: fixed then increasing $B$, seed index $j$,
+choice rule and evaluation order.
+
+Retain fixed bounds and protocols. As $n$ grows,
+$a\le a_0=o(n)$, $B=\Theta(\ell)$ and first remainder
+below $M\le n/B$ imply leading $bM=n-o(n)$.
+With $d=\xi p+O(1)$, $b2^{p-d}=\Omega(n^\theta\ell^\xi)$,
+so main palette eventually wins. Charge polynomially
+many $2^d\operatorname{poly}(\ell)$ trials. Only winner reads input.
+
+## Guarded exact count of the raw offset union
+
+Additionally run the two searches above with the same
+widths, seeds and guards using the following component
+certificate in place of repeated volume. These refined
+search layouts follow all preceding finite candidates in
+the tie order. Their own order is the same width, seed,
+rule and evaluation order.
+
+Count deficient column subsets by canonical row-reduced
+span. Start with count one at zero. For each column add
+each count to its old span and its join with the column,
+even when equal. Discard full spans. Sum terminal counts
+to get $|E|$. If an insertion exceeds $2^{3d}$ proper
+spans in a stage use $A_{\rm cert}=A$ instead.
+Store two stages in transient memory. A binary trie with
+$d^2$ padded row-slot key bits uses $\operatorname{poly}(\ell)$
+bit work per update including elimination, $p+1$ count
+bits and $O(\ell)$ pointer bits. The cap yields
+$2^{3d}\operatorname{poly}(\ell)$ work per trial, lower
+order since $3\xi<\theta$ by $\theta>3/4$.
+
+Use $V=bA_{\rm cert}+V_{\rm charge}$, retaining $A<M$
+for injectivity. Deduplicate before raw reads and
+replies; traversal and sorting still use $A$.
+Prior trials, masks, decoding and spectral floors
+stay in force.
+
+At $n=10^6$, probe-first $B=9$, seed zero reaches
+prefix 1088, suffix zero. Rows $(p,b,d,h,c,A_{\rm cert},J,V)$:
+$(16,15,4,15,4,2336,32,96512)$,
+$(10,15,3,0,0,120,1024,3848)$,
+$(5,16,2,0,0,8,32,264)$. Guarded counts finish.
+Both states are $n$ and the certificate is 101744.
+
+## Extended search across ordinary component sizes
+
+At $\ell\ge8$ append two exact-union searches. Compute
+$B_0$ by its integer rule regardless of fallback.
+Use $\max(3,\lfloor B_0/2\rfloor)\le B\le
+\min(3B_0,\lfloor\ell/2\rfloor)$.
+Keep clipped prefix budget, seeds, guards, six evaluations,
+component rules, order, feedback and eligibility except
+for expanded trials. Use union certificates at $A<M$.
+
+Try $d\in[d_*-2,d_*+2]\cap[1,p-1]$, canonical and
+all $1\le h\le\min(p,b)$, $1\le c\le\min(h,d)$
+with $p-d\ge h-c$ at partition's $p\ge5$.
+Delete least missing as above. Keep states and protocol.
+An empty partition has $w=0$, only literals.
+
+Polynomially many trials in $\ell$, $d=\xi p+O(1)$.
+At large $n$, $B=\Theta(\ell)$ and
+$a_0\le\lceil2n/2^B\rceil+2^{\lceil3\ell/4\rceil}=o(n)$.
+Leading $bM=n-o(n)$ and $b\ge B$ give
+$W=\Omega(n^\theta\ell^\xi)$, preserving eventual palette choice.
+
+At $n=10^8,B=8$, seed zero visits $0,49842,49916,49990$,
+with suffix 26 at 49990. Rows in the same order:
+$(23,11,5,11,4,81268,49152,3802108)$,
+$(19,14,5,14,5,18820,480,493336)$,
+$(15,10,4,10,4,1536,352,36192)$,
+$(9,14,3,9,3,84,10,2082)$,
+$(5,13,2,5,2,8,6,214)$.
+Spectral state 99999984 and joint bill 4383994.
+
+Add column-repair.md companions with the same state and feedback.
