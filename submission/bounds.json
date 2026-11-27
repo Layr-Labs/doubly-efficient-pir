@@ -5,29 +5,19 @@
     {
       "resource": "T",
       "bound": {
-        "op": "n",
-        "power": {
-          "numerator": "41",
-          "denominator": "50"
-        }
-      }
-    },
-    {
-      "resource": "S",
-      "bound": {
         "op": "product",
         "args": [
           {
             "op": "n",
             "power": {
-              "numerator": "1",
-              "denominator": "1"
+              "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+              "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "1",
+              "numerator": "-10000",
               "denominator": "1"
             }
           }
@@ -35,13 +25,35 @@
       }
     },
     {
-      "resource": "C",
+      "resource": "S",
       "bound": {
         "op": "n",
         "power": {
-          "numerator": "41",
-          "denominator": "50"
+          "numerator": "1",
+          "denominator": "1"
         }
+      }
+    },
+    {
+      "resource": "C",
+      "bound": {
+        "op": "product",
+        "args": [
+          {
+            "op": "n",
+            "power": {
+              "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+              "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
+            }
+          },
+          {
+            "op": "log",
+            "power": {
+              "numerator": "-10000",
+              "denominator": "1"
+            }
+          }
+        ]
       }
     },
     {
@@ -52,14 +64,14 @@
           {
             "op": "n",
             "power": {
-              "numerator": "2",
+              "numerator": "1",
               "denominator": "1"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "4",
+              "numerator": "1",
               "denominator": "1"
             }
           }
@@ -74,14 +86,14 @@
           {
             "op": "n",
             "power": {
-              "numerator": "41",
-              "denominator": "50"
+              "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+              "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "4",
+              "numerator": "-10000",
               "denominator": "1"
             }
           }
@@ -96,14 +108,14 @@
           {
             "op": "n",
             "power": {
-              "numerator": "41",
-              "denominator": "50"
+              "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+              "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "4",
+              "numerator": "-10000",
               "denominator": "1"
             }
           }
