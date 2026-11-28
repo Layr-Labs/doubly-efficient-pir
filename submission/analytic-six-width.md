@@ -1,0 +1,325 @@
+# Exact all-size head selector
+
+Let \(\theta=(\log_2 3)/2\), \(\xi=1-\theta\),
+\(\beta=483/5\) and \(G_k(x)=\lfloor10^k x^{527/665}\rfloor\)
+for every nonnegative rational \(x\). Determine these floors by
+integer powers. For a remaining length \(l<768\), use the
+terminal selector in terminal-codes.md. It meets the three state
+rates below on its real length, and its two charges, even
+including its standalone mask bits, are at most
+\((37621500/10000000)l^\theta\).
+We use \(527/665<\theta\), or equivalently \(2^{1054}<3^{665}\).
+
+Otherwise choose the largest \(M=2^p\) with \(6M\le l\).
+Put \(v=\lfloor l/M\rfloor\) and \(y=l/M-v\). Thus \(6\le v\le11\),
+\(0\le y<1\), \(p\ge6\). For \(p\ge38\), let \(d_0\) be the largest
+integer with \(4^{d_0}3^p\le4^p\), and put \(t=4^{d_0}3^p/4^p\).
+Then \(d_0\le \xi p<d_0+1\) and \(1/4<t\le1\).
+Use phase-certificates.md. It gives the unique half-open remainder
+interval \([a,b)\) at width \(v\), and the unique half-open subinterval
+in \(t\) inside it after division of both phase boundaries by \(2^{20}\).
+Include the final endpoint 1 in the last phase subinterval.
+The exact endpoints cover all phases and remainder sizes.
+The suffix \(t_h\) marks a padded final width-six ranked head
+with \(h\) vacancies per 64 records. Its ordinary ranked low check
+and right prices still apply. The width-six stripe may use a
+gated or ungated prefix with the displayed reserve count.
+
+A head entry \(j/w\) means width \(w\) at scale \(M/2^j=2^q\).
+Suffixes \(r,c,m,p,k\) select ranked, canonical, individual-label
+Mersenne, shared-label Mersenne, and ranked-dictionary Mersenne
+heads. The suffix \(v_a\) gives a shared dictionary with the
+indicated normal count \(a\). A suffix consisting of \(z\), the decimal reserve bank
+count, optionally an underscore and the decimal gate parameter, and a terminal \(k\) selects the striped
+ranked-dictionary head of stripe.md. Feed the heads successive input intervals.
+Each real head consumes exactly \(w2^q\) bits. In a padded layout only
+the last head is padded, its real length is the complete unconsumed
+interval, and its virtual capacity is \(w2^q\). If that interval is
+empty, omit the last head and charge its table allowance only as
+an upper bound. Record digits are
+consecutive \(w\)-bit words, little-endian, with any part outside the
+real interval set to zero. The ordinary rank, canonical and Mersenne
+encodings are defined in proof.md. For a real layout let
+\(f=\sum w/2^j-v\). The next suffix has length \((y-f)M\).
+Every chart has the displayed geometry with \(0\le f\le a\) for
+real layouts and enough capacity \(f\ge b\) for ordinary
+padded layouts. The \(z_s\) head instead has eligible capacity
+\(7(1-(1+a_g/64)/128)M\), which covers \(6+b\) in its layout. An absent gate parameter means \(a_g=0\).
+A padded layout terminates, with all earlier heads real.
+
+A tuple \(r/e\) uses \(d=d_0+e\) and the rank-\(r\) check of
+its head width in phase-certificates.md. For a canonical head \(r=0\)
+indicates unrestricted initial columns. A tuple \(m/e/f'\) uses \(d_0+e\) for the main digit cube and
+\(d_0+f'\) for the group label cube. A tuple \(p/e/f'/g/\sigma\) uses
+\(d_0+e\) for the main cube,
+\(d_0+f'\) for the index cube,
+and \(d_0+g\) for the joint dictionary rank cube,
+with the corresponding bundle shift \(\sigma\).
+The tuple \(k/e/f'/g/\sigma\) sets those same parameters for
+the main cube, four-bit index and dictionary in modes
+\(k,z_s\). For a head marked \(v_a\), the tuple
+\(v/e/f'/g/\sigma\) uses those same dimensions and shift with
+the \(b_I\)-bit index for the head's public palette cardinality \(a\).
+All of these Mersenne cubes
+have unrestricted initial columns. Each phase tuple describes
+one joint plan.
+
+An individual growing cube at offset \(J\) and dimension
+\(d=d_0+e\) uses raw probe price \(A\), right probe price \(B\),
+raw reply price \(A'\), and right reply price \(B'\). Define
+\[
+ \pi_g(Q)=\frac{\lceil\log_2(Q^g)\rceil}{g},\qquad
+ g_R(J,e)=2^{\min(17,31-J-e)},\qquad
+ \eta_{J,e}=\frac{2}{3^{19}2^e(2/3)^J}.
+\]
+Here \(A'\) includes the upper bound for a final short packet,
+as derived in packed-replies.md. The factor
+\(2^e(2/3)^J\) converts the price to the coefficient of
+\(\sqrt t\) in the joint charge. For every mode with a packed
+raw option use the smaller of its ordinary price and
+the weighted packet price including \(\eta_{J,e}\).
+This choice is deterministic from the public tuple. It leaves
+the raw probes and the correction counts unchanged.
+
+For ordinary ranked width \(w\) use \(A'=A=wZ/3^w\),
+\(B=w+w/2^r+2^{-w}\), and \(B'=\pi_{g_R(J,e)}(2^w+1)\).
+For a marked ranked tail, replace \(Z\) in the two raw prices
+by \(Z_H\), as defined in proof.md. Its real capacity is
+\((64-h)/64\) of its width-six capacity. Test that smaller capacity
+at the upper eligibility endpoint. Its right prices and padded
+overhang are measured on the full virtual cube.
+
+For the individual label cube use \(Q=2^{w-1}+1\), \(A=B=w\),
+and raw packet size 16384. The shared index cube uses its
+declared odd modulus and raw packet size 32768.
+Its probe prices are \(A=B=3\) in \(p\), \(A=B=4\) in
+\(k,z_s\), and \(A=B=b_I\) in \(v_a\). In each of these cubes
+use \(A'=\min(A,\pi_g(Q)+\eta_{J,e})\) for its indicated
+raw size \(g\), and use \(B'=\pi_{g_R(J,e)}(Q)\).
+The rank cube at \(J=j+w-1+a+\sigma\) uses \(A=B=b\),
+\(A'=\min(b,\pi_{8192}(Q)+\eta_{J,e})\) and
+\(B'=\pi_{2^h}(Q)\) at its joint rank modulus \(Q\).
+Here \(h=\min(10,31-J-g)\) for the tuple's rank offset \(g\),
+a positive integer in every selected tuple.
+
+In width-six row 11, the cardinality-nine phase uses index
+probe prices \(A=B=13\) and charges \(13/4\) retained bits per
+entry to each role. The cardinality-ten phase has \(A=107\)
+and \(B=7\), with retained index costs \(107/32\) and \(7/2\),
+respectively. The reply still uses the smaller of the four-bit
+canonical bill and the packed residue bill, since each server
+unpacks every requested field before replying.
+
+For \(p\ge38\), the bound \(\theta>527/665\) gives
+\(\theta p>30\). The right coset dimension is the integer
+\(q-d=p-d_0-J-e=\lceil\theta p\rceil-J-e\), so it is at
+least \(31-J-e\). The same reasoning with the rank offset
+\(g\) applies to its cube. Every displayed packet exponent
+is positive and at most the corresponding coset dimension,
+so the packet divides the coset cardinality. Rank deficiency gives no right
+payload. Raw lists may be shorter than their maximum
+packet lengths. The final-short-packet bound also covers
+that case.
+
+The tuple check also ensures \(d_0+e\ge\max(1,w-r)\) for
+ordinary cubes and positive dimensions for every auxiliary.
+For rank or canonical initial weights \(z=Z/3^w\)
+(one for unrestricted cubes), and for
+\(z=(64/(64-h))Z_H/3^6\) on a marked ranked tail,
+the displayed tuples satisfy
+\[
+ z^2 4^e(4/3)^{2J}(3/4)^{38}<1.
+\]
+Indeed this is a fixed rational test per cube. It bounds the raw
+volume relative to \(2^q\) using \(d_0\le \xi p\); it also
+implies \(d<q\).
+
+For each cube using \(d=d_0+e\), let
+\(a_J=A\,2^e(2/3)^J\), \(b_J=B\,2^{-J-e}\),
+\(a'_J=A'(2/3)^J\,2^e\) and \(b'_J=B'\,2^{-J-e}\). Its two charge bounds divided by
+\(M^\theta\) are \((a_Jt+b_J)/\sqrt t\)
+and \((a'_Jt+b'_J)/\sqrt t\). The identities follow from
+\(2^{d_0-\xi p}=\sqrt t\).
+Sum each numerator coefficient over the cubes in the chosen layout.
+
+For a real layout, the potential drop in units \(M^\theta\) is
+\((v+y)^\theta-(y-f)^\theta\). It decreases with \(y\), hence
+is at least its value at \(b\). As \(v+b\ge1\), \(0\le b-f\le1\),
+and \(527/665<\theta\), a lower bound is
+\(D=[G_7(v+b)-G_7(b-f)-1]/10^7\).
+For a padded layout the drop is at least \(G_7(v+a)/10^7\).
+The table includes \(10^7D\).
+The displayed price ceilings in units \(10^{-7}\) are the least
+integers \(k\) with \(k^2D^2t\ge10^{14}(At+B)^2\) at the two
+listed endpoints, where \(A,B\) now denote the respective
+sum coefficients. The same test uses \(A',B'\) for replies.
+The bounds throughout the interval follow from convexity of
+\(Az+B/z\) for \(z=\sqrt t>0\).
+The ceilings are at most \(38290000\) and \(37621500\).
+These are costs of the same selected tuple.
+
+Every normalized state slack in the growing chart is the allowance
+less the excess, summed over both servers. For a real head
+measure the excess over its real bits in each state. These head
+excesses, summed and divided by \(M\), are
+\[
+ r:\ (w+1)/2^{j+w},\qquad c:\ 2^{-j},\qquad
+ m:\ 2w/2^{j+w-1},\qquad
+ p:\ 6/2^{j+w-1}+2b/2^{j+w+6+\sigma},\qquad
+ k:\ 8/2^{j+w-1}+2b/2^{j+2w-2+\sigma}.
+\]
+For \(v_a\) the two auxiliaries together charge
+\(2b_I/2^{j+w-1}+2b/2^{j+w-1+a+\sigma}\) over both roles.
+For \(m\) the state expression includes \(w\) label bits per
+group on each server. Outside width-six row 11, the index and
+dictionary rank fields in \(p,k,v_a\) are canonical at both roles.
+In row 11 replace \(2b_I\) in the \(v_a\) formula by the sum of
+the two retained index prices given above. The dictionary debit
+is unchanged.
+For a padded layout, add \(f-a\) for the right virtual suffix,
+and use \((v+a)/\beta\) as the allowance.
+For \(z_s\) use the combinadic debit at \(j=1,w=14\) and subtract the
+right deletion rebate \(7s/2^{23}\) from the padded debit.
+Its primary right size is still at least the real bit capacity,
+since only a fraction at most \(1/128\) of the virtual fields
+is deleted. The left omits all public zero bits.
+For a real layout the allowance is \((v+f)/\beta\). At the displayed
+size endpoint this verifies the local sum; it implies the same
+bound at every actual length since the real charge is fixed and the
+padded overhang decreases as the real allowance increases.
+A terminal suffix meets the three exact rate floors at its
+own real length. Sum the certified bounds over disjoint intervals.
+For separate role charges, the ordinary head debit is entirely on
+the right. For \(m\), place \(w\) bits per label group on each server.
+In \(p,k,v_a\), split the metadata equally except for the
+row-11 index debit, assigned using the two role-specific prices
+above. Add the whole
+virtual overhang to the right and credit the whole stripe rebate to
+the right. The per-role table gives an exact upper excess per real
+bit in each phase row. The maximum left rate is
+\(3215/1048576\), maximum right rate among growing rows is \(76523779/7433802752\),
+and maximum sum of rates in one growing row is \(38393091/3716901376\).
+The finite rank tier also meets these three rates as checked
+state row by state row. Sum over the real lengths and take
+integer floors. For the stronger aggregate envelope, charge
+the growing maximum \(38393091/3716901376\) on every
+nonterminal interval, including the finite rank tier by its
+separate right rate. Exactly one terminal interval can occur.
+The exact terminal selector enumeration also gives aggregate
+excess at most \(1+\lfloor38393091l/3716901376\rfloor\)
+for every terminal length \(l\). Combining the floors gives
+the declared all-length aggregate with its single extra bit.
+The printed slack with each phase additionally
+checks the original allowance \(1/\beta\).
+
+## Exact raw-set counts at levels 7 through 37
+
+Write $w_j$ for a width-$w$ head at scale $M/2^j$.
+All these heads are ordinary and real. Each group
+consumes $vM$ bits and leaves $yM$.
+
+| Level range | $v=6$ | $v=7$ | $v=8$ | $v=9$ | $v=10$ | $v=11$ |
+|:---|:---|:---|:---|:---|:---|:---|
+|7–9|12_1|14_1|16_1|18_1|20_1|22_1|
+|10–13|8_1,8_2|7_0|8_0|9_0|10_0|7_0,8_1|
+|14–19|8_1,8_2|7_0|8_0|9_0|10_0|9_0,8_2|
+|20–21|8_1,8_2|7_0|8_0|9_0|10_0|10_0,8_3|
+|22–24|12_1|7_0|8_0|9_0|10_0|10_0,8_3|
+|25–37|12_1|7_0|8_0|9_0|10_0|11_0|
+
+Use the check of low height $h=\min(w,p-j)$ and the listed
+rank from finite-certificates.md, including when $h<w$.
+
+| Low height $h$ | Check-column choices |
+|---:|:---|
+|4|$(1,2,2,3)$ or $(1,2,4,7)$|
+|5|$(1,2,3,4,5)$ or $(1,2,4,8,15)$|
+|6|$(1,1,2,2,3,3)$ or $(1,2,3,4,5,6)$|
+|7|$(1,2,3,4,5,6,7)$ or $(1,2,4,7,9,12,15)$|
+|8|$(1,1,2,3,4,5,6,7)$ or $(4,5,6,7,12,13,14,15)$|
+|9|$(1,1,2,2,3,4,5,6,7)$, $(1,2,5,6,7,9,10,13,14)$ or $(2,3,6,8,9,13,16,27,28)$|
+|10|$(1,2,3,4,5,6,7,9,10,11)$ or $(3,4,8,10,13,15,16,17,22,23)$|
+|11|$(5,6,7,8,9,10,11,12,13,14,15)$ or $(1,2,9,11,13,14,16,18,20,23,24)$|
+|12|$(4,5,6,7,8,9,10,11,12,13,14,15)$, $(1,3,10,12,14,17,19,21,24,26,28,30)$ or $(15,18,24,25,26,27,30,37,40,43,52,56)$|
+
+Take $q=p-j$, $h=\min(w,q)$, and
+$\max(1,h-r)\le d\le\min(8,q-1)$. The low check uses
+length $h$ and the generator starts with $h$ low columns.
+Alter the ordinary moved-slot codec when $h<w$. In each
+$2^h$ block move the zero slot to a $w+1$-bit field.
+Choose the least label in $[0,2^h-1]$ missing among the
+$2^h-1$ other values. It occupies $h$ bits. Remove that
+residue from the other slots' alphabet to store $w$-bit
+ranks as usual. Each touched low block has at least $2^r$
+terms since its selected low rank is at most $h-r$.
+Taking the coset of minimum moved-slot occupancy adds
+at most $2^{-h}$ bits per term for those slots on average,
+so $B=w+h/2^r+2^{-h}$. Total state overhead per block
+is $h+1$ bits. This needs no new correction formula.
+Make the first $h$ columns a generator of the orthogonal
+kernel of the rank-$r$ check row space $D$, with zero rows
+appended to give $d$ rows. For selection $S$ of low columns
+their rank is $a=|S|-\dim(D\cap\mathbb F_2^S)$, since
+this intersection is the relation space among the selected
+columns. For each selection of $j$ further columns, initially
+uniform and independent, their images in the quotient by
+the selected low span are independent uniform vectors in
+dimension $m=d-a$. They fail to span with probability
+$g_m(j)=1-\prod_{i=0}^{m-1}(1-2^{i-j})$ for $j\ge m$,
+and probability one for $j<m$. In particular $g_0(j)=0$.
+The product counts full row rank by adding the rows in order.
+
+The raw index set consists precisely of selections that fail
+to span the full dimension, since these admit a nonzero
+functional vanishing on all selected columns. Its initial
+expected cardinality is therefore
+$$L=\sum_{S\subseteq[h]}\sum_{j=0}^{q-h}
+       \binom{q-h}{j}g_{d-a}(j).$$
+Choose each high column by minimizing the conditional
+expected cardinality, breaking ties lexicographically.
+To compute that mean, tally the subsets of assigned columns
+by their span. Starting with the empty subset, each counted
+subset with span $V$ contributes once to $V$ and once to
+$\operatorname{span}(V,b)$ on adding column $b$. With $h$
+columns still random, the contribution per subset of rank $a$
+is $\sum_{j=0}^h\binom hj g_{d-a}(j)$. The previous mean is
+the average over choices of the next column, so the resulting
+raw set has at most $\lfloor L\rfloor$ members. Require
+$\lfloor L\rfloor<2^q$, which also ensures full generator
+rank. Public choice and enumeration depend on bounded
+$p,d$ and fixed check columns and can be recomputed in
+setup, online work and decoding as needed. Their bit work
+has a uniform finite bound across this tier.
+
+Use the check and dimension in finite-certificates.md and charge $w\lfloor L\rfloor+B2^{q-d}$. The moved-slot price
+uses the low generator rank $h-r$. The shared masks,
+addresses and reconstruction apply with these generators.
+The normalized state excess is
+\(\sum_{(j,w)}(h+1)/2^{h+j}\). It is at most \(v/\beta\)
+in every reachable row by the finite state table in state-certificates.md.
+For a reached nonterminal finite group \(p\ge7\) because
+the terminal threshold is tested first. The ratio of moved-slot
+extras to \(v\) satisfies the tighter right and aggregate rates
+above, and the left has no extra bits in these finite groups.
+
+Concavity gives a drop at least
+$(G(v+1)-100001)M^\theta/10^5$. Here are the integer
+drop numerators and upward price ceilings in units $10^{-5}$,
+maximized over $10\le p\le37$. For reproduction, count
+$D$ words supported in each $S$, subtract the base-two
+logarithm of that count from $|S|$, and evaluate the rational
+sum for $L$. For total group bill $J$ and drop numerator
+$D_v$ the ceiling is the least integer $c$ such that
+$c^2 D_v^2 3^p\ge 10^{20}J^2$.
+
+| $v$ | $D_v$ | Ceiling |
+|---:|---:|---:|
+|6|367437|369808|
+|7|419614|365208|
+|8|470451|362315|
+|9|520126|360358|
+|10|568780|366774|
+|11|616523|354657|
+
+At levels 7 through 9 the maximum ceilings across widths
+are respectively 261559, 230510 and 313780.
