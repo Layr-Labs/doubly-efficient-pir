@@ -1,0 +1,31 @@
+# Streaming setup
+
+Compute the public partition and all selected generator matrices.
+For each head scan its real input interval, restore the public zero
+suffix and form the raw digits. In a Mersenne head process a complete
+fixed-width palette group at a time. Select the least missing label
+in the prescribed interval and write the recoded raw digits and the
+auxiliary metadata. Retain only the original real bit positions in
+a padded raw digit, and skip the publicly fixed dummy in moved mode.
+Compute the packed Walsh transforms of the primary and metadata
+cubes over their respective odd moduli. Scan a ranked result in
+fixed-height frequency blocks, write its canonical slot and rank
+stream, and write one label per block. For canonical results write
+every field at its stipulated width. The original input, setup
+buffers and public planning workspace are discarded once setup
+has finished.
+
+All widths are bounded by 25 residue bits. The palette groups,
+ranked result blocks and local bit fields have fixed maximum sizes.
+Use packed pages of \(\Theta(\ell)\) bits with \(O(\ell)\) bit work per
+global page transfer. Local buffers carry the bounded incomplete
+group across a page boundary, retaining each page until its contents
+are consumed. Temporary offsets in the bounded buffers and pages
+have \(O(\log\ell)\) bits. Sequential counters advance across the
+streams. This gives \(O(n\log\ell)\) bit work for encoding, digit
+expansion, rank packing and storing fields. The sum of virtual
+primary and auxiliary digit lengths is \(O(n)\), by the state
+allowances and fixed widths. The packed transform in transform.md
+gives total \(O(n\ell/\log_2\ell)\) bit work. Public code formation,
+chart comparisons, and address calculation are
+\(O(n^\xi\operatorname{poly}(\ell))\) plus bounded finite-tier work.
