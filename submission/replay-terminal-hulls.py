@@ -1,0 +1,396 @@
+"""Exact finite proof replay using the displayed terminal and hull certificates."""
+from fractions import Fraction as F
+from functools import cache
+from itertools import combinations, product
+from pathlib import Path
+from math import comb, floor
+import re
+from importlib import import_module
+
+folder=Path(__file__).resolve().parent
+sentinel=import_module("sentinel-codec")
+shared=import_module("global-sentinel-codec")
+
+def table(body,header):
+    rows=body.split(header,1)[1].split('\n\n',1)[0].splitlines()[2:]
+    return [tuple(v.strip() for v in line[1:-1].split('|'))
+            for line in rows if line.startswith('|')]
+
+def plan(tokens):
+    """Length, charge, mask, and separate physical states from a chart plan."""
+    token,*suffix=tokens
+    k=token[0]
+    b,s,h,a0,a1=map(int,token[1:].split(','))
+    assert min(b,s,h,a0,a1)>=0
+    child=plan(suffix) if suffix else None
+    if k=='l':
+        assert b==a0==a1==0 and h<=1 and not child
+        out=(s,s,s,0,s,0)
+    elif k=='r':
+        assert b>=1 and h<=1 and a0==a1==0 and not child
+        out=(4*b+s,3*b+s,3*b+s,1,4*b+s,2*b)
+    elif k=='u':
+        assert b==5 and s==0 and not child
+        assert h in (*sentinel.layouts,5) and a0<=12 and a1<=11
+        if h==5:
+            assert a0+a1 in (9,10)
+            size,meta=shared.width,shared.budget
+        else:
+            assert 10<=a0+a1<=16
+            size,meta,_=sentinel.layouts[h]
+        out=(320+a0+a1,91+meta+a0+a1,93+a0+a1,6,size+a0,331+a1)
+    elif k=='v':
+        assert b==h==a0==a1==0 and not child and s in (10,11)
+        out=(s,8,s-3,2,6,10 if s==10 else 12)
+    elif k=='t':
+        assert (b,s,h,a1)==(1,0,0,0) and a0 in (0,1) and not child
+        out=(3,2+a0,2,2,3,4-a0)
+    elif k=='s':
+        assert b>=1 and h<=1 and a0==a1==0
+        if child:
+            assert child[0]==s and child[3]<=2 and suffix[0][0] in 'rt'
+            if suffix[0][0]=='r':
+                assert s in (4,5) and suffix[0][1:]==f'1,{s-4},0,0,0'
+            else:
+                assert s==3
+            out=(6*b+s,4*b+child[1],4*b+child[2],2,6*b+s,6*b+child[5])
+        else:
+            out=(6*b+s,4*b+s,4*b+s,2,6*b+s,6*b)
+    elif k=='f':
+        assert b>=2 and h<=1 and a0<=2 and a1<=2 and not child
+        remain=a0+a1+s
+        out=(4*b+remain,2*b+4+remain,2*b+2+remain,2,4*b+2+a0+s,4*b+2+a1)
+    else:
+        assert child and child[0]==s
+        if k=='a':
+            assert h==0 and b>=4
+            w,J,q,m,t,d=16,4,4,7,8,4
+        else:
+            assert k=='g' and h in (4,5,6) and b>=h
+            w,q,m=64,6,16
+            J,t,d={4:(17,32,12),5:(11,22,10),6:(6,12,8)}[h]
+        assert a0<=J and a1<=J and child[3]<=q
+        assert suffix[0][0] in 'lrsf'
+        return (w*b+a0+a1+s,m*b+t+a0+a1+child[1],m*b+d+a0+a1+child[2],
+                q,w*b+J+a0+child[4],w*b+J+a1+child[5])
+    if h and k in 'lrsf':
+        out=(*out[:4],out[5],out[4])
+    return out
+
+terminal=[]
+plans=[]
+alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+
+def digits(text):
+    n=0
+    for digit in text:
+        n=62*n+alphabet.index(digit)
+    return n
+
+def expand(token):
+    fields=token[1:].ljust(7,'0')
+    assert len(fields)==7
+    numbers=map(digits,(fields[:2],fields[2:4],fields[4],fields[5],fields[6]))
+    return token[0]+','.join(map(str,numbers))
+
+for index,line in enumerate((folder/'terminal-plans.txt').read_text().splitlines()):
+    choice=[expand(t) for t in line.split('.')]
+    n,T,D,k,L,R=plan(choice)
+    assert n==index
+    assert k<=6 and L<=n+1+3215*n//1048576
+    assert R<=n+1+158563*n//14505984
+    assert L+R<=2*n+2+79715*n//7252992
+    assert T**665*328**527<=154**665*n**527
+    upload=3 if choice[0][0]=='v' else 2*k
+    assert (D+upload)**665*19**527<=17**665*n**527
+    terminal.append((n,max(T,D)))
+    plans.append((n,T,D,k,L,R))
+assert len(terminal)==768
+assert (154*10**5)**665<156221**665*328**527
+assert (17*10**5)**665<164840**665*19**527
+print('768 terminal construction records and both exact price bounds')
+
+analytic=(folder/'analytic-six-width.md').read_text()
+finite=(folder/'finite-certificates.md').read_text()
+gens=(folder/'finite-generators.md').read_text()
+fixed={}
+used=set()
+for sid,q,h,r,d,L,repeat,cols in table(gens,'| ID | Cube dimension | Low height |'):
+    sid,q,h,r,d,L,repeat=map(int,(sid,q,h,r,d,L,repeat))
+    columns=tuple(map(int,cols.split(',')))
+    assert len(columns)==q
+    words=tuple(sum((((a&c).bit_count()&1)<<i) for i,c in enumerate(columns))
+                for a in range(1<<d))
+    assert len(set(words))==len(words) and len(set(z%(1<<h) for z in words))==1<<(h-r)
+    assert sum(1<<(q-word.bit_count()) for word in words[1:])==repeat
+    count=0
+    for mask in range(1,1<<d):
+        piv=[j for j in range(d) if mask>>j&1]
+        free=(1<<d)-1-mask
+        basis=[]
+        for j in piv:
+            opts=free&~((1<<(j+1))-1)
+            values=[]
+            i=opts
+            while True:
+                values.append(words[(1<<j)|i])
+                if not i:break
+                i=(i-1)&opts
+            basis.append(values)
+        coefficient=(-1 if len(piv)%2==0 else 1)<<(len(piv)*(len(piv)-1)//2)
+        for sub in product(*basis):
+            union=0
+            for term in sub:union|=term
+            count+=coefficient*(1<<(q-union.bit_count()))
+    assert count==L
+    span={0}
+    for c in columns[h:]:
+        span|={a^c for a in tuple(span)}
+    fixed[sid]=(q,h,r,d,L,len(span)<1<<d)
+
+checks={}
+for h,columnset in table(analytic,'| Low height $h$ | Check-column choices |'):
+    for csv in re.findall(r'\(([\d,]+)\)',columnset):
+        cols=tuple(map(int,csv.split(',')))
+        checks[int(h),max(cols).bit_length()]=cols
+
+@cache
+def expected_raw(q,h,r,d):
+    cols=checks[h,r]
+    dual=[sum((((a&c).bit_count()&1)<<i) for i,c in enumerate(cols))
+          for a in range(1<<r)]
+    rank_count=[0]*(h+1)
+    for mask in range(1<<h):
+        zero=sum((u&~mask)==0 for u in dual)
+        rank_count[mask.bit_count()-(zero.bit_length()-1)]+=1
+    out=F(0)
+    for rank,num in enumerate(rank_count):
+        if not num:continue
+        m=d-rank
+        for k in range(q-h+1):
+            rank_full=F(0) if k<m else F(1)
+            for i in range(m) if k>=m else ():
+                rank_full*=1-F(2**i,2**k)
+            out+=num*comb(q-h,k)*(1-rank_full)
+    return floor(out)
+
+layout={}
+for levels,*shapes in table(analytic,'| Level range | $v=6$ |'):
+    a,*rest=map(int,levels.split('–'))
+    for p in range(a,(rest[0] if rest else a)+1):
+        for v,shape in enumerate(shapes,6):
+            layout[p,v]=[(int(j),int(w)) for w,j in re.findall(r'(\d+)_(\d+)',shape)]
+for p,v,heads in table(finite,'| Level | Width | Real head offsets and widths |'):
+    layout[int(p),int(v)]=[tuple(map(int,head.split('/'))) for head in heads.split()]
+
+cost={}
+charge={}
+for p,v,desc,ceil in table(finite,'| $p$ | $v$ | Heads in layout order | Group price ceiling |'):
+    p,v=int(p),int(v)
+    bill=F(0)
+    excess=0
+    for (j,w),field in zip(layout.pop((p,v)),desc.split(),strict=True):
+        raw,_,tag=field.partition('@')
+        r,d,L=map(int,raw.split('/'))
+        q=p-j
+        h=min(w,q)
+        missing=False
+        if tag:
+            tag=int(tag)
+            j0,h,r0,d0,L0,missing=fixed[tag]
+            assert (q,r,d,L)==(j0,r0,d0,L0)
+            used.add(tag)
+        else:
+            assert expected_raw(q,h,r,d)==L
+        K=1<<(q-d)
+        bill+=w*L+(w+F(h,2**r)+(0 if missing else F(1,2**h)))*K
+        excess+=(h+1)*(1<<(q-h))
+    cost[p,v]=floor(bill)
+    charge[p,v]=excess
+assert not layout and set(fixed)==used
+for line in (folder/'finite-head-bills.txt').read_text().splitlines():
+    p,*J=map(int,line.split())
+    assert J==[cost[p,v] for v in range(6,12)]
+assert len(cost)==186
+
+def upper(points):
+    vals={}
+    for x,y in points:
+        vals[x]=max(vals.get(x,-1),y)
+    out=[]
+    for x,y in sorted(vals.items()):
+        while len(out)>1:
+            x0,y0=out[-2]
+            x1,y1=out[-1]
+            if (y1-y0)*(x-x1)>(y-y1)*(x1-x0): break
+            out.pop()
+        out.append((x,y))
+    return out
+
+certified={}
+previous=[]
+for expected,line in enumerate((folder/'hull-points.txt').read_text().splitlines(),7):
+    p,*vertices=line.split()
+    assert int(p)==expected
+    points=[]
+    for token in vertices:
+        if token.startswith('@'):
+            assert len(token)==2
+            points.append(previous[digits(token[1])])
+        else:
+            points.append(tuple(map(int,token.split(':'))))
+    certified[expected]=previous=points
+assert set(certified)==set(range(7,38))
+rows=table(finite,'| Level | 6 | 7 | 8 | 9 | 10 | 11 | Hull vertices |')
+assert len(rows)==31
+cases=0
+for p,*row in rows:
+    p,*r=int(p),*map(int,row)
+    size=1<<p
+    points=terminal[:size]
+    for j in range(7,p-2):
+        for w in range(6,12):
+            if (w+1)*(1<<j)<=size:
+                points.extend((w*(1<<j)+x,cost[j,w]+y) for x,y in certified[j])
+    hull=upper(points)
+    assert hull==certified[p] and len(hull)==r[-1]
+    assert hull[0][0]==0 and hull[-1][0]==size-1
+    for v,c in enumerate(r[:-1],6):
+        assert c<=213379
+        strict=False
+        for x,y in hull:
+            lhs=(10**5*(cost[p,v]+y))**665
+            unit=(v*size+x)**527
+            assert lhs<=c**665*unit
+            strict|=lhs>(c-1)**665*unit
+            cases+=1
+        assert strict
+print(len(fixed),'exact generators, 186 priced heads,',sum(map(len,certified.values())),'hull points,',cases,'price comparisons')
+
+rates=(F(3215,1048576),F(158563,14505984),F(79715,7252992))
+margins=[]
+for (p,v),bits in charge.items():
+    if (p,v)==(7,6):
+        assert bits==7
+        continue
+    n=v<<p
+    slacks=tuple(n*r-e for r,e in zip(rates,(0,bits,bits),strict=True))
+    assert all(x>=c for x,c in zip(slacks,(1,1,2),strict=True))
+    margins.append(slacks)
+assert tuple(map(min,zip(*margins)))==(F(22505,8192),F(316645,113328),F(161357,56664))
+overrides={}
+for line in (folder/'terminal-first-band-overrides.txt').read_text().splitlines():
+    *bill,shape=line.split()
+    n,*rest=map(int,bill)
+    p=plan(shape.split(';'))
+    assert tuple(map(int,bill))==p
+    overrides[n]=p
+assert len(overrides)==16
+for l in range(128):
+    n=768+l
+    L,R,A=(int(n*r) for r in rates)
+    caps=(n+L,n+R,2*n+A)
+    def fit(row):
+        x,y=row[-2:]
+        total=(768+x,775+y,1543+x+y)
+        return all(g<=c for g,c in zip(total,caps,strict=True))
+    assert (l in overrides)==(not fit(plans[l]))
+    if l in overrides:
+        opt=overrides[l]
+        assert fit(opt)
+        bill=cost[7,6]+max(opt[1:3])
+        assert (10**5*bill)**665<=177508**665*n**527
+        assert bill**665*893**527<=387**665*n**527
+assert 177508<213379
+for l in range(1,768):
+    row=3*(l//4)+l%4 if l>=4 else l
+    b,s=divmod(l-4,4)
+    chirp=2*b+8+s if b>=2 else l
+    T=min(l,row,chirp)
+    assert T**665*767**527<=391**665*l**527
+assert (10**5*391)**665<213379**665*767**527
+print('185 head allowances, 16 first-band overrides and all 767 positive growing fallback lengths checked')
+
+
+# Exhaustive addressed recovery for the two mode-v plans.
+GRAPHS = {
+    10: ((3,0,2,1),(7,6,2,1),(0,7,4,0),(6,7,1,7),(6,2,5,7),(4,2,0,0)),
+    11: ((5,5,5,5,2),(4,4,6,2,4),(5,1,2,6,2),(6,5,0,0,7),(0,0,7,7,0),(6,5,1,1,7)),
+}
+
+def span(rows):
+    values = {0: 0}
+    for i, row in enumerate(rows):
+        values |= {v ^ row: c ^ (1 << i) for v, c in values.items() if v ^ row not in values}
+    return values
+
+def parity(value):
+    return value.bit_count() & 1
+
+def graph(n, y, q):
+    if not y:
+        return q << 6
+    a = b = 0
+    for j in range(n - 6):
+        if q >> j & 1:
+            a ^= GRAPHS[n][y - 1][j]
+            b ^= GRAPHS[n][y + 2][j]
+    return a | b << 3 | q << 6
+
+def axes(n):
+    targets, pairs = [], []
+    for q in range(1, 1 << (n - 6)):
+        rows = [graph(n, y, q) for y in range(4)]
+        for pair in combinations(range(4), 2):
+            i, j = pair
+            k, l = sorted(set(range(4)) - set(pair))
+            a, b = rows[k] & 7, rows[i] & 56
+            vector = q << 6 | a | b
+            if (rows[j] & 56) == b and (rows[l] & 7) == a and vector not in span(targets):
+                targets.append(vector)
+                pairs.append(pair)
+    assert len(targets) == n
+    return targets, pairs
+
+LAYOUTS = {
+    10: (
+        [119, 192, 512, 569, 640, 832, 868, 901, 907, 1011],
+        [[2, 5, 1, 4], [3, 5, 8, 1, 9], [3, 6, 0, 7], [2, 6, 9, 0, 4]],
+    ),
+    11: (
+        [117, 192, 256, 261, 266, 318, 768, 772, 832, 941, 1082, 1088],
+        [[1, 6, 8, 11, 2], [0, 6, 9, 10, 3], [1, 7, 8, 11, 5], [0, 7, 9, 10, 4]],
+    ),
+}
+
+
+def verify_asymmetric():
+    for n in GRAPHS:
+        targets, pairs = axes(n)
+        table, read = LAYOUTS[n]
+        for pair in pairs:
+            outside = tuple(y for y in range(4) if y not in pair)
+            right = [((pair, outside)[x & 1])[x >> 1] for x in range(4)]
+            assert sorted(right) == list(range(4))
+        assert max(map(len, read)) == 5
+        assert len(table) == (10 if n == 10 else 12)
+        left = [(1, 2, 4), (8, 16, 32)]
+        canonical = [[graph(n, y, 1 << j) for j in range(n - 6)] for y in range(4)]
+        forms = [[table[j] for j in indices] for indices in read]
+        encode = [[span(forms[y])[row] for row in canonical[y]] for y in range(4)]
+        decode = [[span(left[int(y not in pair)] + tuple(canonical[y]))[target] for y in range(4)]
+                  for target, pair in zip(targets, pairs)]
+        covered = set()
+        for w in range(1 << n):
+            db = tuple(parity(row & w) for row in targets)
+            covered.add(db)
+            for y in range(4):
+                physical = sum(parity(row & w) << i for i, row in enumerate(forms[y]))
+                right = sum(parity(c & physical) << i for i, c in enumerate(encode[y]))
+                left_words = [sum(parity(row & w) << i for i, row in enumerate(rows)) for rows in left]
+                for target, pair in enumerate(pairs):
+                    assert parity(decode[target][y] & (left_words[int(y not in pair)] | right << 3)) == db[target]
+        assert len(covered) == 1 << n
+        print(n, targets, pairs, table, read, 4*n*(1<<n))
+
+verify_asymmetric()

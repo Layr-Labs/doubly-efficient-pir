@@ -1,0 +1,20 @@
+T6early evaluated outward bounds, denominator 100000
+Fields: width, row, phase over 2^20, count, group maximum B, stride s.
+Each decoded base-62 digit d gives the group bound B-s*d.
+pairs !Yp #pY $Xy %dV &yX (Uk )yW *Wa +aW ,kU -Vd .Wy /Ha :aH ;YO <eG =Ge >Ok ?kY @VT [Tg ]gV ^58 _85 {Z5 |UT }5Z
+maximum 6 375330 1164 1 5 9 1 1/4 3/8 9/32 163733/524288
+group 6 1 262144 478 375330 579
+OWB7A7A6A67A6959595959595959^59~C^55643322920fHf
+HfHfGSH~9<d==Gd~9=GdGWGXHFEKEKEJEKDGDBA9C8B79O~T
+NiMlMmMlLmLMWLaKeJgIfIMKS~UR~4QUQQPPOOnPUlUlUlUl
+~P(UlTkTkTkTkTkr(TkTjSjSjSiSj~4%~9-Vc~C-Vc~BV~4U
+~4)l~9.Wx~D.WqWrWbWgWgWgWh~4WbW%%W
+group 6 1 393216 686 375330 544
+PYb7b7b7a68dAa6a6a6a6a6a6a6a6a5a6~D{5a76b94XA3W8
+3W83W72W79eR2WD0T8bIbIbIaIcIb~N/HbIZFYFYFYEYEHcU
+DYIBWEUAT9S8AVIZPlZPlZPlYPlZPsYPlYPl;l;?>;?>;?>;
+l;?>;?>;?>;?>;?>;?>;l;#PpXNXNXNXNWNOZTWMVLUKTJTJ
+VL@][@][@m@][@][@][@][@][|f|f|g|f|f|f|f|f|f|f|f|
+f|]Tj@jUSqUSoUSnUSnUSnVSUSvTRrSQoSQmRQlSR~4*Wg~9
+*Wb~D*WdW%jVhVhVhVhWVoUlUiUgUgUq~4&$a~N&$Y$X$d$b
+$b$b$b$u$h$eWxcWxbWxbWxj~Z#!l!a!!YoYoX!c
