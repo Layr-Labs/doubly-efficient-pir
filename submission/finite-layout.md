@@ -1,0 +1,369 @@
+# A finite coded option with literal raw state
+
+At $\ell\ge17$, least $B\ge3$ with $4^B3^\ell\ge4^\ell$. Prefix $a=\min(n,\lceil 2n/2^B\rceil+2^{\lceil3\ell/4\rceil})$.
+Zero stores input. Use proof.md protocol and partition; restrict low
+$B$ columns to $c=\lfloor B/2\rfloor$ when $p\ge\lceil3\ell/4\rceil$,
+canonical otherwise. Omit least missing $[0,2^B]$, with $B+1$-bit
+labels after $b$-bit ranks.
+
+## Size, guards and cost
+
+$3^{200}<2^{317}$ and $3^{12}>2^{19}$ give
+\[
+ \frac15<\frac{83}{400}<\xi<\frac5{24},\qquad
+ \theta>\frac{19}{24}.
+\]
+Restricted cubes at $17\le\ell\le19$: $B=4,p\ge13,d>2=c$.
+For $\ell\ge20$, $5\le B\le\xi\ell+1<\ell/2\le p$ and
+$d\ge\xi p-1/2\ge\xi\ell/2+1/2\ge c$ ($\xi\ell/4>1$).
+$\kappa_B=1+2^{-\lfloor B/2\rfloor}(4/3)^B$: at four $1+64/81$,
+for $B\ge5$ at most $1+256/243$ (five/six then excess factor $8/9$
+per two). $A\le\kappa_B\sqrt2 M^\theta<M$ since $M^\xi>2^{13/5}>4$.
+All-ones rank gives $p-d\ge B-c$.
+
+Right overhead fits prefix:
+\[
+\sum_{\rm block}(B+1)M/2^B+\sum_{\rm canon}M
+\le2n/2^B+2^{\lceil3\ell/4\rceil}
+\]
+by $M\le bM/B$, $B+1\le2B$, distinct small powers.
+$2^\ell\le2n$, $2^B\ge n^\xi$ give $a\le2n^\theta+1+2^{3/2}n^{3/4}$.
+At $\ell\ge17$, $n\ge2^{16}$ and $\theta-3/4>1/24$ give
+$2^{5/6}<9/5$ as coefficient, hence $a<(381/100)n^\theta<n$
+using $n^\theta>100$.
+At $\ell\ge25$, $n\ge2^{24}$ gives term $\le\sqrt2 n^\theta$,
+$a<(343/100)n^\theta$.
+
+$b+(B+1)/2^{B-c}\le b\lambda_B$ with
+$\lambda_4=21/16,\lambda_5=23/20,\lambda_{\ge6}=55/48$
+(six/seven extra $\le7/48$, decays per two);
+$\kappa_{\ge6}\le1+2048/2187$.
+For $z=2^{d-\xi p}\in[1/\sqrt2,\sqrt2]$, square at convex endpoints:
+$\kappa_Bz+\lambda_B/z$ bounded by $173/50,93/25,71/20$ respectively.
+Canonical $\kappa=1,\lambda=1+1/b$. Multiply by $bM^\theta$.
+Remainder $<M$: lengths shrink by $\ge B+1$. With $b\le2B-1$ sum factor
+$n^\theta(2B-1)^\xi/(1-(B+1)^{-\theta})$. Suffix/upload $<32B+2\ell$.
+
+At $17\le\ell\le24$, bound $((2B-1)/\ell)^\xi$ by $v$, prefix
+and suffix/upload by $P,Q$ in $n^\theta\ell^\xi$ units.
+
+|$\ell$|$B$|$1000v$|$100P$|$1000Q$|
+|---:|---:|---:|---:|---:|
+|17|4|832|140|14|
+|18|4|823|160|8|
+|19|4|813|183|5|
+|20|5|848|105|4|
+|21|5|839|120|2|
+|22|5|831|137|2|
+|23|5|824|156|1|
+|24|5|816|134|1|
+
+$v^{400}\ell^{83}>(2B-1)^{83}$. Prefix convex in $\log_2 n$:
+check $k=\ell-1,\ell$.
+\[
+ ((2^{k+1-B}+1+2^{\lceil3\ell/4\rceil})/P)^{24}
+ <\ell^5\,2^{19k}.
+\]
+Suffix plus upload:
+$((32B+2\ell)/Q)^{24}<\ell^5 2^{19(\ell-1)}$.
+$5^{19}7^{24}>25^{24}$, $6^{19}>4^{24}$ give $1-(B+1)^{-\theta}$
+$>18/25$ at four, $>3/4$ at five. Each endpoint times $v$ over
+this bound plus $P+Q$ is $<23/4$.
+
+At $\ell\ge25$, $B\ge6$, $(2B-1)/\ell<137/300$ give
+$((2B-1)/\ell)^\xi<43/50$. $7^{19}11^{24}>50^{24}$
+gives $(B+1)^{-\theta}<11/50$; $\ell^\xi>19/10$ gives $P<343/190$.
+$B<\ell/3$ gives suffix/upload $<13\ell$, $Q<1/100$ by
+$n/\ell\ge2^{24}/25$, $\theta>3/4$, $(2^{24}/25)^3>1300^4$.
+Sum $(71/20)(43/39)+343/190+1/100<23/4$.
+For $\ell<17$, raw $(n/\ell)^\xi\le(2^{16}/16)^{5/24}<23/4$
+by increasing $2^\ell/\ell$. Thus $W\le\min(n,(23/4)n^\theta\ell^\xi)$.
+Lead $bM=n-o(n)$, $b\ge B=\Theta(\ell)$ gives
+$b2^{p-d}\ge bM^\theta/\sqrt2=\Omega(n^\theta\ell^\xi)$.
+
+## Setup and finite search
+
+Pay proof.md code, addresses and copies. Walsh $O(pM\ell)$ sums to
+$O(n\ell)$ by $p=O(\ell)$, $b\ge B=\Theta(\ell)$. Flags/ranks
+$O(2^B\ell)$ per block, online $O(\ell)$ per term.
+
+Keep base; try $B_0\le B\le\min(2B_0,\lfloor\ell/2\rfloor-1)$,
+base cap $a_0$, seeds $a=\lfloor ja_0/\ell\rfloor$ ($0\le j\le\ell$),
+partition $n-a$ at $B$. For $d\in[d_*-1,d_*+1]\cap[1,p-1]$,
+canonical (passes $d_*$) or, if $p\ge\lceil3\ell/4\rceil$, $h\in\{B,b\}$,
+$h\le p$, $c=\min(d,c_0)$,
+$c_0\in\{\lfloor h/2\rfloor,\lfloor(2h+1)/3\rfloor,\lfloor(3h+2)/4\rfloor\}$.
+Require $1\le c\le d$, $p-d\ge h-c$, conditional expectation, $A<M$.
+Least missing $[0,2^h]$ ($h\le b$), $h+1$-bit labels.
+
+Keys $(V,J,h,c,d)$ or $(J,V,h,c,d)$, $V=bA+V_{\rm charge}$.
+Canonical $(J,h,c)=(M,0,0)$; other $J=(h+1)M/2^h$.
+Keep if $n-a-s_f+\sum J\le n$; always update
+$a=\max(0,\min(a_0,\sum J-s_f))$, stop at repeat of last or six.
+Ties base, $B$, seed, rule, step. $a\le a_0=o(n)$, remainder $<M\le n/B$,
+lead $bM=n-o(n)$. $d=\xi p+O(1)$ gives $b2^{p-d}=\Omega(n^\theta\ell^\xi)$.
+Poly public trials at $2^d\operatorname{poly}(\ell)$ each.
+
+## Exact raw union
+
+Repeat searches in order. Count one at zero span; send counts to old
+and joined spans even if equal. Drop full spans. Terminal sum $|E|$;
+above $2^{3d}$ proper spans use $A_{\rm cert}=A$. Two trie stages,
+padded $d^2$-bit row-slot keys, elimination, $p+1$-bit counts and
+$O(\ell)$-bit pointers cost $2^{3d}\operatorname{poly}(\ell)$ per trial
+($3\xi<\theta$). $V=bA_{\rm cert}+V_{\rm charge}$, $A<M$.
+Deduplicate completed unions, charge traversal/sort by $A$.
+Retain older trials, masks, decoders and floors.
+
+## Extended ordinary search
+
+At $\ell\ge8$ append both exact-union searches with
+$\max(3,\lfloor B_0/2\rfloor)\le B\le\min(3B_0,\lfloor\ell/2\rfloor)$.
+Old caps/seeds/order/feedback/guards/six-step limit. Use
+$d\in[d_*-2,d_*+2]\cap[1,p-1]$, canonical or $1\le h\le\min(p,b)$,
+$1\le c\le\min(h,d)$, $p-d\ge h-c$ at $p\ge5$. Empty: literals, $w=0$.
+Poly trials, $B=\Theta(\ell)$, $a=o(n)$, $d=\xi p+O(1)$: eventual loss.
+Add column-repair.md companions, same state/feedback.
+
+## Short spectral labels
+
+Try $5\le p\le\min(20,\ell)$, $1\le h\le p$,
+$u=p-h,H=2^u,B=2^h,J=hH$, and integer
+$0\le f\le\min(\lfloor(J+u)/4\rfloor,\lfloor\tau/2\rfloor)$.
+With $N=2^p$, $\tau=\tau(n)$, set $\Lambda=\min(J+u-4f,\lfloor\tau\rfloor-2f)$.
+$\lambda=0,\Lambda,(J+u-n)\bmod N$ in $[0,\Lambda]$,
+$b=\lfloor(n-J-u+\lambda)/N\rfloor\ge h$, $b>u$.
+Extended $d$, $1\le c\le\min(h,d)$, $p-d\ge h-c$;
+$(h,c)$ generator, volume $<N$, completed $E$, $A=|E|$.
+
+Prefixes $J+u-\lambda,u$, first digit $v$ ($b-u$ bits), others
+full, suffix $s=n-2^pb-J-u+\lambda$. Zero first digit temporarily;
+high-Walsh low-zero slice gives $\sum X_j=0$.
+First $z\in[Hv,H(v+1))$ avoiding $-1-X_j\bmod Q$: exhaustion
+sums to $2Hv+H+1=0\bmod Q$, impossible since in $(0,2Q)$ and
+$2^b-H\equiv H\pmod{2H}$. $v=\lfloor z/H\rfloor$. Block sum
+$B(X_j+z)\ne-B$ excludes all $B$ distinct $-1\pm t$ occurring
+($1\le t\le B/2$, sum $-B$). Omit first by $t$, minus first.
+Zero modified digits; one $b$-bit ranks, $h$-bit ordinals.
+
+First $4f$ left literals: row-major $2\times2$ words, column XORs on one.
+Send row $x\bmod2$, XOR $y\bmod2$. For $(r,c')$ use
+$y=x\oplus1\oplus r\oplus c'$; decode from row or matching XOR.
+
+Literal, four-record XOR, cyclic tails (four-record.md), eligible
+$p'\le p$. States $s,R_s\le s$, bills $T_s,D_s$ without upload.
+Pool remaining left prefix, cyclic left literals, terminal suffix in
+order ($P$ bits). $K=2^{p-d}$, $L=\min(bK,\lfloor\tau\rfloor+s-R_s-\lambda-2f)$.
+Maximize $e\le L$ with $P'\le P$, $AP'\ge Ne$, $P'=qe+r$,
+$0\le r\le q$, $r<e$; fallback $e=0$. Largest such $P'$:
+encode first $P'$ bits with $q$ ordered basis copies, sum after each
+of first $r$ copies. One sends syndrome on $E$. Zero skips $e$ cyclic
+slots from $\lfloor xP'/N\rfloor$. Sum spacing $\ge e+1$ yields
+basis or $e-1$ units plus sum, invertible. Cyclic start interval
+gives each skipped cell $\le\lceil Ne/P'\rceil\le A$ masks.
+Match to first equally many $E$ masks, then complements in order.
+Recover from returned bits/syndrome. Other shifts ordinary,
+low-aligned tail or zero. Uniform local views, upload $2p\le2\ell$.
+
+Alternatively $r=\min(L,\lfloor P/2\rfloor)>0$ stripes of width
+$k=\min(\lfloor P/r\rfloor,\lceil N/A\rceil)$, widen first $P-rk$ by one
+if $k<\lceil N/A\rceil$. One stores XORs. Zero skips $\lfloor xk_i/N\rfloor$
+in width $k_i$. Offer XOR on $E$ plus $a_i=\max(0,\lceil N/k_i\rceil-A)$
+consecutive good masks on their ordered cycle. Load $j=\lceil\sum a_i/(N-A)\rceil$.
+Skip cell size $\le\lceil N/k_i\rceil$: match to first equally many offers,
+then ordered complements. Recover by XOR, same privacy.
+$(q,\sigma)=(e,e)$ or $(r,r-j)$ (state, good saving); larger $\sigma$, syndrome first.
+
+Rank drop: proof.md raw recovery. Else read ranks/labels, send
+ranks and shorter label/count list (labels first). Increment largest
+ranks per count, frequency ties. Pack block order, radix $2^g+1$,
+$m=\min(16,L_g)$, $L_g=K/2^g$, $K=2^{p-d}$.
+$F(g)=\min(hL_g,(L_g/m)\lceil\log_2((2^g+1)^m)\rceil)$ weakly
+decreases: $L_g$ halves, width at most doubles as
+$2^{g+1}+1\le(2^g+1)^2$ (no growth if $m$ halves).
+
+$g_0=h-c\le g$, $U=b(A+K)+J+2u-\lambda-f-\sigma$.
+Bad masks lose this saving but skip $bK\ge\sigma$.
+$T=U+hK/2^{g_0}+T_s$, $C=U+F(g_0)+D_s+2p$ (no tail upload).
+Heads $n-s,n-s+\lambda+2f+q$; total $n,\le n+\tau$.
+Minimize $W$: full block then $p,h,d,c,\lambda,f$, suffix.
+If $\lfloor\tau\rfloor\le512$, retest winner's $(p,h,d,c)$:
+$0\le\lambda\le\min(J+u,\lfloor\tau\rfloor+64)$, $0\le f\le512$,
+$4f\le J+u-\lambda$, $\lambda+2f\le\lfloor\tau\rfloor+s-R_s$.
+Retain winner. Old groups fit $P'=\lceil N/A\rceil e$.
+Bounded $p$: $O(n\ell)$ work, eventual loss.
+
+### Refine winning stripes
+
+Good slack $\delta_y=\min(h(L_{g_0}-L_g),F(g_0)-F(g))$.
+Stripe groups $i=0,1$ narrower first, sizes $r_i$, demand $D_i=r_i a_i$.
+Least $j\ge0$: $z_y=\min(r,j+\delta_y)$ meets
+$\sum_y\min(r_i,z_y)\ge D_i$, $\sum_y z_y\ge D_0+D_1$ (good masks).
+Uniform ceiling feasible. Allocate $D_0$ in mask order, first
+$(z_y-r_1)_+$ then up to $\min(z_y,r_0)$ total. Remaining clipped
+at $r_1$ meets $D_1$ since
+$\sum_y\min(r_1,z_y)-\max(0,D_0-\sum_y(z_y-r_1)_+)\ge D_1$.
+Each group assigns consecutive cyclic stripes in mask order,
+$\le r_i$ per mask, total $D_i$ gives $a_i$ each. Skip empty groups.
+Bad offers/target matching unchanged. Good extras $\le j+\delta_y$,
+$\sigma=r-j$. Same states, prior first.
+
+### Short ordinary suffix
+
+For the winning layout try short-label child at $s$, $p'<p$,
+$\lambda=f=q=0$, literal/four-record/cyclic tails. Pool child left
+literals in order. Keep outer codes, require pool capacity and
+$R_s\le\min(s,s+\lfloor\tau(n)\rfloor-\lambda-2f-q)$ (outer values).
+Order by $\max(T_s,D_s),T_s+D_s$, width, $h,d,c$, tail. Substitute
+only if outer $W$ falls. All reply, charge child $T_s,D_s$ alone.
+Nonpool child targets use its low-aligned shift.
+
+Then retest $0\le f\le512$, $4f\le J+u-\lambda$,
+$2f+\lambda\le\lfloor\tau\rfloor+s-R_s$. Keep heads/tail; recompute
+pool, syndrome and stripes. Add child's slack at low $p'$ bits of $y$
+to $\delta_y$ in allocator. Child drop saves
+$b'K'+\min(h'L'_{g'_0},F'(g'_0))$ (empty spectrum).
+Both bills absorb sum; bad-mask bound stays. Prior first.
+
+Also $p=21,22$ with $p\le\ell$, $\lambda=f=q=0$, old tails,
+guards/bills, prior first.
+
+Zero-funded $b=u\ge h$, $5\le p\le\min(22,\ell)$, empty digit zero.
+First $z\in[0,H)$ avoiding $-X_j\bmod Q$. Exhaustion contradicts
+$H(H-1)/2\equiv1\bmod Q$ since $H=Q-1$, $\sum_j X_j=0$.
+Nonzero block sums: omit first missing $\pm t$, $1\le t\le B/2$,
+in old order. Old zero-funded rules and ties.
+
+### Several adjusted digits
+
+Zero-funded $5\le p\le\min(23,\ell)$, $h\le b<u$, $r=2^{u-b}\le16$.
+Prefixes $J+rb,rb+r$. Omit source slots $kB$ ($0\le k<r$), initially
+zero; other slots in order. Heads $Nb+J+rb+r$; require
+$0\le s=n-Nb-J-rb-r<N$, old tails. High Walsh $X_j$: choose first
+$a_g\in[0,Q)$ avoiding $-X_j$ for $j\equiv g\pmod r$ ($Q-1$ entries).
+Replace zeroed slots by inverse $r$-Walsh of $a$ mod $Q$.
+High Walsh gains $a_{j\bmod r}$; block sums nonzero. Omit first
+missing $\pm t$. Zero stores $b$-bit words and extra flags at
+selected adjusted slots; one ranks/labels. Recover ordinary source
+indices. $U=b(A+K)+J+2rb+2r$ (up to $r$ extra raw bits).
+Ties prior, then $p,h,d,c,b$, tail.
+
+For last three families, zero-funded residue/prefix $s_0,L_0$.
+Try endpoints $\lambda$ of
+$[\max(0,-s_0),\min(L_0,\lfloor\tau(n)\rfloor,N-1-s_0)]$ if nonempty.
+Left literals $L_0-\lambda$, $s=s_0+\lambda$, $f=q=0$.
+Head bills drop by $\lambda$, states $n-s,n-s+\lambda$.
+Old suffixes and minimum, prior first.
+
+### Pack adjusted fields
+
+Zero-funded adjusted rows: powers of two $2\le g\le\min(r,2^{b-1})$,
+$m=r/g$. Consecutive $g$-slot groups store radix-$Q$ fields in
+$bg+1$ bits since $(1+2^{-b})^g\le e^{1/2}<2$.
+Other raw words $b$ bits in order. Prefixes $J+rb,rb+m$,
+heads $Nb+J+rb+m$, $0\le s=n-Nb-J-rb-m<N$.
+Read each touched group once, send requested $b+1$-bit residues.
+Over $bA$ charge probes $m((g-1)b+1)$, replies $r$.
+Literals $J+2rb+m$, other bills, shifts, recovery as before.
+Minimize $W$: prior, then $p,h,d,c,b,g$, suffix.
+
+Winning unpacked added row, $f=q=0$, no ordinary child:
+fix $p,h,b,d,c$. Try old $\lambda$ and
+$\lambda_-+\lfloor a(\lambda_+-\lambda_-)/8\rfloor$, $a=0,\ldots,8$.
+At each suffix pool actual left literals in source order.
+With $f=0$ use syndrome/exact stripes,
+$q\le\min(\lfloor\tau\rfloor+s-R_s-\lambda,bK)$.
+Adjusted raw/spectral terms and saving $\sigma$. Prior first.
+
+Ungrouped zero-funded extensions $(p_{\max},r_{\max})=(24,64),(25,128)$,
+in order, $p\le\ell$, prior first.
+
+## Partition into zero-funded heads
+
+Try $b_0(p)=\lceil p/3\rceil,\lceil2p/7\rceil,\lceil p/4\rceil,
+d_*+\lceil\log_2p\rceil$ in order. At each residue choose largest
+$p\ge12$ fitting at $b_0(p)$, then largest fitting $b$. $h=\min(b,p)$, $c=d$.
+Strict/equal/multi-adjusted head for $b>u,b=u,b<u$, no cap
+on $r=2^{u-b}$; no funding or internal tail.
+Head length/state $L=Nb+J+(r(b+1)\text{ if }b<u\text{ else }u)$.
+Extended $d\le h$, volume $<N$. Exact census, else repeated lows
+plus all flags once, synthetic order. Key $(T,F(h-d),d)$.
+$d_*$ fits as $\xi p+1/2\le p/4$, $\sqrt2N^\theta<N$ for $p\ge12$.
+
+$L-Nb$ decreases weakly ($J$ and extra digit bits) and is
+$\le3N/4$ for $b\ge3$.
+Thus $L$ increases in steps $\le N$, residue $<N$, widths decrease.
+Zero sends final literals. Both answer all heads using
+low bits of their largest-width masks. XOR only the target's shift
+(zero for residue). Uniform local masks give privacy. Sum bills
+without local uploads plus two root masks. States $n,\le n$.
+Compare by $W$, earlier choices first.
+
+$b=\Theta(p)$ since $b_0=\Theta(p)$ and next width fails. Lead
+$Nb=n(1-o(1))$, $bK=\Omega(n^\theta\ell^\xi)$: eventual loss.
+Public planning uses prior budget over $O(\ell)$ heads per trial.
+
+Repeat for $p\ge5$, add starts $\max(3,d_*+j)$, $j=0,1,2$.
+$1\le c\le d$, $p-d\ge h-c$; key $(T,F(h-c),d,-c)$, prior first.
+At $5\le p<12$, $1\le d_*\le\lceil p/4\rceil$ by rounding.
+At $b=2$, overhead $\le11N/16$. Label probes $hK/2^{h-c}$.
+
+Repeat seven expanded partitions: $e=\lfloor r/Q\rfloor$,
+$S=\min(r,b+1+\operatorname{bitlen}(e)+e\log_2r)$ on adjusted heads.
+At $S<r$ choose smallest least-frequent synthetic $z$ (count $\le e$).
+Store $a-\mathbf1_{a>z}$, or zero at escapes. Append $z$ ($b+1$ bits),
+count ($\operatorname{bitlen}(e)$), sorted $\log_2r$-bit ordinals padded to $e$.
+Read/send once including repeats. Decode $z$ at escapes, else
+$w+\mathbf1_{w\ge z}$ at synthetic slots. Other words unchanged.
+Prefixes $J+rb,rb+S$, heads $Nb+J+rb+S$, $J+2rb+2S$ in $U$.
+At $S=r$ use flags. $r$ at least halves, $rb$ drops, $S$ grows
+$\le1$ ($e,\log_2r$ nonincreasing). Overhead decreases weakly
+through exit to $u$. Prior first; same privacy/loss.
+
+Grouped partitions: $G=8,32,128,512$, $g=\min(G,2^{b-1},r)$,
+$m=r/g$. Same seven starts, old grouped bills, no tail in heads.
+Repeated list: read each touched group once, send repeated lows and
+selected flags once, synthetic order. Each distinct slot contributes to $bA$. Since $m=\max(r/G,r/2^{b-1},1)$,
+$rb+m$ decreases weakly inside adjustment and drops to $u$ at exit.
+Same sizing, shifts and loss. $W$, prior first.
+
+Fund winner with $B_0'=\lfloor\tau\rfloor+s$, final residue $s$.
+Per head left prefix $L_0$, $k=\lceil N/A\rceil$.
+For $a=0,\ldots,16$, head order: debit
+$g=\min(B,\lfloor a\min(\lfloor L_0/k\rfloor,bK)/16\rfloor)$
+if census completed, else zero. Initially $B=B_0'$.
+Then in order $f=\min(\lfloor B/2\rfloor,\lfloor(L_0-kg)/4\rfloor)$,
+debit $2f$, word parity on first $4f$.
+Next $kg$: $k$ chunks of $g$ bits, XOR on one.
+Zero skips $\lfloor x/A\rfloor$, one sends XOR on $E$.
+Match skipped cell into $E$, then complements. Good saves $g$;
+bad omits $bK\ge g$. Both save $f$. Apply target low permutation
+only (root upper bits fixed), uniform marginals.
+States $n,n-s+\sum(2f+g)$; both bills save $\sum(f+g)$.
+$W$, prior then $a$. Lead spectral term remains.
+
+Same unfunded partition, $a=1,\ldots,16$, $k=\min(w,\lceil N/A\rceil)$
+for $w=2,3,4,6,8,12,16,24,32,48,64$. Use $g$ width-$k$ stripes
+with earlier cyclic offers, same word parity/state.
+$j=\lceil g(\lceil N/k\rceil-A)_+/(N-A)\rceil$ gives savings $f+g-j$
+on both bills (bad masks omit $bK\ge g$).
+Same permutation lift. $W$, prior then $w,a$.
+
+Repeat stripe trials with least $j\ge0$ satisfying
+$\sum_{y\notin E}\min(g,j+\delta_y)\ge g(\lceil N/k\rceil-A)_+$.
+Count spans through column $h$, mark rank, keep mark on high
+transitions. Keep full spans; use terminal full counts by mark.
+Caps $2^{18}$ low, $(d+1)2^{18}$ marked states; overflow uniform.
+One-group allocator with quotas $\min(g,j+\delta_y)$.
+Good slack absorbs both extras. Same bad case/state/match/saving, prior first.
+
+Retest adaptive stripes on every full unfunded partition,
+by start then growing, restricted, escape, grouped by cap. Prior first.
+Try proper nonempty prefixes (longest first), literal tail on zero;
+use its $s$ for adaptive funding. Prior first.
+Append each smaller-width full unfunded tail to each distinct first
+head. Fund joined lists and proper prefixes. Prior first.
+Undo winning partition funding. Try one nonleading head at fixed $p$,
+decrement $b$ by 1--4, $b'\ge\max(3,d_*)$, restricted, escape or grouped
+format with smaller footprint. Recompute starts/residue, fund adaptively.
+Other heads fixed. $W$, prior then head, decrement, format.
