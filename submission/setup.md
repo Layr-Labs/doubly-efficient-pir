@@ -1,0 +1,35 @@
+# Streaming setup
+
+Compute the public partition and all selected generator matrices.
+For each head scan its real input interval, restore the public zero
+suffix and form the raw digits. In a Mersenne head process a complete
+fixed-width palette group at a time. For shared and striped modes buffer a whole fixed-size bundle.
+Compute the prescribed label choices and indices using bounded
+local tables of occupied values. Write the separate dictionary
+columns or the single sorted dictionary rank, and the recoded
+primary digits. In individual-label mode
+use the least missing value within each group. Write only the
+real input bit positions of the recoded primary. Enumerate the
+one or two striped vacancies per block by their public periodic formula.
+Compute the packed Walsh transforms of the primary and metadata
+cubes over their respective odd moduli. Scan a ranked result in
+fixed-height frequency blocks, write its canonical slot and rank
+stream, and write one label per block. For canonical results write
+every field at its stipulated width except the public stripe deletions. The original input, setup
+buffers and public planning workspace are discarded once setup
+has finished.
+
+All widths are bounded by 160 residue bits. The palette groups,
+ranked result blocks and local bit fields have fixed maximum sizes.
+Use packed pages of \(\Theta(\ell)\) bits with \(O(\ell)\) bit work per
+global page transfer. Local buffers carry the bounded incomplete
+group across a page boundary, retaining each page until its contents
+are consumed. Temporary offsets in the bounded buffers and pages
+have \(O(\log\ell)\) bits. Sequential counters advance across the
+streams. This gives \(O(n\log\ell)\) bit work for encoding, digit
+expansion, rank packing and storing fields. The sum of virtual
+primary and auxiliary digit lengths is \(O(n)\), by the state
+allowances and fixed widths. The packed transform in transform.md
+gives total \(O(n\ell/\log_2\ell)\) bit work. Public code formation,
+chart comparisons, and address calculation are
+\(O(n^\xi\operatorname{poly}(\ell))\) plus bounded finite-tier work.
