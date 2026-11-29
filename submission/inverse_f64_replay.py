@@ -1,0 +1,257 @@
+from random import Random
+
+from replay import walsh
+from thin_extended_replay import compare as incumbent
+from thin_head_replay import option, pack_component, polar, recover_component, state_widths
+
+
+def times(a,b):
+    v=0
+    while b:
+        if b&1:
+            v^=a
+        b>>=1
+        a<<=1
+        if a&64:
+            a^=67
+    return v
+
+
+MUL=tuple(tuple(times(a,b) for b in range(64)) for a in range(64))
+
+
+def frobenius(a,count):
+    for _ in range(count):
+        a=MUL[a][a]
+    return a
+
+
+SUB=tuple(a for a in range(64) if frobenius(a,3)==a)
+REL=tuple(a^frobenius(a,3) for a in range(64))
+TR=tuple(REL[a]^frobenius(REL[a],1)^frobenius(REL[a],2) for a in range(64))
+INV=(0,)+tuple(MUL[a].index(1) for a in range(1,64))
+REP=(0,)+tuple(min(MUL[a][b] for b in SUB[1:]) for a in range(1,64))
+DIRECTIONS=tuple(sorted(set(REP[1:])))
+ORDINAL={a:j for j,a in enumerate(DIRECTIONS)}
+LABEL={a:j for j,a in enumerate(SUB)}
+DUAL=tuple(sum(TR[MUL[a][1<<j]]<<j for j in range(6)) for a in range(64))
+FIBERS={c:tuple(tuple(y for y in range(64) if REL[MUL[c][y]]==s) for s in SUB)
+        for c in DIRECTIONS}
+
+
+def quote(n):
+    before=incumbent(n)[1]
+    best,selected=before,None
+    b,r=divmod(n,4096)
+    if 10<=b<=15:
+        extra=13 if b>12 else 0
+        Q=(1<<b)+(1 if not extra else -1)
+        L=(Q**8-1).bit_length()
+        w=Q.bit_length()
+        T=126*L+2*w+extra
+        S=9*512*L+(w<<12)
+        raw=(T+r,T+r+24,S+r)
+        if raw[0]<best[0] and raw[1]<=best[1]:
+            best,selected=raw,(b,r,L,w,extra,None)
+        if r>=64:
+            (t,_,right),suffix=option(r,3)
+            coded=(T+t,T+t+24,S+right)
+            if coded[0]<best[0] and coded[1]<=best[1]:
+                best,selected=coded,(b,r,L,w,extra,suffix)
+    return before,best,selected
+
+
+def outer_swap(v):
+    return (v>>6)|((v&63)<<6)
+
+
+def head_phase(v):
+    return TR[MUL[v&63][v>>6]]
+
+
+def dual(v):
+    return DUAL[v&63]|(DUAL[v>>6]<<6)
+
+
+def character(target_mask,v):
+    return 1-2*((target_mask&v).bit_count()&1)
+
+
+def project(v):
+    return (v&7)|(((v>>6)&7)<<3)
+
+
+def embed(v):
+    return (v&7)|((v>>3)<<6)
+
+
+class State:
+    def __init__(self,bits):
+        self.bits=bits
+        self.buf=bytearray((bits+7)//8)
+
+    def write(self,start,width,value):
+        assert 0<=start<=start+width<=self.bits and value>>width==0
+        if not width:
+            return
+        a=start//8
+        b=(start+width+7)//8
+        prior=int.from_bytes(self.buf[a:b],'little')
+        self.buf[a:b]=(prior|(value<<(start%8))).to_bytes(b-a,'little')
+
+    def read(self,start,width):
+        assert 0<=start<=start+width<=self.bits
+        return sum(((self.buf[j//8]>>(j%8))&1)<<(j-start)
+                   for j in range(start,start+width))
+
+
+def pack_head(data,local,plan):
+    b,r,L,w,extra,suffix=plan
+    Q=(1<<b)+(1 if not extra else -1)
+    missing=0
+    if extra:
+        present=set(data)
+        missing=next(x for x in range(4097) if x not in present)
+    main=9*512*L+(w<<12)
+    local_sizes=state_widths(suffix) if suffix else (0,r)
+    states=[]
+    for role in range(2):
+        raw=[0]*4096
+        for i,value in enumerate(data):
+            value-=bool(extra and value>missing)
+            raw[dual(i)]=-value if role and head_phase(i) else value
+        spectrum=walsh(raw,Q)
+        offset=main+(extra if role==0 else 0)
+        state=State(offset+local_sizes[role])
+        for c in DIRECTIONS:
+            for a in range(64):
+                for j,ys in enumerate(FIBERS[c]):
+                    cell=0
+                    for y in reversed(ys):
+                        cell=Q*cell+spectrum[a|(y<<6)]
+                    state.write(((ORDINAL[c]*64+a)*8+j)*L,L,cell)
+        address=9*512*L
+        for value in spectrum:
+            state.write(address,w,value)
+            address+=w
+        if role==0:
+            state.write(main,extra,missing)
+        state.write(offset,local_sizes[role],local[role])
+        states.append(state)
+    return tuple(states)
+
+
+def head_reply(state,mask,role,target,L,w,Q,extra):
+    a,v=mask&63,mask>>6
+    scale=dual(target)
+    special=state.read(9*512*L+w*mask,w)
+    total=8*special
+    for x in range(1,64):
+        c=REP[x]
+        k=MUL[x][INV[c]]
+        label=LABEL[REL[MUL[c][v]]^INV[k]]
+        row=x^a
+        packet=state.read(((ORDINAL[c]*64+row)*8+label)*L,L)
+        for y in FIBERS[c][label]:
+            packet,value=divmod(packet,Q)
+            total+=character(scale,(row|(y<<6))^mask)*value
+        assert packet==0
+    missing=state.read(9*512*L+(w<<12),extra) if role==0 else 0
+    return total,missing,63*L+w+extra*(role==0)
+
+
+def test_cone():
+    assert len(DIRECTIONS)==9 and len(SUB)==8 and set(TR)=={0,1}
+    for u in SUB[2:]:
+        assert (u^INV[u])^frobenius(u^INV[u],1)^frobenius(u^INV[u],2)==1
+    weights=[0]*4096
+    weights[0]=8
+    for x in range(1,64):
+        for y in range(64):
+            weights[x|(y<<6)]=int(REL[MUL[x][y]]==1)
+    assert sum(bool(v) for v in weights)==505
+    W=walsh(weights,65537)
+    for i in range(4096):
+        assert (2-2*head_phase(i))*W[dual(i)]==(1024 if i==0 else 0)
+    print('inverse F64 exact cone masks and offsets',4096,505,flush=True)
+
+
+def test_length(n):
+    before,after,plan=quote(n)
+    assert plan and after[0]<before[0] and after[1]<=before[1]
+    rng=Random(812418+n)
+    b,r,L,w,extra,suffix=plan
+    Q=(1<<b)+(1 if not extra else -1)
+    raw=tuple(rng.getrandbits(b) for _ in range(4096))
+    if suffix:
+        d,k,tail,*_=suffix
+        more=tuple(rng.getrandbits(k) for _ in range(64))
+        literal=rng.getrandbits(tail)
+        local=pack_component(more,literal,suffix)
+        left_len,right_len=state_widths(suffix)
+    else:
+        literal=rng.getrandbits(r)
+        local=(0,literal)
+        left_len,right_len=0,r
+    states=pack_head(raw,local,plan)
+    assert states[1].bits==after[2] and max(s.bits for s in states)<=11*n
+    main=9*512*L+(w<<12)
+    local=states[0].read(main+extra,left_len),states[1].read(main,right_len)
+    targets={0,1,(b<<12)-1,n-1}
+    if r:
+        targets.add(b<<12)
+    count=0
+    for j in sorted(targets):
+        s=j-(b<<12)
+        if s<0:
+            i,k=divmod(j,b)
+            local_word=project(i)
+            expected=(raw[i]>>k)&1
+        elif suffix and s<(suffix[1]<<6):
+            local_word,k=divmod(s,suffix[1])
+            i=embed(local_word)
+            expected=(more[local_word]>>k)&1
+        else:
+            local_word=i=0
+            k=s-((suffix[1]<<6) if suffix else 0)
+            expected=(literal>>k)&1
+        for trial in range(8):
+            mask=rng.randrange(4096)
+            a,z=mask,mask^outer_swap(i)
+            x,missing,t0=head_reply(states[0],a,0,i,L,w,Q,extra)
+            y,_,t1=head_reply(states[1],z,1,i,L,w,Q,extra)
+            coef=1024*character(dual(i),a)
+            decoded=(x+(1-2*head_phase(i))*y)*pow(coef,-1,Q)%Q
+            if extra:
+                decoded+=decoded>=missing
+            assert decoded==raw[i]
+            if suffix:
+                masks=project(a),project(z)
+                assert masks[1]==masks[0]^polar(local_word,3)
+                suffix_value,suffix_lit,local_cost=recover_component(local,suffix,local_word,masks)
+            else:
+                suffix_value,suffix_lit,local_cost=0,local[1],r
+            assert t0+t1+local_cost==after[0]
+            if s<0:
+                value=decoded
+            elif suffix and s<(suffix[1]<<6):
+                value=suffix_value
+            else:
+                value=suffix_lit
+            assert (value>>k)&1==expected
+            count+=1
+    print('inverse F64 quote',n,before,after,tuple(s.bits for s in states),count,flush=True)
+    return count
+
+
+if __name__=='__main__':
+    test_cone()
+    examples=(40960,43008,45056,49152,53248,57344,61440,65535)
+    checked=sum(test_length(n) for n in examples)
+    current=wire=0
+    for n in range(40960,65536):
+        before,after,plan=quote(n)
+        if plan:
+            current+=1
+            wire+=after[1]<before[1]
+    print('inverse F64 addressed and strict T C',checked,24576,current,wire,flush=True)
