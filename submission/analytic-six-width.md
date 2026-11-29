@@ -1,0 +1,466 @@
+# Exact all-size head selector
+
+Let \(\theta=(\log_2 3)/2\), \(\xi=1-\theta\),
+\(\beta=1000/11\) and \(G_k(x)=\lfloor10^k x^{527/665}\rfloor\)
+for every nonnegative rational \(x\). Determine these floors by
+integer powers. For a remaining length \(l<768\), use the
+terminal selector in terminal-codes.md and its public root
+storage test when part of a larger input. The terminal charges, even
+including its standalone mask bits, are at most
+\((37621499/10000000)l^\theta\).
+We use \(527/665<\theta\), or equivalently \(2^{1054}<3^{665}\).
+
+Otherwise choose the largest \(M=2^p\) with \(6M\le l\).
+Put \(v=\lfloor l/M\rfloor\) and \(y=l/M-v\). Thus \(6\le v\le11\),
+\(0\le y<1\), \(p\ge6\). For \(p\ge38\), let \(d_0\) be the largest
+integer with \(4^{d_0}3^p\le4^p\), and put \(t=4^{d_0}3^p/4^p\).
+Then \(d_0\le \xi p<d_0+1\) and \(1/4<t\le1\).
+Use phase-certificates.md. It gives the unique half-open remainder
+interval \([a,b)\) at width \(v\), and the unique half-open subinterval
+in \(t\) inside it after division of both phase boundaries by \(2^{20}\).
+Include the final endpoint 1 in the last phase subinterval.
+The exact endpoints cover all phases and remainder sizes.
+The suffix \(s_m\), \(s_{m,k}\) or \(x_{m,k}\) marks a padded
+final ranked head of width three or six using the shear
+and optional gate in
+sheared-vacancies.md. The tags \(sc,sc2\) mark the width-three
+canonical shear with one vacancy in half or one quarter of the eight-slot blocks at offset ten.
+The width-fourteen stripe may use a
+gated or ungated prefix with its separate reserve count.
+
+A head entry \(j/w\) means width \(w\) at scale \(M/2^j=2^q\).
+Suffixes \(r,c,m,p,k\) select ranked, canonical, individual-label
+Mersenne, shared-label Mersenne, and ranked-dictionary Mersenne
+heads. The suffix \(v_a\) gives a shared dictionary with the
+indicated normal count \(a\). A suffix consisting of \(z\), the decimal reserve bank
+count, optionally an underscore and the decimal gate parameter, and a terminal \(k\) selects the striped
+ranked-dictionary head of stripe.md. Feed the heads successive input intervals.
+Each real head consumes exactly \(w2^q\) bits. In a padded layout only
+the last head is padded, its real length is the complete unconsumed
+interval, and its virtual capacity is \(w2^q\). If that interval is
+empty, omit the last head and charge its table allowance only as
+an upper bound. Record digits are
+consecutive \(w\)-bit words, little-endian, with any part outside the
+real interval set to zero. The ordinary rank, canonical and Mersenne
+encodings are defined in proof.md. For a real layout let
+\(f=\sum w/2^j-v\). The next suffix has length \((y-f)M\).
+Every chart has the displayed geometry with \(0\le f\le a\) for
+real layouts and enough capacity \(f\ge b\) for ordinary
+padded layouts. The \(z_s\) head instead has eligible capacity
+\(7(1-(1+a_g/64)/128)M\), which covers \(6+b\) in its layout. An absent gate parameter means \(a_g=0\).
+A padded layout terminates, with all earlier heads real.
+
+A tuple \(r/e\) uses \(d=d_0+e\) and the rank-\(r\) check of
+its head width in phase-certificates.md. For a canonical head \(r=0\)
+indicates unrestricted initial columns, or the three distinct
+coordinate columns specified for these tags. A tuple \(m/e/f'\) uses \(d_0+e\) for the main digit cube and
+\(d_0+f'\) for the group label cube. A tuple \(p/e/f'/g/\sigma\) uses
+\(d_0+e\) for the main cube,
+\(d_0+f'\) for the index cube,
+and \(d_0+g\) for the joint dictionary rank cube,
+with the corresponding bundle shift \(\sigma\).
+The tuple \(k/e/f'/g/\sigma\) sets those same parameters for
+the main cube, four-bit index and dictionary in modes
+\(k,z_s\). For a head marked \(v_a\), the tuple
+\(v/e/f'/g/\sigma\) uses those same dimensions and shift with
+the \(b_I\)-bit index for the head's public palette cardinality \(a\).
+All of these Mersenne cubes
+have unrestricted initial columns. Each phase tuple describes
+one joint plan.
+
+An individual growing cube at offset \(J\) and dimension
+\(d=d_0+e\) uses raw probe price \(A\), right probe price \(B\),
+raw reply price \(A'\), and right reply price \(B'\). Define
+\[
+ \pi_g(Q)=\frac{\lceil\log_2(Q^g)\rceil}{g},\qquad
+ g_R(J,e)=2^{\min(20,31-J-e)},\qquad
+ \eta_{J,e}=\frac{2}{3^{19}2^e(2/3)^J}.
+\]
+Here \(A'\) includes the upper bound for a final short packet,
+as derived in packed-replies.md. The factor
+\(2^e(2/3)^J\) converts the price to the coefficient of
+\(\sqrt t\) in the joint charge. For every mode with a packed
+raw option use the smaller of its ordinary price and
+the weighted packet price including \(\eta_{J,e}\).
+This choice is deterministic from the public tuple. It leaves
+the raw probes and the correction counts unchanged.
+
+For ordinary ranked width \(w\) use \(A'=A=wZ/3^w\),
+\(B=w+w/2^r+2^{-w}\), and \(B'=\pi_{g_R(J,e)}(2^w+1)\).
+For a sheared ranked tail multiply the two ordinary raw prices
+by \(\omega_{r,m,k}\), or by \(\omega^{(7)}_{r,m,k}\) in
+mode \(x_{m,k}\). For width three use the factor in the
+width-three section of sheared-vacancies.md. The real capacity
+is \(1-\rho\) of the
+virtual head capacity. Use \(\rho=(m+k/64)/2^w\) in
+\(s_{m,k}\), with \(k=0\) for \(s_m\). Use
+\(\rho=(m+k/128)/64\) in \(x_{m,k}\).
+Test that smaller capacity
+at the upper eligibility endpoint. Its right prices and
+padding overhang use the full virtual cube.
+For \(sc,sc2\) use \(A=A\prime=3\omega\) with the canonical
+factor in sheared-vacancies.md and respectively \(\rho=1/16,1/32\). Use \(B=4\)
+and the canonical right reply packing for modulus nine.
+
+For the individual label cube use \(Q=2^{w-1}+1\), \(A=B=w\),
+and raw packet size 65536. The shared index cube uses its
+declared odd modulus and raw packet size 131072.
+Its probe prices are \(A=B=3\) in \(p\), \(A=B=4\) in
+\(k,z_s\), and \(A=B=b_I\) in \(v_a\). In each of these cubes
+use \(A'=\min(A,\pi_g(Q)+\eta_{J,e})\) for its indicated
+raw size \(g\), and use \(B'=\pi_{g_R(J,e)}(Q)\).
+The rank cube at \(J=j+w-1+a+\sigma\) uses \(A=B=b\),
+\(A'=\min(b,\pi_{32768}(Q)+\eta_{J,e})\) and
+\(B'=\pi_{2^h}(Q)\) at its joint rank modulus \(Q\).
+Here \(h=\min(13,31-J-g)\) for the tuple's rank offset \(g\),
+a positive integer in every selected tuple.
+
+For \(p\ge38\), the bound \(\theta>527/665\) gives
+\(\theta p>30\). The right coset dimension is the integer
+\(q-d=p-d_0-J-e=\lceil\theta p\rceil-J-e\), so it is at
+least \(31-J-e\). The same reasoning with the rank offset
+\(g\) applies to its cube. Every displayed packet exponent
+is positive and at most the corresponding coset dimension,
+so the packet divides the coset cardinality. Rank deficiency gives no right
+payload. Raw lists may be shorter than their maximum
+packet lengths. The final-short-packet bound also covers
+that case.
+
+The tuple check also ensures \(d_0+e\ge\max(1,w-r)\) for
+ordinary cubes and positive dimensions for every auxiliary.
+For rank or canonical initial weights \(z=Z/3^w\)
+(one for unrestricted cubes), and for
+\(z=(Z/3^w)\omega_{r,m,k}/(1-\rho)\) on a sheared ranked tail, using the seventh-bit factor in mode \(x_{m,k}\), and
+\(z=\omega/(1-\rho)\) for \(sc,sc2\),
+the displayed tuples satisfy
+\[
+ z^2 4^e(4/3)^{2J}(3/4)^{38}<1.
+\]
+Indeed this is a fixed rational test per cube. It bounds the raw
+volume relative to \(2^q\) using \(d_0\le \xi p\); it also
+implies \(d<q\).
+
+For each cube using \(d=d_0+e\), let
+\(a_J=A\,2^e(2/3)^J\), \(b_J=B\,2^{-J-e}\),
+\(a'_J=A'(2/3)^J\,2^e\) and \(b'_J=B'\,2^{-J-e}\). Its two charge bounds divided by
+\(M^\theta\) are \((a_Jt+b_J)/\sqrt t\)
+and \((a'_Jt+b'_J)/\sqrt t\). The identities follow from
+\(2^{d_0-\xi p}=\sqrt t\).
+Sum each numerator coefficient over the cubes in the chosen layout.
+
+For a real layout, the potential drop in units \(M^\theta\) is
+\((v+y)^\theta-(y-f)^\theta\). It decreases with \(y\), hence
+is at least its value at \(b\). As \(v+b\ge1\), \(0\le b-f\le1\),
+and \(527/665<\theta\), a lower bound is
+\(D=[G_7(v+b)-G_7(b-f)-1]/10^7\).
+For a padded layout the drop is at least \(G_7(v+a)/10^7\).
+The table includes \(10^7D\).
+The displayed price ceilings in units \(10^{-7}\) are the least
+integers \(k\) with \(k^2D^2t\ge10^{14}(At+B)^2\) at the two
+listed endpoints, where \(A,B\) now denote the respective
+sum coefficients. The same test uses \(A',B'\) for replies.
+The bounds throughout the interval follow from convexity of
+\(Az+B/z\) for \(z=\sqrt t>0\).
+The ceilings are at most \(38245000\) and \(37621499\).
+These are costs of the same selected tuple.
+
+Every normalized state slack in the growing chart is the allowance
+less the excess, summed over both servers. For a real head
+measure the excess over its real bits in each state. These head
+excesses, summed and divided by \(M\), are
+\[
+ r:\ (w+1)/2^{j+w},\qquad c:\ 2^{-j},\qquad
+ m:\ 2w/2^{j+w-1},\qquad
+ p:\ 6/2^{j+w-1}+2b/2^{j+w+6+\sigma},\qquad
+ k:\ 8/2^{j+w-1}+2b/2^{j+2w-2+\sigma}.
+\]
+For \(v_a\) the two auxiliaries together charge
+\(2b_I/2^{j+w-1}+2b/2^{j+w-1+a+\sigma}\) over both roles.
+Ordinary excess goes on the right; split \(m,p,k,v_a\)
+metadata equally. The right absorbs padded overhang \(f-a\)
+and, for \(z_s\) at \(j=1,w=14\), deletes \(7s/2^{23}\).
+Its remaining capacity covers the real bits. The left
+stores no forced zeros. Allow \((v+a)/\beta\) when padded
+and \((v+f)/\beta\) when real. The endpoint check suffices
+since increasing real size decreases overhang and increases
+allowance. State-certificates.md and the replay verify rates
+at most \(L=3215/1048576,\ R=158563/14505984,\ A=79715/7252992\).
+The finite chart meets the same budgets. Sum the charges over
+real head lengths. Apply the terminal storage test and use
+the additive allowances only at standalone terminal lengths.
+
+## Exact raw-set counts at levels 7 through 37
+
+Head \(w_j\) has width \(w\) at scale \(M/2^j\).
+Each real group consumes \(vM\); use the finite-certificates.md
+overrides and its \(b/d/L_0\) punctured lists.
+
+| Level range | $v=6$ | $v=7$ | $v=8$ | $v=9$ | $v=10$ | $v=11$ |
+|:---|:---|:---|:---|:---|:---|:---|
+|7–9|12_1|14_1|16_1|18_1|20_1|22_1|
+|10–13|8_1,8_2|7_0|8_0|9_0|10_0|7_0,8_1|
+|14–19|8_1,8_2|7_0|8_0|9_0|10_0|9_0,8_2|
+|20–21|8_1,8_2|7_0|8_0|9_0|10_0|10_0,8_3|
+|22–24|12_1|7_0|8_0|9_0|10_0|10_0,8_3|
+|25–37|12_1|7_0|8_0|9_0|10_0|11_0|
+
+An entry \(@s\) uses the explicit generator in row
+\(s\) of finite-generators.md. That row gives its low height
+\(h\le\min(w,p-j)\) and low rank \(h-r\). A numerical entry uses \(h=\min(w,p-j)\) and the listed check rank from
+the catalog below, including when \(h<w\).
+
+| Low height $h$ | Check-column choices |
+|---:|:---|
+|4|$(1,2,2,3)$ or $(1,2,4,7)$|
+|5|$(1,2,3,4,5)$ or $(1,2,4,8,15)$|
+|6|$(1,1,2,2,3,3)$ or $(1,2,3,4,5,6)$|
+|7|$(1,2,3,4,5,6,7)$ or $(1,2,4,7,9,12,15)$|
+|8|$(1,1,2,3,4,5,6,7)$ or $(4,5,6,7,12,13,14,15)$|
+|9|$(1,1,2,2,3,4,5,6,7)$, $(1,2,5,6,7,9,10,13,14)$ or $(2,3,6,8,9,13,16,27,28)$|
+|10|$(1,2,3,4,5,6,7,9,10,11)$ or $(3,4,8,10,13,15,16,17,22,23)$|
+|11|$(5,6,7,8,9,10,11,12,13,14,15)$ or $(1,2,9,11,13,14,16,18,20,23,24)$|
+|12|$(4,5,6,7,8,9,10,11,12,13,14,15)$, $(1,3,10,12,14,17,19,21,24,26,28,30)$ or $(15,18,24,25,26,27,30,37,40,43,52,56)$|
+
+For the remaining ranked heads take $q=p-j$, the prescribed $h$, and
+$\max(1,h-r)\le d\le\min(8,q-1)$. The low check uses
+length $h$ and the generator starts with $h$ low columns.
+Alter the ordinary moved-slot codec when $h<w$. In each
+$2^h$ block move the zero slot to a $w+1$-bit field.
+Choose the least label in $[0,2^h-1]$ missing among the
+$2^h-1$ other values. It occupies $h$ bits. Remove that
+residue from the other slots' alphabet to store $w$-bit
+ranks as usual. Each touched low block has at least $2^r$
+terms since its selected low rank is at most $h-r$.
+Taking the coset of minimum moved-slot occupancy adds
+at most $2^{-h}$ bits per term for those slots on average,
+so $B=w+h/2^r+2^{-h}$. Total state overhead per block
+is $h+1$ bits. This needs no new correction formula.
+For a numerical entry, make the first $h$ columns a
+generator of the orthogonal kernel of the rank-$r$ check row
+space $D$, with zero rows
+appended to give $d$ rows. For selection $S$ of low columns
+their rank is $a=|S|-\dim(D\cap\mathbb F_2^S)$, since
+this intersection is the relation space among the selected
+columns. For each selection of $j$ further columns, initially
+uniform and independent, their images in the quotient by
+the selected low span are independent uniform vectors in
+dimension $m=d-a$. They fail to span with probability
+$g_m(j)=1-\prod_{i=0}^{m-1}(1-2^{i-j})$ for $j\ge m$,
+and probability one for $j<m$. In particular $g_0(j)=0$.
+The product counts full row rank by adding the rows in order.
+
+The raw index set consists precisely of selections that fail
+to span the full dimension, since these admit a nonzero
+functional vanishing on all selected columns. Its initial
+expected cardinality is therefore
+$$L=\sum_{S\subseteq[h]}\sum_{j=0}^{q-h}
+       \binom{q-h}{j}g_{d-a}(j).$$
+For an entry with no fixed generator, choose each high column by minimizing the conditional
+expected cardinality, breaking ties lexicographically.
+To compute that mean, tally the subsets of assigned columns
+by their span. Starting with the empty subset, each counted
+subset with span $V$ contributes once to $V$ and once to
+$\operatorname{span}(V,b)$ on adding column $b$. With $h$
+columns still random, the contribution per subset of rank $a$
+is $\sum_{j=0}^h\binom hj g_{d-a}(j)$. The previous mean is
+the average over choices of the next column, so the resulting
+raw set has at most $\lfloor L\rfloor$ members. Require
+$\lfloor L\rfloor<2^q$, which also ensures full generator
+rank. Public choice and enumeration depend on bounded
+$p,d$ and fixed check columns and can be recomputed in
+setup, online work and decoding as needed. Their bit work
+has a uniform finite bound across this tier.
+
+For a fixed generator, let \(K=2^{q-d}\) and use its exact \(L_0\).
+Recursively apply the moved-slot codec to the subarray of zero slots,
+using only its still-unprocessed high coordinates. From a prefix of
+length \(i\), an added stage of height \(k\in[2,\min(w,q-i)]\)
+stores \(k\)-bit labels and \(w\)-bit ranks at nonzero positions in
+each \(2^k\)-slot block. The remaining zero slots form the next
+subarray. Stop by storing the remaining slots canonically.
+The original first stage has height \(h\).
+
+Let \(R(i,j)\) be the rank of the generator columns in \([i,j)\).
+Choose a chain by backward minimization per selected frequency:
+\[
+ m_i=\begin{cases}
+ 0,&R(i,q)<d,\\
+ \min\bigl(2^{-i},\ \min_k[k\,2^{R(i,i+k)-i-k}+m_{i+k}]\bigr),
+ &R(i,q)=d.
+ \end{cases}
+\]
+Include the first term as the empty chain and break ties by
+lexicographic order of the height tuples.
+
+For a full-rank query, the syndromes of slots with their first
+\(i\) bits zero form the image of the masked columns in \([i,q)\).
+These images are nested along the chain. Choose the least allowed syndrome outside the first proper
+image, or the least allowed syndrome when all images are full. At each reached added stage, the syndrome image of one block is a
+coset of the same rank-\(\rho\) space, where \(\rho\le R(i,i+k)\).
+The map from the block index onto the quotient syndrome space of
+dimension \(d-\rho\) is surjective. Every chosen syndrome therefore
+touches exactly \(2^{q-i-k-d+\rho}\) such blocks. Its label cost is at
+most \(kK2^{R(i,i+k)-i-k}\). After the first proper image all added
+label and widened charges vanish. If the final image is full, its
+widened slots contribute \(K2^{-i}\). The fixed-head bill is
+\(w(L_0+K)+K(h2^{-r}+m_h)\), including the primary labels.
+
+Start with excess \((h+1)2^{q-h}\). Each stage replaces
+\(2^{q-i}\) excess bits with \((k+1)2^{q-i-k}\).
+Store separate label and rank arrays in frequency order;
+the final zero slots are canonical unless omitted. For each
+selected frequency find its first nonzero local slot. Read
+the encountered labels once per block and fields in public order.
+
+For \(a\ne0\), set \(W=\operatorname{supp}(aG)\).
+Syndromes with \(a\cdot\zeta=1\) exclude fields zero on \(W\),
+since each hit has \(f\cdot(y\odot aG)=1\).
+Use original spectra to choose labels.
+
+For stage endpoints \(i,j\), its block varies bits \([i,j)\).
+When \(W\cap[i,j)=\varnothing\), exactly
+\(2^{q-j-|W\cap[j,q)|}\) of its labels are omitted. Otherwise all
+labels are stored. If the final height is \(H\), the coefficient
+savings are \(w2^{q-|W|}+2^{q-H-|W\cap[H,q)|}\), including
+the widened bits. If \(R(H,q)<d\), omit the entire final
+canonical array: the first proper-image rule excludes it on
+every nonempty right query. The additional saving is
+\((w+1)(2^{q-H}-2^{q-H-|W\cap[H,q)|})\). Choose the least
+nonzero \(a\) maximizing both savings together.
+
+The selected parameter \(a\) also specifies the syndrome basis.
+Let \(e_j\) be its least set coordinate vector. Use \(e_j\)
+and \(e_i+(1+a_i)e_j\) for each \(i\ne j\). These span the
+whole syndrome space and all have \(a\cdot\zeta=1\). Thus a
+basis syndrome always escapes a proper image. Use the verified
+pools in finite-generators.md where listed.
+
+A retained frequency must have a column span on its set bits
+containing an allowed syndrome. The masked syndrome is in
+that span, so omit every frequency failing this test, in addition
+to the final-array rule. The \(W\)-zero fields already fail.
+Keep the prior label deletions. In numeric field order, skip
+all omitted predecessors. Count them by scanning the bits of
+the address and summing its earlier prefix branches, with stage
+fixed-zero bits imposed. For each branch initialize the span
+of required ones. For each free bit propagate counts by leaving
+the span unchanged or adjoining its column. Discard spans
+containing an allowed syndrome. This counts the dead frequencies
+exactly. For rank arrays subtract the count with the stage
+bits additionally zero. A proper final array has no addresses.
+This finite calculation also gives the exact state sizes.
+
+The conditional-generator entries use \(L_0=\lfloor L\rfloor\)
+and the single-stage bill \(wL_0+BK\). Floor the sum of each
+group's charges. The finite-generator storage check uses the
+actual excess after all stages and omitted fields. The left role stores only its
+\(vM\) raw bits.
+
+## Direct probe and reply potentials
+
+Use \(c_T=7649/2000\) and \(c_D=37621499/10000000\).
+For a chosen phase let \(A,B,A',B'\) be the four sum
+coefficients from its cube prices. The direct certificate lists
+their exact rational values and the drop numerator \(10^7D\).
+For the four rationals, a token \(n.ab\) means \(n/(2^a3^b)\),
+with a base-62 numerator and single base-62 exponent digits.
+For each endpoint \(t\) the two required tests are
+\[
+ (At+B)^2\le c_T^2D^2t,\qquad
+ (A't+B')^2\le c_D^2D^2t .
+\]
+Positivity and convexity of \(Az+B/z\) and \(A'z+B'/z\)
+at \(z=\sqrt t\) extend the tested endpoints to each phase.
+A group with child length \(l\) charges the coefficient
+times \(n^\theta-l^\theta\), with \(l=0\) for padding.
+The drops telescope. The finite hull and terminal coefficients
+supply the base cases. Add the root uploads once.
+
+## Improved potentials from clipped child intervals
+
+Induct on total length. In the clipped proof set \(C_0\) to
+the final coefficient of the resource being bounded. Every use
+of \(C_0\) is for a strictly shorter suffix, so the induction
+hypothesis applies. The finite and terminal caps start it. Set the
+clipping targets to \(c_T=382429/100000\) and \(c_D=37619/10000\).
+For each resource separately, an exceptional phase has a printed
+local ceiling above its clipping target. All these phases are real.
+Other rows use the direct bound, supplemented below.
+
+In an exceptional phase, write \(G\) for the upper head charge in
+units \(M^\theta\) and \(x=y-f\) for the normalized child length.
+For a child coefficient \(C\), bound the root by
+\[
+ F(x)=\frac{G+C x^\kappa}{(v+f+x)^\kappa}.
+\]
+Here \(x\le1\), so \(x^\theta\le x^\kappa\); the denominator
+length exceeds one. The derivative has the sign of
+\(C(v+f)-G x^{1-\kappa}\), nonnegative whenever \(C(v+f)\ge G\).
+The replay verifies this last, stronger inequality for the priced
+ranges. Use \(C_0\) for the prefix through
+the displayed cut in \(x\) and for any remaining \(x<6/2^{11}\).
+
+For the probe proof above the cut, intersect the interval above
+the cut with \(x\in 2^{-\delta}[w+a',w+b')\) for each child
+remainder row \([a',b')\) and \(3\le\delta\le11\). This covers
+the child length because every real suffix is shorter than \(M\).
+Write \(y'=2^\delta x-w\). With the child's phase head maximum \(H\),
+its coefficient is bounded by \((H+C_0(y'-f')^\kappa)/(w+y')^\kappa\)
+when real, and \(H/(w+y')^\kappa\) when padded.
+Use the upper endpoint for the real child by the same derivative
+test, the lower endpoint for the padded child, and the larger
+of these bounds and the finite fallback coefficient.
+Width-six row four certifies \(3.823\) using shorter suffixes.
+Other roots may use this auxiliary child bound.
+
+The probe transcript gives 12 exceptions and 24 endpoint tests.
+It uses downward square roots and outward rational power brackets
+on denominator \(10^{12}\), rounding each upper coefficient upward.
+These rounding rules also apply to replies.
+
+For replies, clip the phase in \(t\) at its two displayed cuts.
+For each outer strip use its head maximum and the inductive
+suffix bound at the largest child length. Use the full-phase
+maximum on the length prefix. A finite child uses \(13/4\).
+The same derivative tests justify these endpoints.
+
+In a remaining rectangle, a growing child at offset \(\delta\)
+has phase \(t'=t(4/3)^\delta/4^u\), where
+\(u=d_0(p)-d_0(p-\delta)\in[0,\delta]\). Intersect each child
+phase with the active root phase through this relation. If its
+head coefficients are \(A_c,B_c\), then the sum of the two
+normalized head prices is bounded by
+\[
+ \frac{(A+A_c(2/3)^\delta 2^{-u})t
+       +(B+B_c2^{u-\delta})}{\sqrt t}.
+\]
+The factors result from multiplying the child's own head price
+by \(3^{-\delta/2}\). Apply convexity at the two endpoints of the
+intersected phase, giving a joint upper charge \(J\).
+
+For a padded child, use \(J\) at the smallest possible real length
+in the intersection. For a real child let \(z=y'-f'\),
+\(d=2^{-\delta}\), \(B_1=v+f+d(w+f')\), and
+\(H=C_0 3^{-\delta/2}\) using the inductive reply coefficient.
+The root bound is \((J+Hz^\kappa)/(B_1+dz)^\kappa\).
+Its derivative has the sign of \(HB_1-Jdz^{1-\kappa}\).
+The replay checks \(HB_1\ge Jd\) using the upward-rounded \(H\)
+in the bound and takes the clipped upper endpoint of \(z\).
+The replay checks coverage and 23 prefix, 23 phase-strip,
+23 finite-child and 72 growing-child comparisons. Each child record
+gives its offset, width, row, phase start, carry and rounded upper.
+The tables and cuts determine the intersection endpoints.
+For the final caps, put \(r=1+82/10^9\).
+Every final clipping ratio has denominator base at least six;
+suffix bases in its numerator are at most one.
+Replace \(\kappa\) by \(\theta\) there to divide the upper
+bound by at least \(r\), using \(6>2^{5/2}\) and
+\(r^{2660}2^{5270}<3^{3325}\).
+Apply this only to the root outputs, keeping intermediate
+child upper bounds. Any additional phase above the new
+caps is padded. Price its head over \((v+a)^\kappa\) and
+divide by \(r\), or by \(r_1=1+91/10^9\) when
+\((v+a)^{22}\ge2^{61}\). In that case use
+\(r_1^{29260}2^{64294}<3^{40565}\). The replay verifies these tests
+at \(3.82428794\) and \(3.76130050\). All other phases
+use the direct bound with the final cap inductively.
