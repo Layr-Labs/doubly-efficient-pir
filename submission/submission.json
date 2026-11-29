@@ -1,71 +1,116 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Exact-state Walsh PIR with an exact omission syndrome in selected bins",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The uniform single-round stateless PIR in proof.md and composition.md is perfectly correct and perfectly private against either one server for every n>=2. The selector chooses its compacted incumbent or a narrower ranked dyadic partition, never increasing the certified total probe price of the incumbent. The total is O(n^theta (log2 n)^(1-theta)), theta=(log2 3)/2. The supported O(n^alpha (log2 n)^(-10000)) envelope has exact index alpha from bounds-proof.md. The final whole-partition menu can change the choices of up to two bins from each width\u2019s starting plan and retains the prior entire selected plan, bounding probes by the previous selected plan. The final public low-coordinate rank and compact-label choices are guarded by the previous local probe bound and can reduce the number of touched labels. The final binned exact syndrome option is accepted only within the previous local probe cap.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "replay.py",
+        "composition.md",
+        "short_ranked_replay.py",
+        "joint_binned_replay.py",
+        "coordinate_bins_replay.py",
+        "exact_binned_syndrome_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The uniform single-round stateless PIR in proof.md and composition.md is perfectly correct and perfectly private against either one server for every n>=2. The left state is n bits and the right state is at most n bits, so their sum is at most 2n. The optional narrower partition fits the earlier actual compacted right-state price and preserves its Omega(n^(7/10)) eventual right-state saving relative to the one-DC layout. The maximum per-role envelope has index 1. The chosen whole partition also preserves its predecessor\u2019s exact right-state bound, using its actual summed physical block lengths. A bin with omissions stores only a short absent label and its surviving ranked fields, and the selected local options preserve the previous whole right-state ceiling. The final binned choice computes an exact maximum omission count among the fixed-syndrome span certificates and tests the actual compact label and field lengths, further reducing right state at selected lengths.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "replay.py",
+        "composition.md",
+        "short_ranked_replay.py",
+        "joint_binned_replay.py",
+        "coordinate_bins_replay.py",
+        "exact_binned_syndrome_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The uniform single-round stateless PIR in proof.md and composition.md is perfectly correct and perfectly private against either one server for every n>=2. The final public layout includes both mask uploads and every raw and spectral reply bit. It never exceeds the compacted incumbent total communication price, with O(n^theta (log2 n)^(1-theta)) actual bound. The supported O(n^alpha (log2 n)^(-10000)) envelope has exact index alpha. The final two-position menu includes both shared uploads and all physical reply bits and tests its total communication against the earlier selected entire partition.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "replay.py",
+        "composition.md",
+        "short_ranked_replay.py",
+        "joint_binned_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The uniform single-round stateless PIR in proof.md and composition.md is perfectly correct and perfectly private against either one server for every n>=2. Let ell=ceil(log2(n+1)). The charged grouped setup forms the actual chosen state in O(n ell/log2 ell) bit operations as proved in setup.md. The supported O(n log2 n) envelope has index 1. The extra public planning is polynomial per width and is absorbed by the existing grouped setup bound. The exact syndrome oracle for each retained coded component has sublinear-in-volume exponent with polylogarithmic work factors, absorbed by the grouped setup bound.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "composition.md",
+        "setup.md",
+        "setup_replay.py",
+        "short_ranked_replay.py",
+        "joint_binned_replay.py",
+        "coordinate_bins_replay.py",
+        "exact_binned_syndrome_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The uniform single-round stateless PIR in proof.md and composition.md is perfectly correct and perfectly private against either one server for every n>=2. Let ell=ceil(log2(n+1)). Total server online bit work, including exact public layout selection, addressing and reply formation, is O(n^theta poly(ell)). The supported O(n^alpha (log2 n)^(-10000)) envelope has index alpha. The bounded two-position menu and actual prefix addresses are included in the server computation. The public low-column search and the sorted sparse metadata prefixes are included in the addressed server work bound. The exact binned omission oracle uses repeated complement submasks and a length-2^d integer Walsh transform within the addressed server envelope.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "composition.md",
+        "short_ranked_replay.py",
+        "joint_binned_replay.py",
+        "coordinate_bins_replay.py",
+        "exact_binned_syndrome_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The uniform single-round stateless PIR in proof.md and composition.md is perfectly correct and perfectly private against either one server for every n>=2. Let ell=ceil(log2(n+1)). Client bit work for public planning, query generation, affine reconstruction and charged address arithmetic is O(n^theta poly(ell)). The supported O(n^alpha (log2 n)^(-10000)) envelope has index alpha. The bounded two-position menu and public parsing are included in the client computation. The client recomputes the public coordinate permutation and applies the signed reconstruction in the new code. The client recomputes the exact binned syndrome and selected code order before applying signed recovery within its earlier work bound.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "composition.md",
+        "short_ranked_replay.py",
+        "joint_binned_replay.py",
+        "coordinate_bins_replay.py",
+        "exact_binned_syndrome_replay.py"
       ]
     }
   ],
