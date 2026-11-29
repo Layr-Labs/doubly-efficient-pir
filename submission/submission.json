@@ -1,71 +1,85 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Guarded ranked Walsh PIR with a low parity kernel",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The guarded ranked Walsh protocol in proof.md is stateless, single-round, perfectly one-server private, and perfectly correct for every n>=2. Let theta=(log2 3)/2. Total worst-case server bit probes are O(n^theta). The supported upper envelope is O(n^alpha (log2 n)^(-10000)), with exact index alpha given in bounds-proof.md. After the packet-priced layout is fixed, each default cube can use the explicit low rank-eight parity kernel with an exact conditioned moment. The selected probe and communication bounds do not exceed their respective prior bounds, with strict reductions at arbitrarily large pure-cube lengths.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "bounds-proof.md",
+        "atlas-columns.txt",
+        "validation.md",
+        "replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The guarded ranked Walsh protocol in proof.md is stateless, single-round, perfectly one-server private, and perfectly correct for every n>=2. The left persistent state has n bits and the right state has at most n+ceil(n/1000)+100 bits, including padding and labels. Their sum is at most 2n+ceil(n/1000)+100 bits and all three bounds are O(n). The supported maximum per-server envelope has exact index 1.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "bounds-proof.md",
+        "atlas-columns.txt"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The guarded ranked Walsh protocol in proof.md is stateless, single-round, perfectly one-server private, and perfectly correct for every n>=2. Let theta=(log2 3)/2. Total worst-case communication, including both uploads and replies, is O(n^theta). The supported upper envelope is O(n^alpha (log2 n)^(-10000)), with exact index alpha given in bounds-proof.md. Fixed-capacity flagged right reply packets encode K selected residues in bK+ceil(K/1024) bits for each full-rank cube, and the public selector includes those lengths.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "bounds-proof.md",
+        "atlas-columns.txt"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The guarded ranked Walsh protocol in proof.md is stateless, single-round, perfectly one-server private, and perfectly correct for every n>=2. Let ell=ceil(log2(n+1)). Total deterministic preprocessing costs O(n ell/log2 ell) addressed bit operations. The supported upper envelope O(n log2 n) has exact index 1.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "bounds-proof.md",
+        "transform.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The guarded ranked Walsh protocol in proof.md is stateless, single-round, perfectly one-server private, and perfectly correct for every n>=2. Let theta=(log2 3)/2 and ell=ceil(log2(n+1)). Total worst-case server online work is O(n^theta poly(ell)) addressed bit operations. The supported upper envelope is O(n^alpha (log2 n)^(-10000)), with exact index alpha given in bounds-proof.md.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "bounds-proof.md",
+        "atlas-columns.txt"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The guarded ranked Walsh protocol in proof.md is stateless, single-round, perfectly one-server private, and perfectly correct for every n>=2. Let theta=(log2 3)/2 and ell=ceil(log2(n+1)). Worst-case client work is O(n^theta poly(ell)) addressed bit operations. The supported upper envelope is O(n^alpha (log2 n)^(-10000)), with exact index alpha given in bounds-proof.md.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds.json",
+        "bounds-proof.md",
+        "atlas-columns.txt"
       ]
     }
   ],
