@@ -1,0 +1,15 @@
+# Exact replay
+
+Run from this directory with Python 3.
+
+    python3 replay-terminal-hulls.py
+    python3 replay-growing.py
+    python3 verify-direct-phase.py
+    python3 replay-clipped-potentials.py
+    python3 replay-correlated-replies.py
+
+The terminal replay checks 186 heads, 777 grid vertices,
+4662 price comparisons and 38 refined vertices. The
+growing, clipped and correlated outputs match their named
+transcripts. The direct verifier checks 84 rational drops and
+336 endpoint comparisons. See analytic-six-width.md for the transcript units.
