@@ -1,0 +1,177 @@
+from collections import Counter
+from functools import partial
+from random import Random
+
+from compact_balanced_bin_codec import header, pack, read
+from compact_combinadic_replay import new_encoder
+from compact_exact_state_replay import code, decode, packet, parity, sign
+from compact_single_occurrence_replay import encode_bins
+from functools import lru_cache
+
+import replay as core
+from compact_deeper_bins_replay import deeper
+from compact_rank_frontier_replay import frontier
+from compact_span_counts_replay import chart, quote
+from compact_span_no_stripe_replay import WIDTHS, compare as previous
+
+
+SUFFIX_WIDTHS=(6,8,10,12,15)
+STOP=20
+
+
+@lru_cache(maxsize=40)
+def heads(b,q):
+    prices={}
+    begin=core.base_dimension(q)
+    for d in range(begin,min(begin+3,9)):
+        for pref in (False,True):
+            row=chart(q,d,pref)
+            if row is None:
+                continue
+            for t in range(max(2,q-b-9),12):
+                T,C,R=quote(b,q,d,row,t)
+                stripe=b<<(q-b-t)
+                prices[T-stripe,C-stripe,R]=(q,b,d,pref,t,*row[1:])
+    return tuple(frontier(prices))
+
+
+@lru_cache(maxsize=128)
+def suffix_prices(length,b,caps):
+    words,tail=divmod(length,b)
+    if words.bit_length()>STOP+1:
+        return ()
+    costs={(tail,tail,0):()}
+    for d in range(words.bit_length()-1,-1,-1):
+        if not (words>>d)&1:
+            continue
+        options={}
+        for (T,C,R),plan in costs.items():
+            for (t,c,r),mode in deeper(b,d):
+                combined=T+t,C+c,R+r
+                if all(x<=y for x,y in zip(combined,caps,strict=True)):
+                    options[combined]=plan+((d,mode),)
+        costs=dict(frontier(options))
+        if not costs:
+            break
+    return tuple((p,parts) for p,parts in costs.items()
+                 if any(mode is not None for _,mode in parts))
+
+
+def compare(n):
+    _,before,_=previous(n)
+    best=before
+    ceilings=(*before[:2],n)
+    selected=None
+    for b in WIDTHS:
+        q=(n//b).bit_length()-1
+        if not 31<=q<=35 or not 0<=q-b-11<=9:
+            continue
+        length=n-(b<<q)
+        if not 0<length<max(SUFFIX_WIDTHS)<<(STOP+1):
+            continue
+        offers=[(p,mode) for p,mode in heads(b,q)
+                if all(x<=y for x,y in zip(p,ceilings,strict=True))]
+        if not offers:
+            continue
+        caps=tuple(price-min(p[j] for p,_ in offers)
+                   for j,price in enumerate(ceilings))
+        for width in SUFFIX_WIDTHS:
+            for tail,parts in suffix_prices(length,width,caps):
+                for head,mode in offers:
+                    score=tuple(x+y for x,y in zip(head,tail,strict=True))
+                    if score<best and all(x<=y for x,y in zip(score,ceilings,strict=True)):
+                        best,selected=score,(mode,length,width,parts)
+    return before,best,selected
+
+
+def fixture(q,b,rank,t,stripe,rng):
+    size=1<<q
+    h=b+t
+    Q=(1<<b)+1
+    raw=[rng.randrange(1<<b) for _ in range(size)]
+    data=[v if (not stripe or j&((1<<h)-1)) else 0 for j,v in enumerate(raw)]
+    _,rows,E,z,F=code(q,rank,False)
+    spectrum=core.walsh(data,Q)
+    if stripe:
+        state,start=new_encoder(spectrum,b,h,F)
+    else:
+        state,start=encode_bins(spectrum,b,h,F,pack=partial(pack,t=t),
+                                parse=partial(header,t=t),decode_field=read)
+    raw_answers=[]
+    stripes=tuple(raw[j] for j in range(0,size,1<<h)) if stripe else ()
+    for x in range(size):
+        raw_answers.append({f:data[x^f] for f in E})
+    messages=[]
+    for y in range(size):
+        mapped=tuple(w&y for w in rows)
+        if len(set(mapped))<len(rows):
+            assert y in E
+            messages.append(((),()))
+            continue
+        frequencies=tuple(f for f in range(size) if all(parity(f,w)==parity(z,a)
+                                                        for a,w in enumerate(mapped)))
+        assert len(frequencies)==size>>rank and not set(F).intersection(frequencies)
+        field=start()
+        values=[field(f)[0] for f in frequencies]
+        assert values==[spectrum[f] for f in frequencies]
+        step=1<<(b-1)
+        reply=tuple(packet(values[i:i+step],b) for i in range(0,len(values),step))
+        messages.append((frequencies,reply))
+
+    def recover(i,x,y):
+        assert i==x^y
+        if stripe and not (i&((1<<h)-1)):
+            return stripes[i>>h],0
+        E_values=raw_answers[x]
+        frequencies,encoded=messages[y]
+        if not frequencies:
+            return E_values[y],0
+        digits=[d for frame in encoded for d in decode(frame,b,(len(frame)-1)//b)]
+        value=sum(sign(i,f)*v for f,v in zip(frequencies,digits,strict=True))*pow(len(frequencies),-1,Q)
+        value-=sum(sign(z,a)*E_values[y&(size-1-w)] for a,w in enumerate(rows[1:],1))
+        return value%Q,len(digits)
+    return raw,recover,len(state)
+
+
+def verify():
+    rng=Random(11235)
+    H,head,physical_h=fixture(7,3,2,2,False,rng)
+    S,suffix,physical_s=fixture(6,4,2,2,True,rng)
+    raw_tail=[rng.getrandbits(1) for _ in range(7)]
+    checked=fields=tail_count=0
+    for which,indices in ((0,(0,1,9,42,127)),(1,(0,1,7,13,63)),(2,tuple(range(7)))):
+        for i in indices:
+            count0=Counter()
+            count1=Counter()
+            for x in range(128):
+                y=x^(i if which<2 else 0)
+                count0[x]+=1
+                count1[y]+=1
+                left,fields0=head(x^y,x,y)
+                right,fields1=suffix((x^y)&63,x&63,y&63)
+                result=(left,right,raw_tail[i] if which==2 else 0)[which]
+                expected=(H if which==0 else S if which==1 else raw_tail)[i]
+                assert result==expected
+                fields+=fields0+fields1
+                checked+=1
+                tail_count+=which==2
+            assert count0==count1==Counter(range(128))
+    return checked,fields,tail_count,physical_h,physical_s
+
+
+if __name__=='__main__':
+    print('largest coded remainder shared physical, fields, tail and states',*verify(),flush=True)
+    strict=[0,0]
+    selected=raised=0
+    for b,q in ((15,31),(16,32),(18,33),(15,34),(20,35)):
+        for i in (18,20,22,24):
+            n=(b<<q)+(1<<i)
+            before,after,plan=compare(n)
+            assert after[0]<=before[0] and after[1]<=before[1] and after[2]<=n
+            selected+=plan is not None
+            raised+=after[2]>before[2]
+            for j in (0,1):
+                strict[j]+=after[j]<before[j]
+            print('larger coded remainder',n,before,after,plan,flush=True)
+    assert selected and all(strict)
+    print('largest coded remainder workload, strict T/C, selected and right rises',20,*strict,selected,raised,flush=True)
