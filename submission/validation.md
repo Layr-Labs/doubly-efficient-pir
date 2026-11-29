@@ -1,0 +1,54 @@
+# Deterministic replay
+
+Run `python3 submission/replay.py` for ordinary arithmetic, packed
+records and exact masks. Each older scoped driver is invoked as
+`python3 submission/<driver>`.
+
+- `wide_exact_state_replay.py`
+- `all_compact_ranks_replay.py`
+- `compact_rank_frontier_replay.py`
+- `compact_coordinate_order_replay.py`
+- `compact_long_cubes_replay.py`
+- `compact_long_ranks_replay.py`
+- `compact_joint_generator_replay.py`
+- `compact_deep_long_replay.py`
+- `compact_peak_bins_replay.py`
+- `compact_span_counts_replay.py`
+- `compact_span_raw_tails_replay.py`
+- `compact_span_joint_rows_replay.py`
+- `compact_span_larger_pure_replay.py`
+
+Run `python3 submission/compact_span_no_stripe_replay.py` for full-input
+balanced bins and large heads with genuine raw tails. Run
+`python3 submission/compact_span_large_coded_replay.py` for shared-mask
+coded-suffix recovery and complete quotes. Its flags `--setup-only`,
+`--prefix-only` and `--taller-only` replay the charged transform,
+canonical prefix code and larger exact bin height options respectively.
+
+The `--width-gaps-only` flag exercises the new raw widths and whole caps.
+Run `--through39-only` on the same driver for the extended pure dimensions.
+
+The same driver takes `--raw-count-only` to regenerate all 55
+large preceding raw counts, or append a list of dimension/rank
+pairs such as `34 10 35 10` to check just those counts. Each value
+uses the greedy columns and the compressed exact union recurrence.
+Run `--through39-coded-only` to exercise the larger actual coded remainder.
+Run `--through39-dyadic-only` for two large actual cube pieces.
+Run `--through39-two-widths-only` for distinct widths on both large cubes.
+Run `--through39-two-widths-coded-only` for two heads and a true coded remainder.
+Run `--through39-taller-only` for height-15 fallback and full-input prices.
+Run `--through43-only` for four full heads and addressed rank-nine fields.
+Run `--through43-coded-only` for actual smaller coded remainders and full rank-nine heads.
+Run `--through43-dyadic-only` for two actual larger same-width cubes.
+Run `--through45-only` for rank-ten syndrome counts and complete heads.
+Run `--through45-coded-only` for the real rank-ten head and smaller coded suffix.
+Run `--through45-dyadic-only` for the two larger actual cubes under one mask pair.
+Rank-twelve rows use bitmap slabs filtered by high columns.
+Run `--through47-only` for both full heads.
+Run `--through49-only` for dimensions 48 and 49.
+Run `--rank-eleven-only` for the larger rank-eleven heads.
+Run `--rank-eleven-51-only` for q51.
+Run `--rank-eleven-52-only` for q52.
+Run `--rank-eleven-52-tall-only` for q52 at syndrome411 and h47.
+Run `--rank-eleven-52-taller-only` for q52 at syndrome411 and h49.
+Run `--rank-eleven-q52-widths-only` for the other q52 widths.
