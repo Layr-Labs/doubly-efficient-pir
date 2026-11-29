@@ -1,0 +1,31 @@
+7 0:0 7:7 1x:13 23:15
+8 @0 @1 @2 2e:1O 2u:1V 3v:1w 47:21
+9 @0 @1 @2 @3 @4 4B:23 4P:29 5I:2U 8F:2f
+10 @0 @1 @2 @3 @4 @5 @6 @7 GP:6Z GV:6b
+11 @0 @1 @2 @3 @4 @5 @6 @7 Of:9f Ol:9h X1:C4
+12 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 nX:Hk 116:KE 143:KP
+13 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A 1Y8:UI 1rb:Xe 287:YU
+14 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B 3jD:wU 4GF:yj
+15 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C 7Bv:1aF 7PU:1cj 8TY:1jq 8WV:1k1
+16 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E EeN:2rq GmV:32c H31:33S
+17 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F TIl:58E Tpn:5AT Y63:51w
+18 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G wYa:8NZ xce:8Ug xfb:8Ur 16C7:8VL
+19 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I 1swZ:E54 1v4h:EFq 2C7j:FEA 2COF:FF0
+20 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J 3lt9:PGE 3mQB:PIT 4KWF:RPZ 4OmV:RH2
+21 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K 7YnQ:j6c 7YqN:j6n 8f2V:mAf 8nZ1:mB9
+22 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L F7QF:1HFW FOTH:1IDq FOjn:1IEg Hb83:1Ksg
+23 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M UjDL:2Dfx Z7zr:2JXB ZCG7:2JOe
+24 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N yMEZ:3m53 zSQh:3p8v 18Fzj:41sH 18OWF:41sl
+25 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O 1wzWB:6adC 2EaeF:74De 2Gn2V:76re
+26 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P 3tum7:BgBR 4T72F:CnHJ 4XVol:Ct8X 4Xa51:Ct00
+27 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q 7npYF:L00D 7wd7H:LCjZ 951dX:LW2u 95AA3:LW3O
+28 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R FZjlH:Z0VO FrKtL:ZU5q FtXHb:ZWjq IAKK7:aqoV
+29 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T VibWR:yevB Vn0Ix:ykmP aKaNz:12zpq aKeeF:12zhJ
+30 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U 10Rc5f:1gIFh 19WmFj:1qmty 1AfAlz:1r6DJ 1AfJIV:1r6Dn
+31 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V 20rIq7:2xR1S 20tVEN:2xTfS 2J3pYV:3GIwQ 2LKcb1:3Hd15
+32 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V @W @X 41mwCV:5H9hR 46KWHX:5LOks 4gfAvn:5XbFC 4gfFC3:5Xb6f
+33 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V @W @X @Y 8BWe2p:9AnDq 9MBxLL:9g1eM 9NKLrb:9gKxh 9NKUO7:9gKyB
+34 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V @W @X @Y @Z GN3Z8h:FvWu6 GPKMBD:Fwqyl IkeymF:H9C47
+35 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V @W @X @Y @Z @a WEJzRv:RbiU6 auzEdz:UAKt0 bVJtIF:UMXNK bVJxYV:UMXEn
+36 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V @W @X @Y @Z @a @b 12RVaNb:mngH0 13cAtg7:nIuhW 1CzVO4F:qtkhE 1D0dmaV:qu40Z 1D0dv71:qu413
+37 @0 @1 @2 @3 @4 @5 @6 @7 @8 @9 @A @B @C @D @E @F @G @H @I @J @K @L @M @N @O @P @Q @R @S @T @U @V @W @X @Y @Z @a @b @c 24vIEql:1NvZTj 27GcrRn:1P7uZ5 2Q1HqE3:1R53jr
