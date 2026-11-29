@@ -1,71 +1,110 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Ranked Walsh retrieval with a root terminal storage test",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The stateless single-round protocol in proof.md is exact and private for n>=2. Let theta=(log2 3)/2. Total worst-case server bit probes are at most 3.82428794*n^theta. Let alpha be this claim’s rational score, proved in bounds-proof.md. The supported O(n^(alpha) (log2 n)^(-10000)) upper envelope has growth index alpha. For 2<=n<768, the selected terminal protocol uses at most (156221/100000)n^theta probes. For 768<=n<6*2^38, total probes are at most 2.05695*n^theta. For 768<=n<896 total probes are at most (165289/100000)n^theta. At each of n=10 and n=11 the selected protocol uses at most eight total server bit probes. First-head probe bounds by (p,v) follow. For p=7,8,9 use 48v+6,88v+7,156v+8 respectively. At p=10 with v=6 through 11 use 1677,1729,1944,2169,2400,2639. At p=11 use 2878,3017,3384,3771,4170,4576 in the same width order. At (12,6) use 4991. At p=17 with v=9,10,11 use 106424,118120,129360. At (18,6),(28,6),(32,11) use 140736,35260740,536764728 respectively. At original width-six roots at levels 33, 34 and 35 with the six-bit head selected, the first head uses at most 580747340, 977725936 and 1698594572 probes respectively. At the original (p,v)=(32,6) root with the width-twelve head selected, the first head uses at most 328705568 probes. At original width-ten roots at p=33,35,36,37 with nonempty suffix, the head bounds are 879521712,2495618168,4356054616,7860374916 respectively. At original width-six levels 32 and 33, the width-thirteen head bills are 355857400 and 633290376, and the state-funded padded head bills are 383009232 and 681561392, respectively. Their full coefficients are 2.00123 and 2.05660.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
-        "proof.md",
-        "bounds.json"
+        "proof.md", "terminal-codes.md", "analytic-six-width.md", "packed-replies.md",
+        "phase-certificates.md", "direct-phase-certificate.txt", "verify-direct-phase.py",
+        "replay-clipped-potentials.py", "clipped-potentials-certificate.txt",
+        "replay-correlated-replies.py", "correlated-replies-certificate.txt", "replay-growing.py",
+        "finite-certificates.md", "bounds-proof.md", "bounds.json", "stripe.md",
+        "finite-generators.md", "sheared-vacancies.md", "arithmetic-certificates.md",
+        "replay-terminal-hulls.py", "terminal-plans.txt", "sentinel-layouts.txt",
+        "sentinel-codec.py", "global-sentinel-codec.py", "global-sentinel-orders.txt",
+        "hull-points.txt", "phase_codec.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The stateless single-round protocol in proof.md is exact and private for n>=2. Put L=3215/1048576, R=158563/14505984 and A=79715/7252992. For n>=768 the separate state lengths are at most n+floor(L*n) and n+floor(R*n), with sum at most 2n+floor(A*n). For 2<=n<768 use these three formulas with additions of one, one, and two bits, respectively. The supported linear storage envelope has growth index 1. At n=6*2^34 the right state has n-8707368 bits and at n=9*2^17 it has n-2665 bits. The left state has n bits at both lengths. At n=6*2^28 left state is n and right is n-6222912. At n=11*2^32 left is n and right is n+17344208. At n=6144,12288,24576 the left state has n bits and the right state has 5721,11950,24071 bits, respectively.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
-        "proof.md",
-        "bounds.json"
+        "proof.md", "terminal-codes.md", "analytic-six-width.md", "packed-replies.md",
+        "phase-certificates.md", "direct-phase-certificate.txt", "verify-direct-phase.py",
+        "replay-clipped-potentials.py", "clipped-potentials-certificate.txt",
+        "replay-correlated-replies.py", "correlated-replies-certificate.txt", "replay-growing.py",
+        "finite-certificates.md", "bounds-proof.md", "bounds.json", "setup.md", "transform.md",
+        "state-certificates.md", "stripe.md", "finite-generators.md", "sheared-vacancies.md",
+        "arithmetic-certificates.md", "replay-terminal-hulls.py", "terminal-plans.txt",
+        "sentinel-layouts.txt", "sentinel-codec.py", "global-sentinel-codec.py",
+        "global-sentinel-orders.txt", "phase_codec.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The stateless single-round protocol in proof.md is exact and private for n>=2. Let theta=(log2 3)/2. For n<768 total communication is at most (37619/10000)n^theta including uploads, with exact smaller bills from the bounded selector. At n>=768, put p=floor(log2(n/6)), v=floor(n/2^p) and qstar=p minus one if v=6 or p<=9, and qstar=p otherwise. At original width-six roots at levels 33, 34 and 35 with nonempty suffix put qstar=p. Total worst-case communication is at most 3.76130050*n^theta+2qstar. Let alpha be this claim’s rational score, proved in bounds-proof.md. The supported O(n^(alpha) (log2 n)^(-10000)) upper envelope has growth index alpha. For 2<=n<768, total standalone communication including masks is at most (164840/100000)n^theta. For 768<=n<6*2^38, replies alone are at most 2.05695*n^theta, with the stated masks charged separately. For 768<=n<896 replies are at most (165289/100000)n^theta. At n=10 and n=11 respectively, replies have seven and eight total bits, with three total upload bits at either length. First-head reply bounds exclude uploads. For p=7,8,9 use 48v+6,88v+7,156v+8 respectively. At p=10 with v=6 through 11 use 1677,1729,1944,2169,2400,2639. At p=11 use 2878,3017,3384,3771,4170,4576 in the same width order. At (12,6) use 4991. At p=17 with v=9,10,11 use 106424,118120,129360. At (18,6),(28,6),(32,11) use 140736,35260740,536764728 respectively. At those three root overrides use the probe claim’s head bills also for replies. For these four nonempty-suffix overrides the probe claim’s corresponding bounds also apply to the respective head reply bits. The width-thirteen and padded head probe bounds also bound reply bits.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
-        "proof.md",
-        "bounds.json"
+        "proof.md", "terminal-codes.md", "analytic-six-width.md", "packed-replies.md",
+        "phase-certificates.md", "direct-phase-certificate.txt", "verify-direct-phase.py",
+        "replay-clipped-potentials.py", "clipped-potentials-certificate.txt",
+        "replay-correlated-replies.py", "correlated-replies-certificate.txt", "replay-growing.py",
+        "finite-certificates.md", "bounds-proof.md", "bounds.json", "stripe.md",
+        "finite-generators.md", "sheared-vacancies.md", "arithmetic-certificates.md",
+        "replay-terminal-hulls.py", "terminal-plans.txt", "sentinel-layouts.txt",
+        "sentinel-codec.py", "global-sentinel-codec.py", "global-sentinel-orders.txt",
+        "hull-points.txt", "phase_codec.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The stateless single-round protocol in proof.md is exact and private for n>=2. Let ell=ceil(log2(n+1)). Total deterministic preprocessing is O(n ell/log2 ell) bit operations. The supported O(n log2 n) upper envelope has growth index 1.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
-        "proof.md",
-        "bounds.json"
+        "proof.md", "terminal-codes.md", "replay-terminal-hulls.py", "sentinel-layouts.txt",
+        "sentinel-codec.py", "global-sentinel-codec.py", "global-sentinel-orders.txt",
+        "analytic-six-width.md", "packed-replies.md", "phase-certificates.md",
+        "direct-phase-certificate.txt", "verify-direct-phase.py", "replay-clipped-potentials.py",
+        "clipped-potentials-certificate.txt", "replay-correlated-replies.py",
+        "correlated-replies-certificate.txt", "replay-growing.py", "finite-certificates.md",
+        "bounds-proof.md", "bounds.json", "setup.md", "transform.md", "stripe.md",
+        "finite-generators.md", "sheared-vacancies.md", "phase_codec.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The stateless single-round protocol in proof.md is exact and private for n>=2. Let theta=(log2 3)/2 and ell=ceil(log2(n+1)). Total worst-case server online work is O(n^theta ell) addressed bit operations. Let alpha be this claim’s rational score, proved in bounds-proof.md. The supported O(n^(alpha) (log2 n)^(-10000)) upper envelope has growth index alpha.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
-        "proof.md",
-        "bounds.json"
+        "proof.md", "terminal-codes.md", "replay-terminal-hulls.py", "sentinel-layouts.txt",
+        "sentinel-codec.py", "global-sentinel-codec.py", "global-sentinel-orders.txt",
+        "analytic-six-width.md", "packed-replies.md", "phase-certificates.md",
+        "direct-phase-certificate.txt", "verify-direct-phase.py", "replay-clipped-potentials.py",
+        "clipped-potentials-certificate.txt", "replay-correlated-replies.py",
+        "correlated-replies-certificate.txt", "replay-growing.py", "finite-certificates.md",
+        "bounds-proof.md", "bounds.json", "setup.md", "transform.md", "stripe.md",
+        "finite-generators.md", "sheared-vacancies.md", "phase_codec.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The stateless single-round protocol in proof.md is exact and private for n>=2. Let theta=(log2 3)/2 and ell=ceil(log2(n+1)). Worst-case client work is O(n^theta ell) addressed bit operations. Let alpha be this claim’s rational score, proved in bounds-proof.md. The supported O(n^(alpha) (log2 n)^(-10000)) upper envelope has growth index alpha.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
-        "proof.md",
-        "bounds.json"
+        "proof.md", "terminal-codes.md", "replay-terminal-hulls.py", "sentinel-layouts.txt",
+        "sentinel-codec.py", "global-sentinel-codec.py", "global-sentinel-orders.txt",
+        "analytic-six-width.md", "packed-replies.md", "phase-certificates.md",
+        "direct-phase-certificate.txt", "verify-direct-phase.py", "replay-clipped-potentials.py",
+        "clipped-potentials-certificate.txt", "replay-correlated-replies.py",
+        "correlated-replies-certificate.txt", "replay-growing.py", "finite-certificates.md",
+        "bounds-proof.md", "bounds.json", "setup.md", "transform.md", "stripe.md",
+        "finite-generators.md", "sheared-vacancies.md", "phase_codec.py"
       ]
     }
   ],
