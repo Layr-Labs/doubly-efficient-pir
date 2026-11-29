@@ -1,0 +1,26 @@
+# Deterministic replay
+
+Run `python3 submission/replay.py` for ordinary arithmetic, packed
+records and exact masks. Each older scoped driver is invoked as
+`python3 submission/<driver>`.
+
+- `wide_exact_state_replay.py`
+- `all_compact_ranks_replay.py`
+- `compact_rank_frontier_replay.py`
+- `compact_coordinate_order_replay.py`
+- `compact_long_cubes_replay.py`
+- `compact_long_ranks_replay.py`
+- `compact_joint_generator_replay.py`
+- `compact_deep_long_replay.py`
+- `compact_peak_bins_replay.py`
+- `compact_span_counts_replay.py`
+- `compact_span_raw_tails_replay.py`
+- `compact_span_joint_rows_replay.py`
+- `compact_span_larger_pure_replay.py`
+
+Run `python3 submission/compact_span_no_stripe_replay.py` for full-input
+balanced bins and large heads with genuine raw tails. Run
+`python3 submission/compact_span_large_coded_replay.py` for shared-mask
+coded-suffix recovery and complete quotes. Its flags `--setup-only`,
+`--prefix-only` and `--taller-only` replay the charged transform,
+canonical prefix code and larger exact bin height options respectively.
