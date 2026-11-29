@@ -1,0 +1,619 @@
+"""Exact finite proof replay using the displayed terminal and hull certificates."""
+from fractions import Fraction as F
+from functools import cache
+from itertools import combinations, product
+from pathlib import Path
+from math import comb, floor
+import re
+from importlib import import_module
+
+folder=Path(__file__).resolve().parent
+sentinel=import_module("sentinel-codec")
+shared=import_module("global-sentinel-codec")
+
+def table(body,header):
+    rows=body.split(header,1)[1].split('\n\n',1)[0].splitlines()[2:]
+    return [tuple(v.strip() for v in line[1:-1].split('|'))
+            for line in rows if line.startswith('|')]
+
+def plan(tokens):
+    """Length, charge, mask, and separate physical states from a chart plan."""
+    token,*suffix=tokens
+    k=token[0]
+    b,s,h,a0,a1=map(int,token[1:].split(','))
+    assert min(b,s,h,a0,a1)>=0
+    child=plan(suffix) if suffix else None
+    if k=='l':
+        assert b==a0==a1==0 and h<=1 and not child
+        out=(s,s,s,0,s,0)
+    elif k=='r':
+        assert b>=1 and h<=1 and a0==a1==0 and not child
+        out=(4*b+s,3*b+s,3*b+s,1,4*b+s,2*b)
+    elif k=='u':
+        assert b==5 and s==0 and not child
+        assert h in (*sentinel.layouts,5) and a0<=12 and a1<=11
+        if h==5:
+            assert a0+a1 in (9,10)
+            size,meta=shared.width,shared.budget
+        else:
+            assert 10<=a0+a1<=16
+            size,meta,_=sentinel.layouts[h]
+        out=(320+a0+a1,91+meta+a0+a1,93+a0+a1,6,size+a0,331+a1)
+    elif k=='v':
+        assert b==h==a0==a1==0 and not child and s in (10,11)
+        out=(s,8,s-3,2,6,10 if s==10 else 12)
+    elif k=='t':
+        assert (b,s,h,a1)==(1,0,0,0) and a0 in (0,1) and not child
+        out=(3,2+a0,2,2,3,4-a0)
+    elif k=='s':
+        assert b>=1 and h<=1 and a0==a1==0
+        if child:
+            assert child[0]==s and child[3]<=2 and suffix[0][0] in 'rt'
+            if suffix[0][0]=='r':
+                assert s in (4,5) and suffix[0][1:]==f'1,{s-4},0,0,0'
+            else:
+                assert s==3
+            out=(6*b+s,4*b+child[1],4*b+child[2],2,6*b+s,6*b+child[5])
+        else:
+            out=(6*b+s,4*b+s,4*b+s,2,6*b+s,6*b)
+    elif k=='f':
+        assert b>=2 and h<=1 and a0<=2 and a1<=2 and not child
+        remain=a0+a1+s
+        out=(4*b+remain,2*b+4+remain,2*b+2+remain,2,4*b+2+a0+s,4*b+2+a1)
+    else:
+        assert child and child[0]==s
+        if k=='a':
+            assert h==0 and b>=4
+            w,J,q,m,t,d=16,4,4,7,8,4
+        else:
+            assert k=='g' and h in (4,5,6) and b>=h
+            w,q,m=64,6,16
+            J,t,d={4:(17,32,12),5:(11,22,10),6:(6,12,8)}[h]
+        assert a0<=J and a1<=J and child[3]<=q
+        assert suffix[0][0] in 'lrsf'
+        return (w*b+a0+a1+s,m*b+t+a0+a1+child[1],m*b+d+a0+a1+child[2],
+                q,w*b+J+a0+child[4],w*b+J+a1+child[5])
+    if h and k in 'lrsf':
+        out=(*out[:4],out[5],out[4])
+    return out
+
+terminal=[]
+plans=[]
+alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+
+def digits(text):
+    n=0
+    for digit in text:
+        n=62*n+alphabet.index(digit)
+    return n
+
+def expand(token):
+    if token[1:2]=='~':
+        u=token[2:].ljust(7,'0')
+        fields=(u[:2],u[2:4],*u[4:])
+    else:
+        fields=token[1:].ljust(5,'0')
+    assert len(fields)==5
+    return token[0]+','.join(str(digits(f)) for f in fields)
+
+for index,line in enumerate((folder/'terminal-plans.txt').read_text().splitlines()):
+    choice=[expand(t) for t in line.split('.')]
+    n,T,D,k,L,R=plan(choice)
+    assert n==index
+    assert k<=6 and L<=n+1+3215*n//1048576
+    assert R<=n+1+158563*n//14505984
+    assert L+R<=2*n+2+79715*n//7252992
+    assert T**665*328**527<=154**665*n**527
+    upload=3 if choice[0][0]=='v' else 2*k
+    assert (D+upload)**665*19**527<=17**665*n**527
+    terminal.append((n,max(T,D)))
+    plans.append((n,T,D,k,L,R))
+assert len(terminal)==768
+assert (154*10**5)**665<156221**665*328**527
+assert (17*10**5)**665<164840**665*19**527
+print('768 terminal construction records and both exact price bounds')
+
+analytic=(folder/'analytic-six-width.md').read_text()
+finite=(folder/'finite-certificates.md').read_text()
+gens=(folder/'finite-generators.md').read_text()
+fixed={}
+used=set()
+for sid,q,h,r,d,L,repeat,cols in table(gens,'| ID | Cube dimension | Low height |'):
+    sid,q,h,r,d,L,repeat=map(int,(sid,q,h,r,d,L,repeat))
+    step=1 if d<=5 else 2
+    assert len(cols)==step*q
+    columns=tuple(digits(cols[i:i+step]) for i in range(0,len(cols),step))
+    assert all(x<1<<d for x in columns)
+    words=tuple(sum((((a&c).bit_count()&1)<<i) for i,c in enumerate(columns))
+                for a in range(1<<d))
+    assert len(set(words))==len(words) and len(set(z%(1<<h) for z in words))==1<<(h-r)
+    assert sum(1<<(q-word.bit_count()) for word in words[1:])==repeat
+    count=0
+    for mask in range(1,1<<d):
+        piv=[j for j in range(d) if mask>>j&1]
+        free=(1<<d)-1-mask
+        basis=[]
+        for j in piv:
+            opts=free&~((1<<(j+1))-1)
+            values=[]
+            i=opts
+            while True:
+                values.append(words[(1<<j)|i])
+                if not i:break
+                i=(i-1)&opts
+            basis.append(values)
+        coefficient=(-1 if len(piv)%2==0 else 1)<<(len(piv)*(len(piv)-1)//2)
+        for sub in product(*basis):
+            union=0
+            for term in sub:union|=term
+            count+=coefficient*(1<<(q-union.bit_count()))
+    assert count==L
+    fixed[sid]=(q,h,r,d,L,columns)
+
+def rank(columns):
+    span={0}
+    for c in columns:
+        if c not in span:
+            span|={a^c for a in tuple(span)}
+    return len(span).bit_length()-1
+
+def extra(q,h,d,w,columns):
+    @cache
+    def best(i):
+        if rank(columns[i:])<d:
+            return F(0),()
+        options=[(F(1,1<<i),())]
+        for k in range(2,min(w,q-i)+1):
+            cost,chain=best(i+k)
+            rho=rank(columns[i:i+k])
+            options.append((F(k*(1<<rho),1<<(i+k))+cost,(k,)+chain))
+        return min(options)
+    cost,chain=best(h)
+    ends=[h]
+    for k in chain:
+        ends.append(ends[-1]+k)
+    stages=list(zip([0]+ends[:-1],ends))
+    h=ends[-1]
+    state=sum((j-i)<<(q-j) for i,j in stages)+(1<<(q-h))
+    def gain(mask):
+        saved=(w<<(q-mask.bit_count()))+(1<<(q-h-(mask>>h).bit_count()))
+        for i,j in stages:
+            if not (mask>>i)&((1<<(j-i))-1):
+                saved+=(j-i)<<(q-j-(mask>>j).bit_count())
+        return saved
+    saved=max(gain(sum(((a&c).bit_count()&1)<<j for j,c in enumerate(columns)))
+              for a in range(1,1<<d))
+    return cost,state-saved,saved
+
+checks={}
+for h,columnset in table(analytic,'| Low height $h$ | Check-column choices |'):
+    for csv in re.findall(r'\(([\d,]+)\)',columnset):
+        cols=tuple(map(int,csv.split(',')))
+        checks[int(h),max(cols).bit_length()]=cols
+
+@cache
+def expected_raw(q,h,r,d):
+    cols=checks[h,r]
+    dual=[sum((((a&c).bit_count()&1)<<i) for i,c in enumerate(cols))
+          for a in range(1<<r)]
+    rank_count=[0]*(h+1)
+    for mask in range(1<<h):
+        zero=sum((u&~mask)==0 for u in dual)
+        rank_count[mask.bit_count()-(zero.bit_length()-1)]+=1
+    out=F(0)
+    for rank,num in enumerate(rank_count):
+        if not num:continue
+        m=d-rank
+        for k in range(q-h+1):
+            rank_full=F(0) if k<m else F(1)
+            for i in range(m) if k>=m else ():
+                rank_full*=1-F(2**i,2**k)
+            out+=num*comb(q-h,k)*(1-rank_full)
+    return floor(out)
+
+layout={}
+for levels,*shapes in table(analytic,'| Level range | $v=6$ |'):
+    a,*rest=map(int,levels.split('–'))
+    for p in range(a,(rest[0] if rest else a)+1):
+        for v,shape in enumerate(shapes,6):
+            layout[p,v]=[(int(j),int(w)) for w,j in re.findall(r'(\d+)_(\d+)',shape)]
+for p,v,heads in table(finite,'| Level | Width | Real head offsets and widths |'):
+    layout[int(p),int(v)]=[tuple(map(int,head.split('/'))) for head in heads.split()]
+
+bases={}
+for q,row in table(finite,'| Cube bits | Raw offsets |'):
+    q=int(q)
+    E=tuple(map(int,row.split(',')))
+    assert E==tuple(sorted(set(E))) and min(E)==0 and max(E)<1<<q
+    assert set(E)|{a^b^c for a,b,c in combinations(E,3)}==set(range(1<<q))
+    bases[q]=(2,len(E))
+omissions={int(q):tuple(map(int,row.split(','))) for q,row in
+           table(finite,'| Cube bits | Omitted frequencies |')}
+for q,row in table(finite,'| Cube bits | Raw offsets |'):
+    q=int(q)
+    raw=set(map(int,row.split(',')))
+    drop=omissions[q]
+    assert drop[0]==0 and all(a<b for a,b in zip(drop,drop[1:])) and drop[-1]<1<<q
+    covered=set()
+    for a,b,c in combinations(sorted(raw),3):
+        y=a^b^c
+        d,e=a^y,b^y
+        syndromes={((z&d).bit_count()&1)+2*((z&e).bit_count()&1) for z in drop}
+        if len(syndromes)<4:
+            covered.add(y)
+    assert raw|covered==set(range(1<<q))
+for q,blocks,classes,row in table(finite,'| Cube bits | Blocks |'):
+    q=int(q)
+    sizes=tuple(map(int,blocks.split(',')))
+    assert sum(sizes)==q and all(b>=1 for b in sizes)
+    good={int(x) for x in classes.split(',')}
+    def kind(x):
+        rank=shift=0
+        for b in sizes:
+            rank=rank*(b+1)+((x>>shift)&((1<<b)-1)).bit_count()
+            shift+=b
+        return rank
+    raw={x for x in range(1<<q) if kind(x) in good}
+    witnesses={}
+    k=1
+    for token in row.split():
+        assert len(token)==k+6
+        i=digits(token[:k])
+        assert i not in witnesses
+        witnesses[i]=tuple(digits(token[j:j+2]) for j in range(k,k+6,2))
+    outside=set()
+    for i,weights in enumerate(product(*(range(b+1) for b in sizes))):
+        y=shift=0
+        for u,b in zip(weights,sizes,strict=True):
+            y|=((1<<u)-1)<<shift
+            shift+=b
+        if y in raw:
+            continue
+        outside.add(i)
+        a,b,c=witnesses[i]
+        span={0,a,b,c,a^b,a^c,b^c,a^b^c}
+        assert len(span)==8 and all(y^d in raw for d in span-{0})
+    assert outside==set(witnesses)
+    if q in omissions:
+        O=omissions[q]
+        assert O[0]==0 and sorted(set(O))==list(O) and O[-1]<1<<q
+        for y in set(range(1<<q))-raw:
+            order=[]
+            lo=0
+            for b in sizes:
+                order.extend(j for bit in (1,0) for j in range(lo,lo+b)
+                             if y>>j&1==bit)
+                lo+=b
+            D=tuple(sum(1<<j for i,j in enumerate(order) if m>>i&1)
+                    for m in witnesses[kind(y)])
+            assert len({tuple((f&d).bit_count()&1 for d in D) for f in O})<8
+    bases[q]=(3,len(raw))
+assert (q,sizes)==(10,(1,4,5))
+section=table(finite,'| Section | Classes |')
+assert [i for i,_ in section]==['0','1']
+A,B=({x for x in range(1024) if kind(x) in C}
+     for C in (set(map(int,row.split(','))) for _,row in section))
+assert (len(A),len(B))==(115,44)
+for a,b,c in product(range(2),range(5),range(6)):
+    y=a|((1<<b)-1)<<1|((1<<c)-1)<<5
+    if y not in A:
+        assert any(x^u!=v and all(y^j in A for j in (x^u,x^v,u^v,x^u^v))
+                   for x,u,v in combinations(sorted(y^z for z in A),3))
+    if y not in B:
+        assert any((x^u^y) in B and (x^u^y)>u and
+                   any(all(z^j in A for j in (x^y,u^y,x^u)) for z in A)
+                   for x,u in combinations(sorted(B),2))
+bases[11]=(3,len(A)+len(B))
+assert bases=={6:(2,8),7:(2,12),8:(3,46),9:(3,75),10:(3,111),11:(3,159)}
+
+cost={}
+charge={}
+savings={}
+triple_heads=set()
+removed=0
+for p,v,desc in table(finite,'| $p$ | $v$ | Heads in layout order |'):
+    p,v=int(p),int(v)
+    bill=F(0)
+    excess=saving=0
+    for (j,w),field in zip(layout.pop((p,v)),desc.split(),strict=True):
+        q=p-j
+        if field.startswith('b/'):
+            _,d,L=field.split('/')
+            d,L=int(d),int(L)
+            assert (d,L)==bases[q]
+            assert (j,w)==((0,v) if p in (10,11) and v>6 else (1,2*v))
+            triple_heads.add((p,v))
+            h=min(w,q)
+            K=1<<(q-d)
+            J=w*(L+K)+h*(1<<(q-h))+(K>>h)
+            bill+=J
+            B=1<<(q-h)
+            if q<=9:
+                assert h==q
+            e=len(omissions[q]) if q in omissions and h==q else (1<<d)-1
+            saved=w*e+min(B,e)
+            removed+=saved
+            excess+=(h+1)*B-saved
+            continue
+        if field.startswith('@'):
+            tag=int(field[1:])
+            j0,h,r,d,L,cols=fixed[tag]
+            assert q==j0 and h<=min(q,w)
+            used.add(tag)
+            more,state,saved=extra(q,h,d,w,cols)
+            saving+=saved
+        else:
+            r,d,L=map(int,field.split('/'))
+            h=min(w,q)
+            assert expected_raw(q,h,r,d)==L
+            more,state=F(1,1<<h),(h+1)*(1<<(q-h))
+        bill+=w*L+(w+F(h,2**r)+more)*(1<<(q-d))
+        excess+=state
+    cost[p,v]=floor(bill)
+    charge[p,v]=excess
+    savings[p,v]=saving
+assert not layout and set(fixed)==used
+assert triple_heads==set(product((7,8,9,10,11),range(6,12)))|{(12,6)}
+assert len(cost)==186 and removed==5901
+assert sum(savings.values())==557972197 and sum(t>0 for t in savings.values())==155
+assert max(savings.values())==savings[37,10]==41984064
+assert (savings[34,6],charge[34,6])==(6293008,18885104)
+assert (savings[17,9],charge[17,9])==(4618,-2305)
+def fund(P):
+    l,T,D,k,left,right=P
+    b,s=divmod(l,4)
+    t=2*b+2+s
+    if b>=2 and t<=min(T,D) and t<max(T,D):
+        return l,t,t,2,l+4,l+4-s
+    return P
+
+funded=list(map(fund,plans))
+assert sum(P!=Q for P,Q in zip(plans,funded))==120
+terminal=[(n,max(T,D)) for n,T,D,*_ in funded]
+
+def upper(points):
+    vals={}
+    for x,y in points:
+        vals[x]=max(vals.get(x,-1),y)
+    out=[]
+    for x,y in sorted(vals.items()):
+        while len(out)>1:
+            x0,y0=out[-2]
+            x1,y1=out[-1]
+            if (y1-y0)*(x-x1)>(y-y1)*(x1-x0): break
+            out.pop()
+        out.append((x,y))
+    return out
+
+certified={}
+previous=[]
+for expected,line in enumerate((folder/'hull-points.txt').read_text().splitlines(),7):
+    p,*vertices=line.split()
+    assert int(p)==expected
+    points=[]
+    for token in vertices:
+        if token.startswith('@'):
+            assert len(token)==2
+            points.append(previous[digits(token[1])])
+        else:
+            points.append(tuple(map(digits,token.split(':'))))
+    certified[expected]=previous=points
+assert set(certified)==set(range(7,38))
+rows=table(finite,'| Level | 6 | 7 | 8 | 9 | 10 | 11 | Hull vertices |')
+assert len(rows)==31
+cases=0
+for p,*row in rows:
+    p,*r=int(p),*map(int,row)
+    size=1<<p
+    points=terminal[:size]
+    for j in range(7,p-2):
+        for w in range(6,12):
+            if (w+1)*(1<<j)<=size:
+                points.extend((w*(1<<j)+x,cost[j,w]+y) for x,y in certified[j])
+    hull=upper(points)
+    assert hull==certified[p] and len(hull)==r[-1]
+    assert hull[0][0]==0 and hull[-1][0]==size-1
+    for v,c in enumerate(r[:-1],6):
+        assert c<=213376 or (p,v)==(34,6)
+        strict=False
+        for x,y in hull:
+            lhs=(10**5*(cost[p,v]+y))**665
+            unit=(v*size+x)**527
+            assert lhs<=c**665*unit
+            if (p,v)==(34,6):
+                assert lhs*1000**665<=213376728**665*unit
+            strict|=lhs>(c-1)**665*unit
+            cases+=1
+        assert strict
+assert 213376728**665*2**(36*527)<=213376480**665*3**(18*665)
+print(len(fixed),'exact rank generators and',len(triple_heads),'fixed-list heads, 186 priced heads,',sum(map(len,certified.values())),'hull points,',cases,'price comparisons')
+
+rates=(F(3215,1048576),F(158563,14505984),F(79715,7252992))
+swapped=set()
+for (p,v),e in charge.items():
+    n=v<<p
+    L,R,A=(n*r for r in rates)
+    assert min(L,R-e)>=1 and A-e>=2
+    if min(L,R-e)<4 or A-e<8:
+        assert min(L-e,R)>=4 and A-e>=8
+        swapped.add((p,v))
+assert swapped=={(7,v) for v in range(6,11)} and charge[7,6]==-42
+for l,(n0,T,D,k,left,right) in enumerate(funded[:128]):
+    n=768+l
+    L,R,A=(int(n*r) for r in rates)
+    assert n0==l and 726+left<=n+L and 768+right<=n+R
+    assert 1494+left+right<=2*n+A and k<=6
+    J=cost[7,6]+max(T,D)
+    assert (10**5*J)**665<=165289**665*n**527
+    if n==895:
+        assert J==361 and 165288**665*n**527<(10**5*J)**665
+def shorttail(l):
+    yield (l,l,0,l,0)
+    for w,t,k,rstate in ((4,3,1,2),(6,4,2,6)):
+        b,r=divmod(l,w)
+        if b:
+            yield (t*b+r,t*b+r,k,l,rstate*b)
+    b,s=divmod(l,4)
+    if b>=2:
+        t=2*b+2+s
+        yield (t,t,2,l+4,l+4-s)
+
+def menu(l):
+    for m,j,k in ((16,7,4),(64,16,6)):
+        b,s=divmod(l,m)
+        if b>=4:
+            for t,d,u,X,Y in shorttail(s):
+                assert u<=k
+                yield j*(b+1)+t,j*b+2+d,k,m*(b+1)+X,m*(b+1)+Y,m
+
+def small(l):
+    b,s=divmod(l,64)
+    if 1<=b<=3:
+        D=2*(((2**b+1)**8-1).bit_length())
+        for t,d,k,X,Y in shorttail(s):
+            yield 16*(b+1)+t,D+d,6,64*(b+1)+X,64*(b+1)+Y,64
+
+def pad(l):
+    for m,g,h,k in ((16,6,1,4),(64,8,8,6)):
+        b=(l+m-1)//m
+        if l%m:
+            Q=2**b+1
+            X=m*(b+1)
+            D=(Q**g-1).bit_length()+(Q**h-1).bit_length()
+            yield (g+h)*(b+1),D,k,X,X,m
+
+def key(c):
+    return max(c[:2]),*c[:3],sum(c[3:5]),c[3],c[5]
+
+menus,smalls,pads=([sorted(f(l),key=key) for l in range(768)] for f in (menu,small,pad))
+extra=[[0,0,0] for _ in range(6)]
+wins={16:[0,0,0],64:[0,0,0]}
+best=(0,)
+for (p,v),e in charge.items():
+    n0=v<<p
+    E0,E1=(e,0) if (p,v) in swapped else (0,e)
+    for l in range(min(768,1<<p)):
+        n=n0+l
+        L,R,A=(int(n*r) for r in rates)
+        _,T,D,_,_,_=funded[l]
+        for t,d,k,X,Y,m in menus[l]:
+            if t>T or d>D or (t,d)==(T,D):
+                continue
+            if E0+X>l+L or E1+Y>l+R or e+X+Y>2*l+A:
+                continue
+            wins[m][0]+=T-t
+            wins[m][1]+=D-d
+            wins[m][2]+=1
+            best=max(best,(T-t,D-d,p,v,l,t,d,m,X,Y))
+            T,D=t,d
+            break
+        for options in (smalls[l],pads[l]):
+            for t,d,k,X,Y,m in options:
+                if t>T or d>D or (t,d)==(T,D):
+                    continue
+                if E0+X>l+L or E1+Y>l+R or e+X+Y>2*l+A:
+                    continue
+                row=extra[l//64 if options is smalls[l] else 4+(m==64)]
+                row[0]+=1
+                row[1]+=T-t
+                row[2]+=D-d
+                T,D=t,d
+                break
+assert extra==[[0,0,0],[7850,2198,36738],[10048,129054,179294],[10048,249630,319966],[987,1783,2326],[63009,583462,656887]]
+print('small and padded canonical gains',extra)
+assert wins=={16:[64738,117309,27287],64:[744470,1026932,57798]}
+assert best==(53,45,37,11,324,99,85,64,388,386)
+print('canonical 16 and 64 improve 27287 and 57798 one-group roots')
+for l in range(1,768):
+    row=3*(l//4)+l%4 if l>=4 else l
+    b,s=divmod(l-4,4)
+    chirp=2*b+8+s if b>=2 else l
+    T=min(l,row,chirp)
+    assert T**665*767**527<=391**665*l**527
+assert (10**5*391)**665<213377**665*767**527
+print('186 four-bit head allowances, 128 first-band plans and 767 growing fallbacks checked')
+print('120 canonical funded terminal lengths checked')
+
+
+# Exhaustive addressed recovery for the two mode-v plans.
+GRAPHS = {
+    10: ((3,0,2,1),(7,6,2,1),(0,7,4,0),(6,7,1,7),(6,2,5,7),(4,2,0,0)),
+    11: ((5,5,5,5,2),(4,4,6,2,4),(5,1,2,6,2),(6,5,0,0,7),(0,0,7,7,0),(6,5,1,1,7)),
+}
+
+def span(rows):
+    values = {0: 0}
+    for i, row in enumerate(rows):
+        values |= {v ^ row: c ^ (1 << i) for v, c in values.items() if v ^ row not in values}
+    return values
+
+def parity(value):
+    return value.bit_count() & 1
+
+def graph(n, y, q):
+    if not y:
+        return q << 6
+    a = b = 0
+    for j in range(n - 6):
+        if q >> j & 1:
+            a ^= GRAPHS[n][y - 1][j]
+            b ^= GRAPHS[n][y + 2][j]
+    return a | b << 3 | q << 6
+
+def axes(n):
+    targets, pairs = [], []
+    for q in range(1, 1 << (n - 6)):
+        rows = [graph(n, y, q) for y in range(4)]
+        for pair in combinations(range(4), 2):
+            i, j = pair
+            k, l = sorted(set(range(4)) - set(pair))
+            a, b = rows[k] & 7, rows[i] & 56
+            vector = q << 6 | a | b
+            if (rows[j] & 56) == b and (rows[l] & 7) == a and vector not in span(targets):
+                targets.append(vector)
+                pairs.append(pair)
+    assert len(targets) == n
+    return targets, pairs
+
+LAYOUTS = {
+    10: (
+        [119, 192, 512, 569, 640, 832, 868, 901, 907, 1011],
+        [[2, 5, 1, 4], [3, 5, 8, 1, 9], [3, 6, 0, 7], [2, 6, 9, 0, 4]],
+    ),
+    11: (
+        [117, 192, 256, 261, 266, 318, 768, 772, 832, 941, 1082, 1088],
+        [[1, 6, 8, 11, 2], [0, 6, 9, 10, 3], [1, 7, 8, 11, 5], [0, 7, 9, 10, 4]],
+    ),
+}
+
+
+def verify_asymmetric():
+    for n in GRAPHS:
+        targets, pairs = axes(n)
+        table, read = LAYOUTS[n]
+        for pair in pairs:
+            outside = tuple(y for y in range(4) if y not in pair)
+            right = [((pair, outside)[x & 1])[x >> 1] for x in range(4)]
+            assert sorted(right) == list(range(4))
+        assert max(map(len, read)) == 5
+        assert len(table) == (10 if n == 10 else 12)
+        left = [(1, 2, 4), (8, 16, 32)]
+        canonical = [[graph(n, y, 1 << j) for j in range(n - 6)] for y in range(4)]
+        forms = [[table[j] for j in indices] for indices in read]
+        encode = [[span(forms[y])[row] for row in canonical[y]] for y in range(4)]
+        decode = [[span(left[int(y not in pair)] + tuple(canonical[y]))[target] for y in range(4)]
+                  for target, pair in zip(targets, pairs)]
+        covered = set()
+        for w in range(1 << n):
+            db = tuple(parity(row & w) for row in targets)
+            covered.add(db)
+            for y in range(4):
+                physical = sum(parity(row & w) << i for i, row in enumerate(forms[y]))
+                right = sum(parity(c & physical) << i for i, c in enumerate(encode[y]))
+                left_words = [sum(parity(row & w) << i for i, row in enumerate(rows)) for rows in left]
+                for target, pair in enumerate(pairs):
+                    assert parity(decode[target][y] & (left_words[int(y not in pair)] | right << 3)) == db[target]
+        assert len(covered) == 1 << n
+        print(n, targets, pairs, table, read, 4*n*(1<<n))
+
+verify_asymmetric()
