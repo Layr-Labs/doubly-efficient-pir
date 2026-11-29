@@ -1,0 +1,543 @@
+from collections import deque
+from fractions import Fraction
+from itertools import islice
+from random import Random
+from pathlib import Path
+import json
+
+
+def bits(x,w):
+    return [(x>>j)&1 for j in range(w)]
+
+
+def integer(state,start,width):
+    assert 0<=start<=len(state)-width
+    return sum(state[start+j]<<j for j in range(width))
+
+
+def common_prefix(left, right, width):
+    return width-(left^right).bit_length()
+
+
+def key_width(m):
+    return max(1,(m-1).bit_length())
+
+
+def directory_fits(m,b,k):
+    a=key_width(m)
+    r=k.bit_length()
+    return 2*r-1+m+r*((m-1)//a)<=b*k
+
+
+def bucket_shape(m,k):
+    a=max(1,((m-1)//k).bit_length())
+    buckets=(m-1)//(1<<a)+1
+    assert 1<=buckets<=k
+    return a,buckets
+
+
+def body_cap(m,b,k):
+    e=key_width(m)
+    if not k:
+        return b
+    if k==m:
+        return 0
+    r=k.bit_length()
+    if directory_fits(m,b,k):
+        return b+e+r
+    a,_=bucket_shape(m,k)
+    return b+2*(a+r)+5*min(r,a+1)
+
+
+def codec(values,b):
+    m=len(values)
+    a=key_width(m)
+    B=1<<b
+    positions=[j for j,value in enumerate(values) if value==B]
+    k=len(positions)
+    state=[int(k>0)]
+    if k:
+        gamma_width=k.bit_length()
+        state += [0]*(gamma_width-1)+bits(k,gamma_width)[::-1]
+        if k==m:
+            pass
+        elif directory_fits(m,b,k):
+            bitmap=[int(x==B) for x in values]
+            state.extend(bitmap)
+            seen=0
+            for start in range(a,m,a):
+                seen+=sum(bitmap[start-a:start])
+                state.extend(bits(seen,gamma_width))
+        else:
+            bucket_bits,buckets=bucket_shape(m,k)
+            step=1<<bucket_bits
+            groups=[[] for _ in range(buckets)]
+            for pos in positions:
+                group,offset=divmod(pos,step)
+                groups[group].append(offset)
+            seen=0
+            for group in groups[:-1]:
+                seen+=len(group)
+                state.extend(bits(seen,gamma_width))
+            for group in groups:
+                n=len(group)
+                width=2*bucket_bits-1
+                records=[None]*n
+
+                def pack(lo,hi):
+                    if hi-lo<=1:
+                        return
+                    mid=(lo+hi)//2
+                    key=group[mid]
+                    block=bits(key,bucket_bits)
+                    common=max((common_prefix(group[j],key,bucket_bits)
+                                for j in (lo,hi) if 0<=j<n),default=0)
+                    block += [1]*common+[0]*(bucket_bits-1-common)
+                    records[mid]=block
+                    pack(lo,mid)
+                    pack(mid,hi)
+
+                pack(-1,n)
+                for record in records:
+                    assert len(record)==width
+                    state.extend(record)
+    for value in values:
+        assert 0<=value<=B
+        if value!=B:
+            state+=bits(value,b)
+    size=len(values)*b+1
+    assert len(state)<=size
+    state += [0]*(size-len(state))
+
+    def open_query():
+        header_probes=0
+
+        def header_probe(address):
+            nonlocal header_probes
+            assert 0<=address<len(state)
+            header_probes+=1
+            return state[address]
+
+        count=0
+        base=1
+        if header_probe(0):
+            while not header_probe(base):
+                base+=1
+            gamma_zeros=base-1
+            base+=1
+            count=1
+            for offset in range(gamma_zeros):
+                count=2*count+header_probe(base+offset)
+            base+=gamma_zeros
+        assert header_probes<=2*a+2
+
+        def at(j):
+            cost=0
+
+            def probe(address):
+                nonlocal cost
+                assert 0<=address<len(state)
+                cost+=1
+                return state[address]
+
+            def payload(address):
+                return sum(probe(address+bit)<<bit for bit in range(b))
+
+            if not count:
+                return payload(base+b*j),cost
+
+            if count==m:
+                return B,cost
+
+            if directory_fits(m,b,count):
+                if probe(base+j):
+                    return B,cost
+                group=j//a
+                r=count.bit_length()
+                directory=base+m
+                first=directory+r*((m-1)//a)
+                prefix=0
+                if group:
+                    start=directory+r*(group-1)
+                    prefix=sum(probe(start+t)<<t for t in range(r))
+                prefix+=sum(probe(base+t) for t in range(group*a,j))
+                return payload(first+b*(j-prefix)),cost
+
+            h,buckets=bucket_shape(m,count)
+            group,local=divmod(j,1<<h)
+            rho=count.bit_length()
+
+            def rank(boundary):
+                if not boundary:
+                    return 0
+                if boundary==buckets:
+                    return count
+                return sum(probe(base+(boundary-1)*rho+t)<<t for t in range(rho))
+
+            prefix=rank(group)
+            n=rank(group+1)-prefix
+            records=base+(buckets-1)*rho
+            stride=2*h-1
+            first=records+stride*count
+            here=records+stride*prefix
+            lo,hi=-1,n
+            tracked=None
+            s=r=0
+
+            while hi-lo>1:
+                mid=(lo+hi)//2
+                address=here+stride*mid
+
+                def key_bit(offset):
+                    return probe(address+h-1-offset)
+
+                def threshold(depth):
+                    return int(depth==0) if depth in (0,h) else probe(address+h+depth-1)
+
+                def compare(start):
+                    for offset in range(start,h):
+                        x=key_bit(offset)
+                        y=(local>>(h-1-offset))&1
+                        if x!=y:
+                            return x-y,offset
+                    return 0,h
+
+                closer=None
+                both=lo>=0 and hi<n
+                if both:
+                    closer=hi if key_bit(r) else lo
+                if tracked is None:
+                    sign,s=compare(0)
+                    tracked=mid
+                else:
+                    if both and closer!=tracked:
+                        relation=(r>s)-(r<s)
+                    elif not threshold(s):
+                        relation=-1
+                    else:
+                        relation=threshold(s+1)
+
+                    if relation<0:
+                        sign=1 if tracked==lo else -1
+                    elif relation>0:
+                        sign=-1 if tracked==lo else 1
+                        tracked=mid
+                    else:
+                        sign,s=compare(s)
+                        tracked=mid
+
+                if not sign:
+                    return B,cost
+                if sign<0:
+                    lo=mid
+                    retained=hi
+                else:
+                    hi=mid
+                    retained=lo
+                if lo>=0 and hi<n:
+                    if not both or retained==closer:
+                        while threshold(r+1):
+                            r+=1
+            return payload(first+b*(j-prefix-hi)),cost
+
+        return header_probes,at
+
+    return state,open_query
+
+
+def sign(a,b):
+    return 1-2*((a&b).bit_count()&1)
+
+
+def walsh(data,Q):
+    copy=data[:]
+    h=1
+    while h<len(copy):
+        for start in range(0,len(copy),2*h):
+            for j in range(start,start+h):
+                a,b=copy[j],copy[j+h]
+                copy[j]=(a+b)%Q
+                copy[j+h]=(a-b)%Q
+        h*=2
+    return copy
+
+
+def streamed(values,Q):
+    width=len(values)
+    half=1
+    pass_words=butterflies=0
+    out=list(values)
+    while half<width:
+        src=iter(out)
+        nxt=[]
+        for _ in range(width//(2*half)):
+            left=deque(islice(src,half))
+            differences=deque()
+            while left:
+                a=left.popleft()
+                b=next(src)
+                total=a+b
+                delta=a-b
+                if total>=Q:
+                    total-=Q
+                if delta<0:
+                    delta+=Q
+                nxt.append(total)
+                differences.append(delta)
+                butterflies+=1
+                pass_words+=6
+            nxt.extend(differences)
+        assert next(src,None) is None and len(nxt)==width
+        out=nxt
+        half*=2
+    return out,butterflies,pass_words
+
+def generator(q):
+    d=0
+    while 4**(d+1)*3**q<=4**q:
+        d+=1
+    words=[0]*(1<<d)
+    for j in range(q):
+        partial=[0]+[1<<(j-word.bit_count()) for word in words[1:]]
+        scores=walsh(partial,1<<(q+d+3))
+        modulus=1<<(q+d+3)
+        scores=[x if x<modulus//2 else x-modulus for x in scores]
+        c=min(range(1<<d),key=lambda v:(scores[v],v))
+        if q<=16:
+            old=min(range(1<<d),key=lambda v:(sum(1<<(j+1-((v&a).bit_count()&1)-words[a].bit_count())
+                                               for a in range(1,1<<d)),v))
+            assert c==old
+        for h in range(1,1<<d):
+            words[h]|=((c&h).bit_count()&1)<<j
+    assert len(set(words))==1<<d
+    E=set()
+    repeated=0
+    N=1<<q
+    for a in words[1:]:
+        u=N-1-a
+        repeated+=1<<u.bit_count()
+        j=u
+        while True:
+            E.add(j)
+            if not j:
+                break
+            j=(j-1)&u
+    assert repeated*2**q<=(2**d-1)*3**q
+    return tuple(words),E
+
+
+def constants():
+    F=Fraction
+    obj=json.loads(Path(__file__).with_name('bounds.json').read_text())
+    power=obj['resources'][0]['bound']['args'][0]['power']
+    alpha=F(int(power['numerator']),int(power['denominator']))
+    lower=F(7633673516312465891798123406120530793166580938040326904271028005,
+            9632623500983970158439143346154712425924639678645437237313009297)
+    def series(k):
+        z=F(k-1,k+1)
+        l=2*sum(z**(2*i+1)/(2*i+1) for i in range(260))
+        return l,l+2*z**521/(521*(1-z*z))
+    l2,u2=series(2)
+    l3,u3=series(3)
+    assert lower<l3/(2*u2)<u3/(2*l2)<alpha<F(9,10)
+    assert alpha.numerator*lower.denominator-alpha.denominator*lower.numerator==1
+    assert alpha.denominator+lower.denominator>10**64-1
+    print('directed logarithm and neighboring fractions passed')
+
+
+def record_width(n):
+    ell=n.bit_length()
+    return ell*(11 if ell>=17 else 2)
+
+
+def compare_probe_caps():
+    assert 2**19<3**12
+    assert 11**19*15**24<60**19*4**24
+    for ell in (17,18):
+        assert 2**(ell-1)-1>=2*ell*(2**(ell//2)+1)
+        assert (2**(ell-1)-1)>=121*2*ell
+    cases=0
+    for ell in (*range(17,65),80,100,180):
+        for n in (1<<(ell-1),(1<<(ell-1))+1,3<<(ell-2),(1<<ell)-1):
+            m0=(n-1)//(2*ell)
+            m1=(n-1)//record_width(n)
+            e0,e1=key_width(m0),key_width(m1)
+            assert 2*e0>=ell and e1<=e0
+            assert 60*m1<=11*m0 and m0>=256
+            G=lambda e:4*(e+1)+10*((e+2)//2)
+            assert 7*(33*ell+G(e1))<=25*(6*ell+G(e0))
+            assert (33*ell+G(e1))*4*21<=15*20*(6*ell+G(e0))
+            cases+=1
+    print('exact wider record bound checks',cases)
+
+
+def check():
+    rng=Random(441780)
+    world=queries=packed_with=packed_without=trailing=0
+    for n in (2,3,9,18,41,66,128,700,963,35017,65535,65536,131073,262161):
+        l=n.bit_length()
+        b=record_width(n)
+        m=(n-1)//b
+        Q=(1<<b)+1
+        for example in range(3):
+            D=[rng.randrange(1<<b) for _ in range(m)] if example else [i&1 for i in range(m)]
+            tail=[rng.randrange(2) for _ in range(n-b*m)]
+            left=[bit for digit in D for bit in bits(digit,b)]+tail
+            assert len(left)==n
+            actual_tail=[integer(left,b*m+j,1) for j in range(len(tail))]
+            assert actual_tail==tail and 1<=len(actual_tail)<=b
+            trailing+=len(actual_tail)
+            chunks=[]
+            all_residues=[]
+            start=0
+            for q in reversed(range(m.bit_length())):
+                if not m>>q&1:
+                    continue
+                values=D[start:start+(1<<q)]
+                C,E=generator(q)
+                chunks.append((start,q,values,C,E))
+                residues,steps,moves=streamed(values,Q)
+                assert steps==q*len(values)//2 and moves==6*steps
+                assert residues==walsh(values,Q)
+                all_residues.extend(residues)
+                start+=len(values)
+            assert start==m
+            if not m:
+                assert left==tail
+                world+=1
+                continue
+            state,open_query=codec(all_residues,b)
+            header,read=open_query()
+            packed_with+=state[0]
+            packed_without+=1-state[0]
+            assert len(state)==b*m+1<=n
+            cap=body_cap(m,b,all_residues.count(1<<b))
+            for j,r in enumerate(all_residues):
+                r0,probes=read(j)
+                assert r0==r and probes<=cap
+            root_q=chunks[0][1]
+            for start,q,words,C,E in chunks:
+                N=1<<q
+                cases=range(N) if N<=32 else rng.sample(range(N),24)
+                for i in cases:
+                    masks=range(1<<root_q) if root_q<=5 else rng.sample(range(1<<root_q),12)
+                    for x in masks:
+                        y=x^i
+                        assert 0<=y<1<<root_q and (y^i)==x
+                        z=y&(N-1)
+                        xlow=x&(N-1)
+                        if len({a&z for a in C})<len(C):
+                            assert z in E
+                            result=integer(left,b*(start+(xlow^z)),b)
+                        else:
+                            S=[freq for freq in range(N) if all(sign(freq,z&a)==1 for a in C)]
+                            assert len(S)*len(C)==N
+                            header_cost,query_read=open_query()
+                            answers=[query_read(start+f) for f in S]
+                            assert header_cost+sum(c for _,c in answers)<=2*key_width(m)+2+cap*len(S)
+                            val=sum(sign(i,f)*v for f,(v,_) in zip(S,answers,strict=True))
+                            result=val*pow(len(S),-1,Q)
+                            for a in C[1:]:
+                                offset=z&(N-1-a)
+                                assert offset in E
+                                result-=integer(left,b*(start+(xlow^offset)),b)
+                            result%=Q
+                        assert result==words[i]
+                        queries+=1
+            world+=1
+    for l in range(2,9):
+        B=1<<(2*l)
+        for m in range(1,min(1<<l,10)):
+            cases=range(1<<m)
+            for S in cases:
+                values=[B if S>>i&1 else (3*i+2)%B for i in range(m)]
+                state,open_query=codec(values,2*l)
+                header,read=open_query()
+                assert len(state)==2*l*m+1
+                cap=body_cap(m,2*l,S.bit_count())
+                assert all(value==x and cost<=cap for j,x in enumerate(values)
+                           for value,cost in [read(j)])
+                queries+=m
+    extra=batch_checks=0
+    saved_headers=0
+    for l in (8,12,16,20):
+        B=1<<(2*l)
+        m=min((1<<l)-1,1201)
+        for k in (1,2,3,4,5,7,8,9,31,88,m//2,m):
+            for S in (set(range(k)),set(range(m-k,m)),set(rng.sample(range(m),k))):
+                values=[B if j in S else j for j in range(m)]
+                state,open_query=codec(values,2*l)
+                header,read=open_query()
+                assert len(state)==2*l*m+1
+                cap=body_cap(m,2*l,k)
+                for j,value in enumerate(values):
+                    got,cost=read(j)
+                    assert got==value and cost<=cap
+                    extra+=1
+                I=tuple(sorted(rng.sample(range(m),64)))
+                results=[read(j) for j in I]
+                assert [x for x,_ in results]==[values[j] for j in I]
+                used=header+sum(c for _,c in results)
+                previous=sum(c+header for _,c in results)
+                assert used<=2*key_width(m)+2+cap*len(I) and used<previous
+                saved_headers+=previous-used
+                batch_checks+=1
+    print('shared header batches and avoided repeated probes',batch_checks,saved_headers)
+    check_directory()
+    print('extended addressed sentinel cases',extra)
+    print('protocol databases',world,'actual sentinel branches',packed_with,packed_without)
+    print('addressed recovery and codec cases',queries)
+    print('addressed trailing bits',trailing)
+
+
+def check_directory():
+    rng=Random(327231)
+    sparse=dense=checks=0
+    for m in (1,2,7,8,9,17,31,32,33,127,128,129,1199,1200,1201,2048,2049):
+        ell=(2*m).bit_length()+4
+        a=key_width(m)
+        b=2*ell
+        B=1<<b
+        first=next(k for k in range(1,m+1) if directory_fits(m,b,k))
+        for k in sorted({1,max(1,first-1),first,min(m,first+1),m}):
+            for S in (set(range(k)),set(range(m-k,m)),set(rng.sample(range(m),k))):
+                values=[B if j in S else ((j*47)^621)%B for j in range(m)]
+                encoded,open_query=codec(values,b)
+                header,read=open_query()
+                assert len(encoded)==b*m+1 and header<=2*a+2
+                cap=body_cap(m,b,k)
+                for j,value in enumerate(values):
+                    recovered,used=read(j)
+                    assert recovered==value and used<=cap<=b+2*(a+1)+5*((a+2)//2)
+                    if directory_fits(m,b,k):
+                        assert used<=b+a+k.bit_length()
+                        dense+=1
+                    else:
+                        sparse+=1
+                    checks+=1
+    assert checks==dense+sparse and dense and sparse
+    print('funded bitmap boundary addressed checks',checks,'dense or all',dense,'bucket',sparse)
+
+
+def verify_streams():
+    rng=Random(381769)
+    fields=butterflies=moves=0
+    for q in range(13):
+        N=1<<q
+        for b in (2,24,187,205):
+            B=1<<b
+            Q=B+1
+            for words in ([rng.randrange(B) for _ in range(N)],[(j&1)*(B-1) for j in range(N)]):
+                out,steps,io=streamed(words,Q)
+                assert out==walsh(words,Q)
+                assert steps==q*N//2 and io==6*steps
+                fields+=len(out)
+                butterflies+=steps
+                moves+=io
+    print('stream Walsh equivalence fields, butterflies and serial word transfers',fields,butterflies,moves)
+
+if __name__=='__main__':
+    constants()
+    compare_probe_caps()
+    verify_streams()
+    check()
