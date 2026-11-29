@@ -1,71 +1,99 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Exact-state Walsh PIR with optional compact odd-ring cube layouts",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For all n>=2, the uniform stateless single-round protocol is perfectly correct and perfectly private against either server. Its public guards include all genuine raw probes and addressed spectral fields. The selected largest coded-remainder head uses the canonical prefix option specified in compact-balanced-bin.md under its exact reservation and debit guards. The uniform explicit O(n^theta (log2 n)^(1-theta)) probe bound has theta=(log2 3)/2. The supported O(n^alpha (log2 n)^(-10000)) probe envelope has exact growth index alpha, with the rational alpha in bounds-proof.md. The guarded taller prefix shape may further reduce the whole probe quote. Extra widths at near-pure large head volumes use the same public complete guards and can lower the complete probe quote. The same exact cap applies to the extra pure full heads in dimensions 36 through 39. These finite through39 full heads may code the actual larger suffix within the same complete caps. The bounded through39 binary partition can also use two high-dimension cubes and a charged shared mask pair. The largest two full cubes may also have independent widths under the same complete caps. Two independent through39 full heads can also use a true projected coded suffix. A bounded taller bin offer also reduces the exact header debit on selected through39 full-input heads. Bounded full heads through q=43 use exact rank-nine span prices under the same complete caps. Full heads through q=43 may use the same charged smaller coded remainder under complete ceilings. The bounded through43 binary partition can use two larger full-input cubes with one shared mask pair. Fixed rank-ten full heads in dimensions 44 through 49 count actual syndrome omissions under the same ceilings. The bounded rank-ten head can have a separately coded true remainder. The bounded full rank-ten head can also use a true dyadic partition with two large cubes. Fixed rank-eleven heads through q53 can use the same guarded layout.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "composition.md",
+        "validation.md",
+        "compact-balanced-bin.md",
+        "compact_balanced_bin_codec.py",
+        "compact_span_large_coded_replay.py",
+        "replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same uniform perfectly correct and perfectly private protocol at every n>=2, the persistent state is at most n bits per role and at most 2n bits total. The selected largest coded remainder stores its actual right allocation under the n-bit cap. The canonical prefix option can only lower that allocation, with public offsets. The supported O(n) maximum storage envelope has growth index one. The taller shape stays within the previous physical right quote.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "composition.md",
+        "compact-balanced-bin.md",
+        "compact_balanced_bin_codec.py",
+        "compact_span_large_coded_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same uniform perfectly correct and perfectly private protocol at every n>=2, the complete wire includes both uniform uploads, all raw replies, spectral fields with framing, and genuine suffix bits. All selectors retain their exact complete caps in composition.md. The canonical prefix option preserves those exact replies. The supported O(n^alpha (log2 n)^(-10000)) communication envelope has growth index alpha, with alpha as defined in bounds-proof.md.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "composition.md",
+        "validation.md",
+        "compact_span_large_coded_replay.py",
+        "replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same uniform perfectly correct and perfectly private protocol at every n>=2, the deterministic total preprocessing bit-work envelope is O(n log2 n) with growth index one. The streamed setup and addressed state writes in setup.md cover the selected large full-input head, its actual coded suffix, and the charged canonical prefix formatting.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "composition.md",
+        "setup.md",
+        "compact_span_large_coded_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same uniform perfectly correct and perfectly private protocol at every n>=2, worst-case total online server bit work is O(n^theta poly(log2 n)), with theta=(log2 3)/2. Public geometry and addressed probes, headers and replies are charged. The finite chart and canonical prefix loops have absolute limits. The supported O(n^alpha (log2 n)^(-10000)) server-work envelope has growth index alpha, with alpha as defined in bounds-proof.md.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "composition.md",
+        "compact-balanced-bin.md",
+        "compact_span_large_coded_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same uniform perfectly correct and perfectly private protocol at every n>=2, worst-case client bit work is O(n^theta poly(log2 n)), with theta=(log2 3)/2. This includes masks, public geometry, all reply parsing and exact modular recovery. Prefix formatting is internal to the right server. The supported O(n^alpha (log2 n)^(-10000)) client-work envelope has growth index alpha, with alpha as defined in bounds-proof.md.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "composition.md",
+        "compact_span_large_coded_replay.py"
       ]
     }
   ],
