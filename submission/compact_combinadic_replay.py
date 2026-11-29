@@ -1,0 +1,202 @@
+from collections import Counter
+from functools import lru_cache, partial
+from math import comb
+from random import Random
+
+import replay as old
+from all_compact_ranks_replay import WIDTHS
+from compact_coordinate_order_replay import options, permuted_code
+from compact_exact_state_replay import code, frame_count, span, verify_physical
+from compact_multi_occurrence_replay import choices, compare as incumbent, fields, read_value
+from compact_rank_frontier_replay import width_offer
+from compact_single_occurrence_replay import encode_bins, make_bin as make_short_bin
+
+
+def metadata(b,q,F,t):
+    h=b+t
+    size=1<<h
+    limit=1<<b
+    groups=1<<(q-h)
+    removed=Counter(f>>h for f in F)
+    counts=Counter(size-n for n in removed.values())
+    counts[size]+=groups-len(removed)
+    sizes=Counter()
+    state=b*((1<<q)-len(F))
+    for s,nb in counts.items():
+        if not s:
+            continue
+        if s<limit:
+            label=s.bit_length()
+            state+=label*nb
+            sizes[label]+=nb
+        else:
+            cmax=s//limit-int(s==size)
+            k=cmax.bit_length()
+            widths=[(comb(s,c)-1).bit_length() for c in range(cmax+1)]
+            state+=(b+k+max(w-b*c for c,w in enumerate(widths)))*nb
+            sizes[b+k+max(widths)]+=nb
+    return h,groups,sizes,state
+
+
+@lru_cache(maxsize=256)
+def improved(b,q):
+    earlier=choices(b,q)
+    if q<b+2 or q>20:
+        return earlier
+    return add_height_options(b,q,earlier,range(2,min(4,q-b)+1))
+
+
+def add_height_options(b,q,earlier,heights):
+    more=[]
+    for cost,mode in options(b,q):
+        if mode is None:
+            continue
+        d=mode[0]
+        columns,_,E,_,F=code(q,*mode) if len(mode)==2 else permuted_code(q,*mode)
+        for t in heights:
+            h,G,sizes,R=metadata(b,q,F,t)
+            K=1<<(q-d)
+            A=len(span(columns[:h])).bit_length()-1
+            J=K>>(h-A)
+            extra=0
+            for width,nb in sorted(sizes.items(),reverse=True):
+                used=min(J,nb)
+                extra+=used*width
+                J-=used
+            common=b*(len(E)+G+K)
+            more.append(((common+extra,common+frame_count(b,K),R),(*mode,t,'colex')))
+    return earlier+tuple(more)
+
+
+
+def position_bits(length,count):
+    return (comb(length,count)-1).bit_length()
+
+
+def rank_subset(positions):
+    return sum(comb(p,index) for index,p in enumerate(positions,1))
+
+
+def unrank_subset(length,count,rank):
+    assert 0<=rank<comb(length,count)
+    positions=[0]*count
+    for index in range(count,0,-1):
+        lower,upper=index-1,length
+        while upper-lower>1:
+            middle=(upper+lower)//2
+            if comb(middle,index)<=rank:
+                lower=middle
+            else:
+                upper=middle
+        positions[index-1]=lower
+        length=lower
+        rank-=comb(lower,index)
+    assert rank==0
+    return tuple(positions)
+
+
+def make_bin(values,b,t):
+    length=len(values)
+    limit=1<<b
+    if length<limit:
+        return make_short_bin(values,b)
+    _,cap,k=fields(length,b,t)
+    counts=Counter(values)
+    label=next(x for x in range(limit) if counts[x]<=cap)
+    positions=tuple(i for i,value in enumerate(values) if label==value)
+    count=len(positions)
+    out=old.bits(label,b)+old.bits(count,k)
+    out.extend(old.bits(rank_subset(positions),position_bits(length,count)))
+    for value in values:
+        if value!=label:
+            out.extend(old.bits(value-int(value>label),b))
+    state=b*length+b+k+max(position_bits(length,c)-b*c for c in range(cap+1))
+    assert len(out)<=state
+    out.extend([0]*(state-len(out)))
+    return out
+
+
+def read_header(array,start,length,b,t):
+    if length<(1<<b):
+        width=length.bit_length()
+        return old.integer(array,start,width),(),start+width,width
+    _,cap,k=fields(length,b,t)
+    label=old.integer(array,start,b)
+    count=old.integer(array,start+b,k)
+    assert count<=cap
+    width=position_bits(length,count)
+    order=old.integer(array,start+b+k,width)
+    return label,unrank_subset(length,count,order),start+b+k+width,b+k+width
+
+
+def new_encoder(spectrum,b,h,F):
+    t=h-b
+    return encode_bins(spectrum,b,h,F,pack=partial(make_bin,t=t),
+                       parse=partial(read_header,t=t),decode_field=read_value)
+
+
+def check_subset_codes():
+    from itertools import combinations
+
+    checked=0
+    for length in range(1,14):
+        for count in range(length+1):
+            ranks=set()
+            for positions in combinations(range(length),count):
+                rank=rank_subset(positions)
+                assert unrank_subset(length,count,rank)==positions
+                ranks.add(rank)
+            assert len(ranks)==comb(length,count)
+            checked+=len(ranks)
+    rng=Random(41655)
+    fields_checked=0
+    for b in (6,8,10):
+        limit=1<<b
+        Q=limit+1
+        for t in (2,3,4):
+            copies=1<<t
+            full=[j for j in range(limit) for _ in range(copies)]
+            full[full.index(copies)]=0
+            assert sum(full)%Q==0
+            for vals in (full,[0]*len(full),[rng.randrange(Q) for _ in range(limit+11)]):
+                state=make_bin(vals,b,t)
+                h=read_header(state,0,len(vals),b,t)
+                assert vals==[read_value(state,h,j,b)[0] for j in range(len(vals))]
+                fields_checked+=len(vals)
+    return checked,fields_checked
+
+
+def compare(n):
+    assert n>=65536
+    _,prior,_=incumbent(n)
+    best=prior
+    selected=None
+    for b in WIDTHS:
+        offer=width_offer(n,b,prior,improved)
+        if offer is not None and offer[0]<best:
+            best,selected=offer[0],(b,offer[1])
+    return prior,best,selected
+
+
+if __name__=='__main__':
+    print('compact combinadic rank checks and physical fields',*check_subset_codes())
+    for t in (2,3,4):
+        verify_physical(((6,10,2,False),(8,12,3,False)),
+                        mask_trials=5,geometry=partial(metadata,t=t),encoder=new_encoder)
+    samples={b*(1<<q)+d for b in WIDTHS for q in range(13,19) for d in (0,1)
+            if b*(1<<q)+d>=65536}
+    samples.update({65536,524289,1048577,8388608})
+    wins=Counter()
+    counts=[0,0,0]
+    for n in sorted(samples):
+        prior,best,chosen=compare(n)
+        assert all(a<=b for a,b in zip(best,prior,strict=True))
+        if chosen:
+            wins[chosen[0]]+=1
+        for i in range(3):
+            counts[i]+=best[i]<prior[i]
+    assert counts[0] and counts[2]
+    print('compact combinadic sample and strict T/C/S',len(samples),*counts)
+    print('compact combinadic selected widths',tuple(sorted(wins.items())))
+    for n in (114688,122880,262144,1048577,8388608):
+        print('compact combinadic actual witness',n,*compare(n))
