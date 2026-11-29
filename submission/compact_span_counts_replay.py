@@ -1,0 +1,157 @@
+from collections import Counter
+from functools import lru_cache, partial
+
+import replay as old
+from compact_exact_state_replay import code, frame_count, greedy_columns, verify_physical
+from compact_joint_generator_replay import generate
+from compact_peak_bins_replay import bin_prices, compare as incumbent, metadata as list_metadata
+from compact_combinadic_replay import new_encoder
+
+
+WIDTHS = (6,8,10,12,15,16)
+MIN_DIMENSION, MAX_DIMENSION = 25,30
+
+
+@lru_cache(maxsize=None)
+def lanes(d, coordinate):
+    step = 1 << coordinate
+    low = (1 << step)-1
+    return sum(low << start for start in range(0,1<<d,2*step)), step
+
+
+def translated(bits, word, d):
+    while word:
+        bit = word & -word
+        mask, step = lanes(d,bit.bit_length()-1)
+        bits = ((bits&mask)<<step) | ((bits>>step)&mask)
+        word ^= bit
+    return bits
+
+
+@lru_cache(maxsize=48)
+def distribution(columns, d):
+    states = {1:1}
+    for col in columns:
+        next_states = states.copy()
+        for V, count in states.items():
+            enlarged = V if V>>col&1 else V | translated(V,col,d)
+            next_states[enlarged] = next_states.get(enlarged,0)+count
+        states = next_states
+    return states
+
+
+@lru_cache(maxsize=48)
+def chart(q,d,prefix):
+    cols = greedy_columns(q,d,prefix)
+    counts = distribution(cols,d)
+    full = (1<<(1<<d))-1
+    raw = (1<<q)-counts.get(full,0)
+    if raw == 1<<q:
+        return None
+    deficient_containing = [0]*(1<<d)
+    for V,count in counts.items():
+        if V==full:
+            continue
+        while V:
+            low = V & -V
+            deficient_containing[low.bit_length()-1] += count
+            V ^= low
+    z = min(range(1,1<<d),key=deficient_containing.__getitem__)
+    return cols,raw,z,raw-deficient_containing[z]
+
+
+def metadata(b,q,d,cols,z,omitted,t):
+    h = b+t
+    low = distribution(cols[:h],d)
+    high = distribution(cols[h:],d)
+    retained = Counter()
+    for W,count in high.items():
+        coset = translated(W,z,d)
+        fields = sum(m for V,m in low.items() if V&coset)
+        retained[fields] += count
+    assert sum(s*m for s,m in retained.items()) == (1<<q)-omitted
+    return bin_prices(b,h,1<<(q-h),retained)
+
+
+def quote(b,q,d,row,t):
+    cols,raw,z,omitted = row
+    h, groups, sizes, right = metadata(b,q,d,cols,z,omitted,t)
+    max_low_size = max(V.bit_count() for V in distribution(cols[:h],d))
+    low_rank = max_low_size.bit_length()-1
+    K = 1<<(q-d)
+    touched = K>>(h-low_rank)
+    header = 0
+    for width,count in sorted(sizes.items(),reverse=True):
+        used = min(count,touched)
+        header += used*width
+        touched -= used
+    common = b*(raw+groups+K)
+    return common+header,common+frame_count(b,K)+2*q,right
+
+
+@lru_cache(maxsize=48)
+def head_prices(b,q):
+    offers = []
+    start = old.base_dimension(q)
+    for d in range(start,start+3):
+        for prefix in (False,True):
+            row = chart(q,d,prefix)
+            if row is None:
+                continue
+            for t in range(max(5,q-b-9),min(11,q-b)+1):
+                offers.append((quote(b,q,d,row,t),(b,q,d,prefix,t,*row[1:])))
+    return tuple(offers)
+
+
+def compare(n):
+    _, before, _ = incumbent(n)
+    best = before
+    selected = None
+    for b in WIDTHS:
+        words, tail = divmod(n,b)
+        if tail or words & (words-1):
+            continue
+        q = words.bit_length()-1
+        if not MIN_DIMENSION <= q <= MAX_DIMENSION:
+            continue
+        for price,mode in head_prices(b,q):
+            if price<best and all(x<=y for x,y in zip(price,before,strict=True)):
+                best, selected = price, mode
+    return before,best,selected
+
+
+def verify_counts():
+    checked = 0
+    for q,d in ((10,2),(12,3),(15,4),(16,6)):
+        for prefix in (False,True) if q>=12 and d>=4 else (False,):
+            cols, _, E, z, F = code(q,d,prefix)
+            assert chart(q,d,prefix)==(cols,len(E),z,len(F))
+            for b,t in ((5,2),(6,3),(7,3)):
+                assert metadata(b,q,d,cols,z,len(F),t)==list_metadata(b,q,F,t)
+                checked += 1
+    return checked
+
+
+def physical():
+    for q,d,b,physical_q,t in ((25,6,6,14,7),(29,7,7,17,8)):
+        cols, _, z, _ = chart(q,d,False)
+        def build(dimension,rank):
+            return generate(cols[:dimension],rank,z)
+        verify_physical(((b,physical_q,d),),build=build,mask_trials=4,
+                        geometry=partial(list_metadata,t=t),encoder=new_encoder)
+
+
+if __name__=='__main__':
+    print('compact span independent explicit small geometries',verify_counts())
+    physical()
+    counts = [0,0,0]
+    samples = (503316480, 536870912, 671088640, 805306368, 1073741824,
+               2147483648, 3221225472, 5368709120, 12884901888)
+    for n in samples:
+        before,best,selected=compare(n)
+        assert all(x<=y for x,y in zip(best,before,strict=True))
+        for i in range(3):
+            counts[i] += best[i]<before[i]
+        print('compact span complete witness',n,before,best,selected)
+    assert all(counts)
+    print('compact span sample and strict T/C/S',len(samples),*counts)
