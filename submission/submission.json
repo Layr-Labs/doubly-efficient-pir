@@ -1,71 +1,165 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: probe index 41/50",
+  "title": "Exact-state Walsh PIR with optional compact odd-ring cube layouts",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "The protocol in proof.md is stateless, single-round, perfectly correct and perfectly one-server private for n>=2. Let theta=(log2 3)/2. The incumbent at lengths below 65536 uses the local bucket protocol. On the incumbent route at n>=65536 one exact-state record cube and its separate shorter suffix share both query masks. An exact integer comparison in composition.md can double the head cube when the probe charge strictly decreases and the communication charge stays within its previous bound, with the genuine suffix preserved. Across all lengths T=O(n^theta (log2 n)^(1-theta)). The exact-volume head selector in composition.md evaluates all eligible full cubes of power-of-two word count at the same head bit volume. It strictly lowers the earlier head selector\u2019s certified probe charge when choosing a changed plan and keeps the prior plan otherwise. The supported O(n^alpha (log2 n)^(-10000)) envelope has the rational growth index alpha proved in bounds-proof.md. The incumbent\u2019s local rank selector in composition.md prices the exact number of distinct raw head offsets and also allows additional ranks under the integer guards, keeping the exact-volume parent\u2019s whole communication ceiling and bounding probes by its earlier stated charge. The incumbent variable-cut selector in composition.md prices the actual suffix and can choose a different public raw cut, with a strict probe-charge improvement required to switch under the repriced incumbent communication ceiling. Each local block can now choose its rank under the original explicit block reply bound. The outer selector uses those tightened suffix prices and retains the direct parent\u2019s complete probe and communication ceilings. The incumbent width menu considers new local record widths and, on the composed route, prices the complete head mode from the chosen suffix\u2019s actual persistent right length. It keeps the prior complete communication ceiling. On the incumbent route, a dimension-zero local Walsh block has a direct fixed-width right field, with no sentinel lookup or field padding. The selected outer suffix uses the actual shortened right length when recomputing its head funding gate. On the incumbent route, a dimension-one local block uses its selected rank one and stores just the queried sum. Its direct addressed field reduces the certified charge, and the shorter suffix can finance a stronger head mode. A bounded optional compact layout with exact public omissions and a charged raw stripe is compared to the previous whole protocol under its complete probe bound. The optional compact menu also offers seven additional fixed widths within its existing dimension cap, retaining the incumbent under the exact complete guards. On bounded compact cubes the additional full-rank generators are priced by exact offset and omitted-field counts, with the preceding complete offer available. In each bounded compact width, exact combination pricing over nondominated prefixes retains the preceding complete probe ceiling and the incumbent offer. Bounded compact coordinate permutations group safe omitted frequencies by the new public low coordinates and price the actual label widths, retaining the preceding complete probe quote. A bounded larger-bin compact mode uses partially absent or zero-sum bins to address each selected field with a shortened label or one exceptional occurrence, charging the actual metadata and stripe under the incumbent guards. A bounded larger-bin alternative can store a label with several exceptional occurrences supplied by the zero-sum or partial-bin count bound. Actual metadata and raw stripe costs enter the complete incumbent guard. A bounded alternative ranks all exceptional ordinals together, charging the true fixed reservation and maximum header reads within the same complete guards. Additional compact bin heights still fit solely under the exact guarded complete prices and the incumbent remains available. The chosen compact ranked-position layouts may charge a tighter public upper bound for metadata by the actual masked projected cosets, jointly accounting for guaranteed no-field reads. Bounded compact alternatives also compete with the actual small-length incumbent under its complete probe, wire and state guards. A fixed nineteen-bit compact width is also offered through the same complete probe, communication and state guards. Bounded compact combinations may use different first-cube and remainder widths under the complete incumbent guards. Five bounded pure compact cubes can also select the right syndrome by one bit of their own right mask while respecting the same complete prior probe guard. An additional bounded rank-four cube may use a different actual right-mask selector coordinate under the same complete probe guard. The medium pure compact cubes can use larger ranked bins under all three previous complete caps. A dimension-19 rank-five head and a separately priced genuine suffix may improve the complete capped probe bound. A bounded pure cube may use a taller ranked bin up to full cube height under the preceding complete probe cap.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "replay.py",
+        "composition.md",
+        "compact_exact_state_replay.py",
+        "all_compact_ranks_replay.py",
+        "compact_rank_frontier_replay.py",
+        "compact_coordinate_order_replay.py",
+        "compact_single_occurrence_replay.py",
+        "compact_multi_occurrence_replay.py",
+        "compact_combinadic_replay.py",
+        "compact_deeper_bins_replay.py",
+        "compact_projected_header_replay.py",
+        "compact_small_lengths_replay.py",
+        "compact_width_nineteen_replay.py",
+        "compact_mixed_widths_replay.py",
+        "compact_adaptive_syndrome_replay.py",
+        "adaptive-syndrome-columns.txt",
+        "compact_offset_syndrome_replay.py",
+        "compact_small_peak_bins_replay.py",
+        "compact_rank_five_suffix_replay.py",
+        "compact_full_height_pure_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same private, exact protocol and all n>=2, each persistent server state has at most n bits and their sum is at most 2n. Both bounds hold for every database. The supported O(n) envelope has growth index 1. When the local partition is one singleton, its right state is the fixed-width raw word with no codec metadata. The two-word block needs one fixed b+1-bit field on the right. The shortened public suffix length still funds only layouts within the exact per-role cap. An admitted compact layout fits the actual previous right-state price, which is at most n, and the left remains n. The added fixed widths preserve the actual right size of the preceding selected construction as a cap, and the left stores exactly n bits. The compact rank menu retains the preceding actual right-state cap per length. Complete compact combinations respect the preceding actual right-size cap, and the left is exactly n bits. The complete candidate after any reordering fits the preceding physical right size, with the raw left state still n bits. The larger-bin address layout reserves its full exact header and packed size and must fit the incumbent actual right cap. Larger bins reserve their full fixed state size for any admissible exception count and obey the same complete actual right-state cap. The ranked-position option reserves the full maximum physical bin length and fits the preceding actual right size. The added heights reserve every actual ranked header and physical field under the previous literal state cap. At small lengths the new compact alternate fits the actual preceding local state. The new width is accepted only inside the prior actual right-size ceiling. Every mixed-width choice uses actual local right storage and fits the previous whole state, while the left remains n bits. The right state omits only the exact verified chart frequencies that are safe for either public syndrome branch, and stays within the preceding physical size. The new chart omits only frequencies excluded by both actual selector branches and fit the preceding whole physical right size. The exact reservation peak fixes each selected larger ranked bin field layout and its complete right-state charge. The optional rank-five head and coded suffix pay actual omitted-field reservations within the preceding physical right-state cap. The taller pure format reserves each physical header using the exact count peak, within the preceding complete right-state cap.",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "replay.py",
+        "composition.md",
+        "compact_exact_state_replay.py",
+        "all_compact_ranks_replay.py",
+        "compact_rank_frontier_replay.py",
+        "compact_coordinate_order_replay.py",
+        "compact_single_occurrence_replay.py",
+        "compact_multi_occurrence_replay.py",
+        "compact_combinadic_replay.py",
+        "compact_deeper_bins_replay.py",
+        "compact_small_lengths_replay.py",
+        "compact_width_nineteen_replay.py",
+        "compact_mixed_widths_replay.py",
+        "compact_adaptive_syndrome_replay.py",
+        "adaptive-syndrome-columns.txt",
+        "compact_offset_syndrome_replay.py",
+        "compact_small_peak_bins_replay.py",
+        "compact_rank_five_suffix_replay.py",
+        "compact_full_height_pure_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same exact private protocol, total communication includes one pair of upload masks and every head, marker and suffix reply. The earlier head-width selector in composition.md never raises the earlier head selector\u2019s exact head reply price with its pair of upload masks, and uses the same suffix replies. On the public funded label branch it also reduces the exact head reply bound. The extended exact-volume selector includes the earlier head selector\u2019s plan and preserves its complete reply and upload ceiling. The supported O(n^alpha (log2 n)^(-10000)) envelope has the rational growth index alpha proved in bounds-proof.md. The final selector includes the exact public suffix charges and preserves the repriced incumbent whole communication ceiling. Each local rank offer is charged at its actual distinct raw union and full-rank right list; all kept local ranks and the final outer plan obey their respective communication ceilings. The width menu includes all actual reply fields and uploads and permits a switch only under the incumbent whole communication ceiling. The new singleton field reduces its right reply from b+1 to b bits and leaves all shared upload charges unchanged. For the two-word block the same single sum is sent on a full mask and no field on a deficient mask. Both whole ceilings use the actual revised suffix layout. The full comparison includes the raw stripe, unary packet frames, both uploads and direct replies. Each added compact width prices both uploads, all raw and spectral replies, all framing, and the genuine remainder against the incumbent communication quote. The compact rank menu prices each actual shared upload width and all framed and raw replies before applying the incumbent cap. The exact combination price pays the upload pair when the first coded cube is processed and enforces the preceding complete communication guard. Coordinate order preserves the local raw and spectral reply counts, and all complete choices are guarded by the preceding communication quote. Any selected larger-bin mode charges both genuine uploads, its full raw stripe, and its complete canonical packets under the previous wire cap. The larger-bin choices charge their actual stripes, canonical packets, shared uploads and genuine tails under the preceding whole cap. The complete ranked-position option preserves its previous complete communication ceiling. The added heights charge their complete stripe, uploads and all other replies under the same wire cap. Small-length comparison charges both masks and all genuine remainder bits for each complete option. The new complete width offer accounts for both masks and its genuine remainder before applying the existing wire cap. Mixed-width choices charge precisely one genuine upload pair for the largest coded component and all physical replies. Both syndrome branches charge their complete selected coset and raw stripe, packet frames and the original two uploads under the preceding wire bound. The larger adaptive cube charges their actual shared mask pair and complete raw, stripe and framed spectral replies. The chosen larger bins preserve charged raw stripes, all actual canonical fields and frames, and both uploads under the incumbent ceiling. The complete rank-five head and suffix quote includes both shared uploads, local canonical packets and all actual tail bits. The taller pure mode charges the actual stripe, canonical packets and both full uploaded masks under the preceding complete wire cap.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "replay.py",
+        "composition.md",
+        "compact_exact_state_replay.py",
+        "all_compact_ranks_replay.py",
+        "compact_rank_frontier_replay.py",
+        "compact_coordinate_order_replay.py",
+        "compact_single_occurrence_replay.py",
+        "compact_multi_occurrence_replay.py",
+        "compact_combinadic_replay.py",
+        "compact_deeper_bins_replay.py",
+        "compact_small_lengths_replay.py",
+        "compact_width_nineteen_replay.py",
+        "compact_mixed_widths_replay.py",
+        "compact_adaptive_syndrome_replay.py",
+        "adaptive-syndrome-columns.txt",
+        "compact_offset_syndrome_replay.py",
+        "compact_small_peak_bins_replay.py",
+        "compact_rank_five_suffix_replay.py",
+        "compact_full_height_pure_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same protocol the total deterministic preprocessing work is O(n(log2 n)^2) bit operations, including address calculation, all transforms, and state encoding. Its supported envelope has growth index 1. Setup computes the exact length-only public plan once within the same growth bound. The optional zero-stripe Walsh transform and bounded public selection fit the previous preprocessing envelope. The additional fixed-width bounded menus share the same deterministic setup envelope. Computing and checking the finite two-syndrome chart layouts fits the existing deterministic setup envelope. The larger bounded chart and explicit frequency layout checks fit the same setup envelope. The bounded medium-chart options and exact peak computation fit the same uniform setup envelope. The additional finite rank-five head and suffix pricing, actual states and uniform setup preserve the declared preprocessing envelope. The bounded taller-bin menu uses the same deterministic setup and exact public bin reservations.",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "composition.md",
+        "compact_exact_state_replay.py",
+        "compact_adaptive_syndrome_replay.py",
+        "adaptive-syndrome-columns.txt",
+        "compact_offset_syndrome_replay.py",
+        "compact_small_peak_bins_replay.py",
+        "compact_rank_five_suffix_replay.py",
+        "compact_full_height_pure_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same protocol worst-case total addressed server work is O(n^theta polylog n) bit operations. Its supported O(n^alpha (log2 n)^(-10000)) envelope has growth index alpha. This includes recomputing the public exact raw union prices from the length. Every rank, field address, raw side array and frame operation of an admitted layout is charged within the addressed server bound. The bounded additional width menu preserves this envelope and charges its actual local field and stripe probes. The same public masked rank, actual syndrome coset addressing and canonical reply work fit the declared uniform bound. Both actual right-mask branches perform charged rank tests, exact field reads and reply framing within the same stated online bound. The larger fixed ranked-bin decoding, addressing and reply work are charged within the declared uniform online bound. Actual header lookup, literal raw and stripe reads, and all charged local reply arithmetic meet the same uniform online bound. The selected taller pure plan charges all actual addressed ranked headers and field extraction.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "composition.md",
+        "compact_exact_state_replay.py",
+        "compact_adaptive_syndrome_replay.py",
+        "adaptive-syndrome-columns.txt",
+        "compact_offset_syndrome_replay.py",
+        "compact_small_peak_bins_replay.py",
+        "compact_rank_five_suffix_replay.py",
+        "compact_full_height_pure_replay.py"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the same protocol worst-case total client work is O(n^theta polylog n) bit operations. Its supported O(n^alpha (log2 n)^(-10000)) envelope has growth index alpha. This includes recomputing the public exact raw union prices from the length. Public exact optional planning and signed reconstruction of the zeroed or stripe target are included within the client work envelope. The additional widths use the same bounded public layout and exact recovery calculations. For both right mask branches the corresponding correction signs give perfect recovery, and the full one-server marginal views remain independent of the target. The client uses the actual selected right-mask coordinate and branch signs, with the same perfect correctness and full one-server privacy. Both ordinary and adaptive chart signs use the actual selected bin geometry and preserve perfect private retrieval within the same client envelope. One shared private mask pair covers every selected head and suffix component with complete signed recovery and the stated client bound. The selected pure decoder uses the same charged signed correction, shared mask generation and ranked reply fields.",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
         "proof.md",
-        "bounds.json"
+        "bounds-proof.md",
+        "bounds.json",
+        "validation.md",
+        "composition.md",
+        "compact_exact_state_replay.py",
+        "compact_adaptive_syndrome_replay.py",
+        "adaptive-syndrome-columns.txt",
+        "compact_offset_syndrome_replay.py",
+        "compact_small_peak_bins_replay.py",
+        "compact_rank_five_suffix_replay.py",
+        "compact_full_height_pure_replay.py"
       ]
     }
   ],
