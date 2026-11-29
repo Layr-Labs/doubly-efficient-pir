@@ -1,0 +1,503 @@
+# A full record cube and one smaller suffix
+
+For n<65536 use proof.md directly. Otherwise set
+ell=ceil(log_2(n+1)), N=n-1, b_1=11ell and m_1=floor(N/b_1).
+Let M=2^q be the largest power of two at most m_1. Set
+b_*=floor(N/M) and r=N-b_*M. Then M<=m_1<2M, 0<=r<M
+and 11ell<=b_*<22ell, since N/(11ell)<m_1+1<=2M.
+When b_* is even, also price 2M records of width b_*/2,
+still at least 11ell/2>2ell, with mask dimension q+1<=ell.
+Use the exact individual T_d and D_d below and compare
+(T_d+2q+2,D_d+2q) using each candidate's own q. The first
+component must strictly decrease and the second cannot grow.
+These prices account for the head header and complete uploads.
+The fixed-volume choice leaves the original suffix and marker
+bills identical. Later joint selectors can offer another head.
+
+The first b_*M bits form a full cube, then one actual raw
+marker and r actual suffix bits. The left stores the whole
+input. In the default right layout, the odd modulus is
+2^b_*+1 and the head uses the proof.md codec in Walsh order.
+Its key width is at most ell<=b_*/2 and its state uses b_*M+1
+bits. The original marker funds the added slot and remains
+literal on the left. Append the separately encoded local suffix
+state of at most r bits for r>=2. For r<2 store no right
+suffix and send the literal suffix from the left. Each role
+fits n individually, jointly 2n. The selected public shape
+fixes raw and state boundaries independently of the input's
+values. The funded variant uses otherwise unallocated space.
+
+The fixed-volume suffix word count is below one quarter of the
+baseline head count. The variable cut checks it is below the head
+count. Thus the suffix dimension is at most q. Draw x uniformly
+in the head mask space. Send y=x+i for the zero-extended word
+index within its component, or y=x for a literal target. Each
+role projects low coordinates and replies from both components.
+The left also returns the actual marker and literal suffix.
+Public lengths and right-mask rank tests determine boundaries.
+Decode the target cube with its local raw or signed decoder
+and the projected masks, or read the target's literal position.
+The translation x to y is a permutation. Each addressed server
+view is a deterministic function of input and its own uniform
+mask, giving one-round exactness and privacy.
+
+## Whole-resource bounds
+
+Set \(e_m=\max(1,\lceil\log_2 m\rceil)\) for positive \(m\)
+and \(e_0=1\). Put \(G(e)=4(e+1)+10\lfloor(e+2)/2\rfloor\).
+Let \(A_T(r)\) be the local probe bound and \(A_D(r)\) its
+reply-only bound excluding uploads from proof.md at \(r\ge2\).
+For \(r<2\) use \(A_T(r)=A_D(r)=r\). At the baseline rank,
+there are at most \(M^\theta\) raw and \(2M^\theta\) right
+fields in the head.
+With one head header, its marker probe and the separate
+tail terms, charge
+\[
+ T_{\rm split}(n) =
+ 1+2e_M+2+(3b_*+G(e_M))M^\theta+A_T(r).
+\]
+For communication, charge one pair of uploads and all
+raw, Walsh, marker and suffix fields:
+\[
+ C_{\rm split}(n) =
+ 2\ell+1+(3b_*+2)M^\theta+A_D(r).
+\]
+The extra suffix count header is in \(A_T(r)\); the header
+is read locally and is not a transmitted field. These are
+the coarse whole bounds used before integer head pricing.
+
+The protocol charges a tighter integer head price and can
+raise its rank when both objectives allow it. Let
+\(d_0=\lfloor(1-\theta)q\rfloor\), computed by the
+integer guard \(4^{d_0}3^q\le4^q\) and maximality. For
+\(d\in\{d_0,d_0+1\}\) define
+\[
+ L_d=\left\lfloor(2^d-1)3^q/2^q\right\rfloor,\quad
+ K_d=2^{q-d},\quad
+ T_d=b_*L_d+(b_*+G(e_M)/2)K_d,\quad
+ D_d=b_*L_d+(b_*+1)K_d .
+\]
+Choose the lexicographically least \((T_d,D_d,d)\) among
+the two candidates satisfying \(D_d\le D_{d_0}\).
+Thus its \(T_d\le T_{d_0}\) and \(D_d\le D_{d_0}\).
+Only the head uses this rank rule. Its ordinary public
+greedy algorithm minimizes the same conditional raw moment
+at the selected dimension. The integer raw count is at
+most \(L_d\). The right character list has exactly \(K_d\)
+fields on a full-rank mask and zero on a deficient mask.
+The decoder and uniform query marginals are the same as
+for the baseline head. The record encoding also stays
+applicable with this rank since it encodes the whole
+canonical spectrum before queries.
+
+For the raised dimension, the raw moment is strictly less
+than \(2M^\theta\), because \(2^{d_0+1}\le2\,2^{(1-\theta)q}\).
+Here \(q\ge6\) and \(2M^\theta<M\), since
+\((2/\sqrt3)^6=64/27>2\). A generator of deficient global
+rank would contribute all \(M\) masks from a zero word
+at a nonzero parameter. Hence every generated head has
+global rank \(d\). In the baseline case \(L_{d_0}<M^\theta\)
+and \(K_{d_0}<2M^\theta\) by the strict subtraction of one
+in the raw count and the floor on \(d_0\). Consequently
+\(T_{d_0}\) and \(D_{d_0}\) are strictly below the two coarse
+variable head terms above. Substitute \(T_d,D_d\) for
+those respective terms. The strict improvement over the
+earlier coarse one-cube envelope holds at every \(n\ge65536\), with
+the same suffix, header and marker charges. The comparison
+below with the earlier multi-block envelope remains valid.
+
+## A funded absent label for the head
+
+Let R(r) be the actual persistent right suffix length, equal to
+b_t m_t+1 for a nonempty encoded word prefix and zero otherwise.
+At the selected b,M=2^q,d, use the alternative only if r−R(r)>=q.
+Choose the smallest absent lambda among 0..M, possible since
+M<2^b. Set Q=2^b−1. Map a present value u to u−[u>lambda] in
+[0,Q), with inverse z+[z>=lambda]. Walsh-transform these images
+modulo Q and store the q+1-bit label followed by M fields of b bits. With R(r) this fits n=bM+1+r.
+The left stores every actual raw bit. The suffix follows the head.
+
+A full query reads and sends the label and K_d addressed fields.
+Use the label on raw correction words, invert the signed average
+in the odd ring, and apply the inverse map. For deficient queries
+the raw target suffices and there is no head packet. Each mask
+is still uniform with the same public reply boundaries. The label
+depends only on the database and is charged.
+
+The head bill excluding marker and uploads is b(L_d+K_d)+q+1.
+For q>=6, d<=(1−theta)q+1<=q/2, so K_d>=2^(q/2)>q+1.
+The reply saves K_d−(q+1) bits and the probe gain also removes
+the default header and addressed lookup charges. Find the label
+by scanning M+1 flags marked in one raw pass. The O(ell)-bit
+addresses, relabeling and charged transform fit O(n ell^2) setup.
+Discard temporary flags. The same online bit bounds and full-view
+proof stay valid.
+
+## Joint exact head choice
+
+At each old shape and each rank d0 or d0+1, apply its own
+funding test. The funded Mersenne head charges (b(L_d+K_d)+q+1,
+b(L_d+K_d)+q+1+2q); the default charges (T_d+2q+2,D_d+2q).
+These include the common header probes and both uploads.
+Compare at most four shapes and ranks in baseline-then-doubled
+order. Require strict probe decrease and the incoming full
+communication cap. The volume, marker and suffix are fixed.
+Each candidate's funding gate fits n bits and q>=6 gives
+2M^theta<M, so both ranks give the same injective recovery.
+The previous coarse best bounds the selected plan.
+
+## Head cubes with the exact bit volume
+
+Use the original V=b0 M0, M0>=256, b0>=11 ell, r<M0.
+Offer j=6..ell with 2^j dividing V and 2 ell<=V/2^j<=44 ell,
+at that exact width and either base rank. Earlier widths and
+dimensions qualify. Every cube has at least M0/4 records;
+a coded suffix with width at least four has fewer. Therefore
+all suffix masks remain projections. The candidate's own j
+determines its label funding and charged upload pair.
+Evaluate the established mode-specific price with unchanged
+marker and suffix. In increasing (j,d), select strict T within
+the incoming complete C bound. There are O(ell) comparisons
+of poly(ell)-bit work, and only the selected state is encoded.
+
+## Exact translated-union prices
+
+Try d from max(1,d0-1) to d0+3 on each prior shape. Require
+(2^d-1)3^q<2^(2q) for injection and K_d=2^(q-d)>q+1 for the
+label bounds. Enumerate, sort and deduplicate submasks of
+nonzero codeword complements into E. The greedy moment lists
+at most 8M^theta entries of O(ell) bits, so all O(ell) shapes
+and five ranks cost O(n^theta poly(ell)) bit work. Process
+serially without database probes or persistent scratch.
+Replace b L_d by b|E|, including on the incumbent, and keep
+the existing physical gate and true suffix. Require strict T
+under the prior complete communication cap.
+
+## Joint head and suffix prices with a variable raw cut
+
+Keep the exact-union incumbent. For considered q>=6 put M=2^q
+and b_max=floor((n−1)/M). Offer five widths from b_max−4 to
+b_max within [2 ell,44 ell]. The real head is bM bits, then
+the existing one-bit marker and actual remainder r=n−bM−1.
+Use the prior rank gates. Recompute suffix width, format,
+right state R(r) and full record count t, requiring t<M so
+its masks are projections. Apply the funding inequality
+r−R(r)>=q to the actual lengths. Every right state fits n.
+All addresses and layouts depend on length and stored data,
+with the same full uniform query pair.
+
+A suffix with no complete records has both prices r. Otherwise
+write b_t for its width, e_t=max(1,ceil(log_2 t)), E_j for the
+exact translated unions and K_j=2^(j−floor((1−theta)j)) per
+actual block. The suffix-only charges are
+\[
+\begin{aligned}
+ B_T(r)&=r-b_t t+2e_t+2+\sum_j(b_t|E_j|+(b_t+G(e_t)/2)K_j),\\
+ B_D(r)&=r-b_t t+\sum_j(b_t|E_j|+(b_t+1)K_j).
+\end{aligned}
+\]
+These include the actual tail, and B_T includes the shared right
+header. The established local fields and recovery give B_T<=A_T
+and B_D<=A_D. Reprice the incumbent too. With the head, marker,
+suffix and two uploads, require strict T under the repriced
+incumbent's complete C cap. Enumerating all offered widths and
+recomputed local shapes costs O(n^theta poly(ell)) bit work.
+No public plan calculation makes persistent database probes.
+
+## Using the local rank offers in every suffix
+
+Offer the rank menu in proof.md within every actual suffix.
+Its full canonical physical representation has no rank-dependent
+fields so R(r) and the funding check stay fixed for an offer.
+Reprice the former cut with its new ranks, then re-evaluate all
+cut offers under the incoming pre-upgrade total communication.
+Keep only strict probe savings. The O(ell) public scans use the
+same O(n^theta poly(ell)) work, layouts and privacy argument.
+
+## Jointly pricing the suffix width and funded head
+
+At the fixed cut try the standalone suffix widths and current
+width for r>=2, otherwise direct. Require t<M. The exact suffix
+fits R=b_t t+1 for t>0 and zero otherwise. Reapply r-R>=q for
+M=2^q and charge actual head, marker, suffix fields and metadata,
+real tail, and both full uploads. Project masks for the suffix.
+Use its true state offset. Select strict T within previous C
+and n right bits. O(ell) widths preserve the previous work.
+
+## Using the singleton layout in a selected suffix
+
+At the prior width and masks, apply the singleton rule and use
+the actual shorter suffix array in the head funding gate.
+The preceding complete ceilings apply.
+
+## Using the single sum in a selected suffix
+
+A direct two-word sum releases b_t-1 right bits, or b_t for an
+entire nontrivial prefix. Recompute the funding gate from that
+actual length under the same complete charges and masks.
+
+For the preceding coarse comparison use the baseline split,
+which bounds the selected plan, and upper bound uploads by
+2 ell. The older width-b1 multi-block prices are
+T_p=b1+2e_m1+2+(5/2)(3b1+G(e_m1))m1^theta and
+C_p=2 ell+b1+(5/2)(3b1+2)m1^theta. Since b_*<2b1 and
+M<=m1, the split head's variable part is at most twice
+the relevant coefficient without the factor 5/2, saving
+at least (33/2)ell m1^theta before charging the suffix.
+
+For r>=2 use ell_t=ceil(log2(r+1)), 2 ell_t<=b_t<=11 ell_t
+and m_t<=r/b_t. The overhead G(e_mt)<=9 ell_t+14<=16 ell_t.
+Both suffix variable terms are at most
+(5/2)(3b_t+G(e_mt))m_t^theta <= (55/2)(11 ell)^(1/4)m1^theta
+<= (33/4)ell m1^theta. These follow from theta>3/4, r<M<=m1
+and 11*10^4<=81 ell^3 at ell>=17. There is no variable term
+for r<2. Additive suffix charges are at most 13 ell+2 probes,
+11 ell reply bits. The split head header fits the older bound.
+After the new marker and the older 11 ell tail charge the
+additive increases are at most 2 ell+3 and 1 respectively.
+The remaining variable saving (33/4)ell m1^theta exceeds both.
+
+At the chosen cut all widths are O(ell). Apply local addressed
+codec and transform charges on their actual pieces, copying
+any singleton field once. These give the basic deterministic
+O(n ell^2) setup bound, tightened by the streamed setup proof.
+Offsets and schedules use poly(ell) work; the public price
+calculation and all addressed online work cost
+O(n^theta poly(ell)). Both full uploads and the local field,
+probe and reply bounds are charged in the outer protocol.
+
+## Optional compact odd-ring layout under the exact role caps
+
+At n>=65536 try b=8,9,10 and actual binary cubes q<=22.
+A direct cube has no right state. For coded cubes use the
+greedy rank d0 or the admissible rank d0+1 chart starting
+(1,2,4,8,16,32,64,128,179,188,93,118). The first eight
+columns give a systematic kernel, and the completion has
+its full rank verified.
+
+Modulo 2^b+1 zero the low-zero stripe before transforming.
+With h=min(b,q), summing the low characters gives zero in
+each full bin. All ordinary labels below 2^h would sum to
+2^(h-1)(2^h-1), nonzero in this ring, so one is absent.
+Let E consist of masks disjoint from a nonzero code word.
+Choose the smallest nonzero syndrome z in the fewest
+selected-column spans of masks in E. Omit f whose span
+lacks z. Rank zero uses z=0 and no omissions. Store an
+absent label in ceil(log2(s+1)) bits for s retained fields,
+then s b-bit ranks. Empty bins require nothing.
+
+The left returns the stripe and x XOR f for f in E. The
+raw target is among these for deficient y. A full y selects
+K=2^(q-d) fields. The signed average gives the terms
+i XOR (a AND y) signed by the word selector's dot product
+with z. Correct each nonzero a by the left word
+x XOR (y AND NOT a), taking zero on the stripe. A stripe
+target uses its literal copy. This recovers each word.
+
+For low rank A, charge the largest K/2^(h-A) header widths
+and bK field probes. Charge b(2^q-|F|) and all stored
+headers on the right. Pack k<=2^(b-1) fields with c sentinel
+ordinals in c+1+c ceil(log2 k)+b(k-c)<=bk+1 bits, padding
+to that fixed frame length. Charge every literal bit and
+both full masks, projected for smaller cubes. Use the local
+target index difference or zero for a direct target.
+Compare the three local priorities and keep exact whole
+wire and state caps. Both roles fit n. All extra ranges
+are bounded and use the same view and work proof.
+
+## Additional fixed odd-ring record widths
+
+For n>=65536 add 6,7,11,12,13,14,15 at quotient bit length at
+most 23. Use real dyadic cubes, final residual bits and the
+three local priorities. For 1<=q<=18 also offer each full-rank
+conditional-mean chart of rank through min(6,q), and the fixed
+four-coordinate prefix at q>=12 and rank at least four. Reprice
+omissions, labels, raw fields, stripe, packets and largest masks.
+
+Process actual cubes in descending dimension. Start T and C
+with the literal tail and R at zero. The first coded cube pays
+full uploads, and subsequent cubes use projections. Compare
+prefixes only at the same position and same first-cube flag,
+where all continuations agree. Every increment is nonnegative,
+so keep nondominated prefix prices within the three prior caps.
+This exact combination option uses bounded widths and q<=22.
+Include the complete incumbent and minimize (T,C,R); R<=n.
+The same established signed recovery and uniform mask proof apply.
+
+## Public reordering of compact low coordinates
+
+At h=b<q<=18 also start with any column span or zero. Greedily
+adjoin the outside column whose enlarged span contains most
+positions, breaking ties by original order. Move the first
+h positions forward in order; permute words, columns, E and F
+together. Regroup F and zero the changed stripe. Low rank A
+gives at least 2^(h-A) points per reached bin. Charge exact
+headers, fields, stripe, frames and earlier whole caps.
+
+## Compact options through dimension twenty-four
+
+Allow largest q23 or q24 with direct or either chart. At each
+established width and q19..24 use full ranks 4..7, with or
+without the fixed prefix. Price actual sets, stripes, packed
+bins, fields, frames and uploads. Retain older lower cubes.
+Order exact triples lexicographically. Drop a triple if a
+previous entry has both C and R at most its own, using the
+prefix minimum of R over C. Apply this at every prefix with
+the same continuation flag. Whole caps, exact recovery and
+full uniform masks persist with these finite additions.
+
+## A dimension-23 generator with cheaper exact raw and right layouts
+
+Offer the fixed q23 rank-six columns and syndrome 56.
+Verify full rank. The raw set is the union of zero-position
+submasks of nonzero codewords, and a deficient frequency can
+be omitted exactly when its selected-column span lacks 56.
+Use the original ranked bin layout and prove its actual retained
+counts by literal spans. Charge true stripe, fields, headers,
+frames and full mask projections. The finite candidate keeps
+earlier complete caps and all signed recovery and view rules.
+
+## Compact bins with exceptional occurrences
+
+Offer h=b+t, initially t=1 through 4, at bounded widths and q
+with h<=q. Zero the real low-zero stripe for the right transform
+and charge its 2^(q-h) original words to the left. Use the earlier
+shortened missing-label code below M=2^b retained fields. With
+s>=M retained fields the least frequent b-bit label occurs c times.
+For partial bins c<=floor(s/M). In a full bin c<2^t: otherwise
+each ordinary label occurs exactly 2^t times, with sum 2^t mod
+Q=M+1, inconsistent with the full bin's zero sum.
+
+For t=1 store presence, label and the exceptional ordinal if
+present. Write remaining fields skipping the header label in their
+ranks. With e the bit width for s ordinals, reserve bs+1+max(b,e)
+and debit at most b+e+1 in this mode. For t>=2 let a be the cap
+on c and k its count width. Store label, count and c increasing
+e-bit ordinals and reserve bs+b+k+a(e-b), which fits since e>=b.
+The largest header is b+k+ae. These formulas use the public actual
+retained counts. Header ordinals return the label itself. Ordinary
+addresses subtract the number of earlier exceptional positions.
+
+The low-column rank bounds touched bins. Charge the largest
+possible touched headers, all selected field probes, the genuine
+stripe, raw corrections, canonical packets and both actual uploads.
+Complete choices retain the previous scheme and its total probe,
+wire and actual state caps. The same bounded-length field recovery
+and uniform privacy proof applies.
+
+## One exact subset rank for exceptional positions
+
+Encode c positions by their colex
+rank sum_j binomial(p_j,j) in [0,binomial(s,c)). Pascal's
+identity gives the consecutive ranges; greedily subtract
+each largest possible binomial to recover the positions.
+For rank width B_c and count width k, reserve
+bs+b+k+max_c(B_c-bc), with maximum header b+k+max_c B_c.
+Subtract earlier exceptions to address an ordinary field.
+Keep exact caps including true stripe, frames and uploads.
+
+## Three more heights for ranked exceptional positions
+
+Offer t from 5 to 7 where h=b+t<=q<=20. The full-bin zero sum
+implies one ordinary label occurs at most 2^t-1 times. Partial
+bins use the earlier floor count. Charge the exact reservation,
+potentially touched headers and true stripe under all prior caps.
+
+## Ranked compact bins in dimensions twenty-one through twenty-four
+
+For q21..24 offer t=2..7 with h=b+t<=q across earlier charts,
+including the fixed q23 generator. Use the actual omitted set
+and retained bin counts. Charge rank, touched headers, slots,
+true stripe, raw and spectral replies, frames, uploads and tail
+under all prior choices and caps. Public lengths preserve the
+signed and mask proof.
+
+## Larger ranked bins with exact reservation peaks
+
+For a selected q21..24 ranked component also try h=b+t<=q for
+8<=t<=11 with unchanged chart and width. Zero the new stripe
+and charge its real original words. Keep masks, other components
+and literal tail. Require a lower lexicographic triple within
+all original component caps. For s>=B=2^b the cap k<=s/2 puts
+the largest subset-rank header at c=k. The consecutive ratio
+(s-c)/(B(c+1)) maximizes binomial(s,c)/B^c at
+c=min(k,floor((s+1)/(B+1))). Ceil log preserves this peak since
+bc is integral. Short bins retain their absent-label header.
+Charge touched headers, fields and frames exactly. The added
+ranges are fixed.
+
+## Exact span counts for larger single compact cubes
+
+For n=b*2^q try b=6,8,10,12,15,16 at q25..30, base rank
+through base+2, both charts, h=b+t, 5<=t<=11 and 0<=q-h<=9.
+Counts start with the zero span. Each column c sends every
+old subset count at V to both V and V+span(c). Count all
+deficient spans for the raw union and choose smallest
+nonzero z maximizing absent span counts. A high span W
+retains the exact low spans V with z in V+W. Multiplicity
+counts determine actual bins. Price exact slots, touched
+headers, fields, frames, real stripe and both q-bit masks.
+Only within all whole caps. Physical offsets and signed
+recovery still use the actual raw and omitted sets.
+
+## Large compact head with an actual raw tail
+
+Use the largest fitting cube in the same width menu plus
+a nonempty actual literal suffix. The left stores n bits
+and always reads and returns those suffix bits. A tail
+target uses zero difference in the two full uniform masks.
+Keep the complete prior cap comparisons.
+
+## Fixed jointly priced rank-six charts in dimensions 25 through 27
+
+The five rows in span-joint-columns.txt give q, rank, nonzero
+syndrome, raw and omission counts and the ordered columns.
+Verify full rank and both counts by the exact subset-span
+recurrence before offering a row. Use the exact selected bin
+heights and reservations, full head masks, true stripe,
+fields, frames and real suffix under all whole ceilings.
+This public fixed menu uses the established signed recovery,
+uniform views and bounded layout pricing and operations.
+
+## Wider full ranked heads through dimension 35
+
+Offer span-counted heads at widths 15,16,18,20 and dimensions
+31 through 35, with t=11 and zero to nine high coordinates.
+Use the base rank through min(8,base+2), the conditional-moment
+and prefixed generators, and the largest full head that fits.
+Charge every true raw tail bit under the prior complete caps.
+
+Fallback raw pricing in q25 through q35 and rank at most nine
+may count deficient spans instead of listing offsets. Every
+selector of previous dyadic weight w_a contributes
+w_a(2−[a·c=1]) at next column c, so the score is a constant
+plus half the Walsh transform. Numeric ties, chart and all
+physical addresses are identical. Count the raw union as 2^q
+minus the full spans. Charge all ranked slots, stripe, headers,
+packets, both uniform masks and the actual tail. These menus
+contain only bounded extra operations.
+
+## Full input for the largest span-counted heads
+
+The balanced-bin case in compact-balanced-bin.md uses an unused prefix
+of a valid subset rank to store any full bin directly when its labels
+occur equally often. Apply the exact slot and charged parser to the
+largest span-counted head with its true raw tail and compare complete
+prices without a separate stripe.
+
+## Coding the actual short remainder of the largest head
+
+For eligible full heads, at width 6,8,10,12 or 15 offer existing
+direct or charged compact modes for actual dyadic suffix cubes
+through dimension 20 plus literal residual bits. Pay all raw and
+stripe words, fields, headers and frames. Concatenate right states.
+Project the full masks locally and zero-extend the target difference.
+Uniform views and exact signed or direct recovery follow as before.
+
+Keep nondominated exact additive suffix prices. Continuations share
+options at each prefix position and add nonnegative costs. Compare
+whole T and C to the prior offer. Right size may increase within n.
+Max state is n, total at most 2n. Retain the old choice. The bounded
+canonical-prefix and taller options may replace selected full-input
+bin shapes as in compact-balanced-bin.md, including new widths and
+actual tails.

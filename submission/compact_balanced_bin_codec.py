@@ -1,0 +1,324 @@
+from collections import Counter
+from functools import lru_cache
+from math import comb
+from functools import partial
+
+import replay as core
+from compact_combinadic_replay import position_bits, rank_subset, unrank_subset
+from compact_exact_state_replay import code, decode, packet, parity, sign
+from compact_multi_occurrence_replay import fields, read_value
+from compact_single_occurrence_replay import encode_bins, make_bin as make_short_bin
+from compact_peak_bins_replay import metadata
+
+
+def pack(values,b,t):
+    length=len(values)
+    B=1<<b
+    if length<B:
+        return make_short_bin(values,b)
+    _,cap,k=fields(length,b,t)
+    counts=Counter(values)
+    label=next((j for j in range(B) if counts[j]<=cap),None)
+    if label is None:
+        assert length==1<<(b+t) and all(counts[j]==1<<t for j in range(B))
+        assert counts[B]==0
+        out=core.bits(0,b)+core.bits(3,k)+[1,1]
+        for v in values:
+            out.extend(core.bits(v,b))
+    else:
+        positions=tuple(j for j,value in enumerate(values) if value==label)
+        c=len(positions)
+        rank=rank_subset(positions)
+        w=position_bits(length,c)
+        out=core.bits(label,b)+core.bits(c,k)
+        if length==1<<(b+t) and label==0 and c==3:
+            out.extend(core.bits(rank>>(w-2),2))
+            out.extend(core.bits(rank&((1<<(w-2))-1),w-2))
+        else:
+            out.extend(core.bits(rank,w))
+        for v in values:
+            if v!=label:
+                out.extend(core.bits(v-int(v>label),b))
+    peak=min(cap,(length+1)//(B+1))
+    reserve=b*length+b+k+position_bits(length,peak)-b*peak
+    assert reserve>=len(out)
+    return out+[0]*(reserve-len(out))
+
+
+def header(state,at,length,b,t):
+    if length<(1<<b):
+        width=length.bit_length()
+        return core.integer(state,at,width),(),at+width,width
+    _,cap,k=fields(length,b,t)
+    label=core.integer(state,at,b)
+    c=core.integer(state,at+b,k)
+    assert c<=cap
+    w=position_bits(length,c)
+    pos=at+b+k
+    if length==1<<(b+t) and label==0 and c==3:
+        prefix=core.integer(state,pos,2)
+        if prefix==3:
+            return label,None,pos+2,b+k+2
+        rank=(prefix<<(w-2))+core.integer(state,pos+2,w-2)
+    else:
+        rank=core.integer(state,pos,w)
+    return label,unrank_subset(length,c,rank),pos+w,b+k+w
+
+
+def read(state,record,j,b):
+    if record[1] is None:
+        return core.integer(state,record[2]+b*j,b),b
+    return read_value(state,record,j,b)
+
+
+def verify(prefix=False):
+    q,b,t=5,2,2
+    M=1<<q
+    size=1<<(b+t)
+    Q=(1<<b)+1
+    target=[j%(1<<b) for j in range(size)]
+    inverse=[v*pow(size,-1,Q)%Q for v in core.walsh(target,Q)]
+    lifts={(a-v)%Q:(a,v) for a in range(1<<b) for v in range(1<<b)}
+    pairs=[lifts[v] for v in inverse]
+    raw=[a for a,_ in pairs]+[b for _,b in pairs]
+    spectrum=core.walsh(raw,Q)
+    assert spectrum[size:]==target
+    _,words,E,z,F=code(q,1,False)
+    assert F==(0,)
+    write,load=(prefix_pack,prefix_header) if prefix else (pack,header)
+    state,open_query=encode_bins(spectrum,b,b+t,F,pack=partial(write,t=t),
+                                 parse=partial(load,t=t),decode_field=read)
+    reserve=(prefix_prices(b,b+t,2,{size-1:1,size:1})[-1]
+             if prefix else metadata(b,q,F,t)[-1])
+    assert len(state)==reserve
+    offset=len(write(spectrum[1:size],b,t))
+    balanced=load(state,offset,size,b,t)
+    assert balanced[1] is None
+    ordinary=[1]*4+[2]*4+[3]*4+[4]+[0]*3
+    bits=write(ordinary,b,t)
+    ordinary_header=load(bits,0,size,b,t)
+    assert ordinary_header[0]==0 and ordinary_header[1]==(13,14,15)
+    assert [read(bits,ordinary_header,j,b)[0] for j in range(size)]==ordinary
+    seen=check=deficient=0
+    for y in range(M):
+        mapped=tuple(w&y for w in words)
+        is_full=len(set(mapped))==len(words)
+        answer=[]
+        ids=[]
+        if is_full:
+            ids=[f for f in range(M) if all(parity(f,w)==parity(z,a)
+                                           for a,w in enumerate(mapped))]
+            assert len(ids)==M//len(words)
+            read_field=open_query()
+            for f in ids:
+                answer.append(read_field(f)[0])
+            wire=[packet(answer[i:i+(1<<(b-1))],b) for i in range(0,len(answer),1<<(b-1))]
+            answer=[v for fragment in wire for v in decode(fragment,b,(len(fragment)-1)//b)]
+            seen+=sum(f>=size for f in ids)
+        for i in range(M):
+            x=i^y
+            left={e:raw[x^e] for e in E}
+            if is_full:
+                recovered=sum(sign(i,f)*v for f,v in zip(ids,answer,strict=True))*pow(len(ids),-1,Q)
+                recovered-=sum(sign(z,a)*left[y&(M-1-w)] for a,w in enumerate(words[1:],1))
+            else:
+                recovered=left[y]
+                deficient+=1
+            assert recovered%Q==raw[i]
+            check+=1
+    assert seen and deficient
+    return check,deficient,seen,len(state),balanced[-1],ordinary_header[-1]
+
+
+def terminal_labels(length,b,cap):
+    base=1<<b
+    return min(base,length-base*cap+1)
+
+
+@lru_cache(maxsize=512)
+def parameters(length,b,t,limited=False):
+    base=1<<b
+    if length<base:
+        w=length.bit_length()
+        return 0,w,w,False
+    marker=length==1<<(b+t)
+    cap=length//base-marker
+    running=int(marker)
+    choose=1
+    for c in range(cap+1):
+        if c:
+            running <<= b
+            choose=choose*(length-c+1)//c
+        labels=terminal_labels(length,b,cap) if limited and c==cap else base
+        running+=labels*choose
+    # running counts exact used descendants at the longest prefix length.
+    d=(running-1).bit_length()-b*cap
+    return cap,d,d+b*cap,marker
+
+
+def previous_limits(length,b,t):
+    if length<1<<b:
+        return (length.bit_length(),)*2
+    base=1<<b
+    cap=length//base-(length==1<<(b+t))
+    peak=min(cap,(length+1)//(base+1))
+    overhead=b+cap.bit_length()
+    reservation=overhead+(comb(length,peak)-1).bit_length()-b*peak
+    debit=overhead+(comb(length,cap)-1).bit_length()
+    return reservation,debit
+
+
+def canonical_rows(length,b,cap,marker):
+    offset=int(marker)
+    choose=1
+    for c in range(cap+1):
+        if c:
+            offset <<= b
+            choose=choose*(length-c+1)//c
+        yield c,offset,choose
+        offset+=(1<<b)*choose
+
+
+def layout(length,b,t,limited=False):
+    cap,reservation,debit,marker=parameters(length,b,t,limited)
+    existing=previous_limits(length,b,t)
+    if (length<1<<b or reservation>existing[0] or debit>existing[1]
+            or (reservation,debit)==existing):
+        return None
+    return cap,reservation,debit,marker
+
+
+def prefix_prices(b,h,groups,counts,limited=False):
+    t=h-b
+    sizes=Counter()
+    state=0
+    for length,count in counts.items():
+        if not length:
+            continue
+        selected=layout(length,b,t,limited)
+        r,d=previous_limits(length,b,t) if selected is None else selected[1:3]
+        state+=(b*length+r)*count
+        sizes[d]+=count
+    return h,groups,sizes,state
+
+
+def prefix_pack(values,b,t,limited=False):
+    length=len(values)
+    selected=layout(length,b,t,limited)
+    if selected is None:
+        return pack(values,b,t)
+    cap,reservation,_,marker=selected
+    alphabet=1<<b
+    counts=Counter(values)
+    if limited:
+        label=min(range(alphabet),key=counts.__getitem__)
+        if counts[label]>cap:
+            label=None
+    else:
+        label=next((v for v in range(alphabet) if counts[v]<=cap),None)
+    if label is None:
+        assert marker and counts[alphabet]==0
+        head=[0]*reservation
+        payload=values
+    else:
+        positions=tuple(j for j,v in enumerate(values) if v==label)
+        c=len(positions)
+        _,offset,choose=next(row for row in canonical_rows(length,b,cap,marker)
+                             if row[0]==c)
+        if limited and c==cap:
+            assert label<terminal_labels(length,b,cap)
+        integer=offset+label*choose+rank_subset(positions)
+        head=core.bits(integer,reservation+b*c)[::-1]
+        payload=(v-int(v>label) for v in values if v!=label)
+    for v in payload:
+        head.extend(core.bits(v,b))
+    assert len(head)==b*length+reservation
+    return head
+
+
+def prefix_header(state,at,length,b,t,limited=False):
+    selected=layout(length,b,t,limited)
+    if selected is None:
+        return header(state,at,length,b,t)
+    cap,reservation,_,marker=selected
+
+    def draw(first,width):
+        value=0
+        for bit in state[first:first+width]:
+            value=(value<<1)|bit
+        return value
+
+    code=draw(at,reservation)
+    if marker and code==0:
+        return 0,None,at+reservation,reservation
+    for c,offset,choose in canonical_rows(length,b,cap,marker):
+        debit=reservation+b*c
+        if c:
+            code=(code<<b)|draw(at+debit-b,b)
+        labels=terminal_labels(length,b,cap) if limited and c==cap else 1<<b
+        if offset<=code<offset+choose*labels:
+            label,rank=divmod(code-offset,choose)
+            return label,unrank_subset(length,c,rank),at+debit,debit
+    raise ValueError('invalid prefix code')
+
+
+
+
+def eligible_prefix_physical():
+    b,t=2,2
+    words=(2,0,3,1,0,1,3,2)
+    L=len(words)
+    for limited,debit in ((False,9),(True,8)):
+        state=prefix_pack(words,b,t,limited)
+        record=prefix_header(state,0,L,b,t,limited)
+        assert record[-1]==debit
+        assert tuple(read(state,record,j,b)[0] for j in range(L))==words
+    return len(words),9,8
+
+
+def tall_physical(b=5,q=18,t=12,canonical=True):
+    B=1<<b
+    Q=B+1
+    size=1<<(b+t)
+    target=[i%B for i in range(size)]
+    inverse=[r*pow(size,-1,Q)%Q for r in core.walsh(target,Q)]
+    half=pow(2,-1,Q)
+    for total in range(Q):
+        lifts={v:((total+v)*half%Q,(total-v)*half%Q) for v in set(inverse)}
+        if all(max(pair)<B for pair in lifts.values()):
+            break
+    else:
+        raise AssertionError('no bounded raw pair lifts')
+    pairs=[lifts[v] for v in inverse]
+    raw=[a for a,_ in pairs]+[c for _,c in pairs]
+    spectrum=core.walsh(raw,Q)
+    assert spectrum[size:]==target and not any(spectrum[1:size])
+    assert (layout(size,b,t) is not None)==canonical
+    _,rows,E,z,F=code(q,1,False)
+    assert len(E)==1 and F==(0,)
+    state,open_query=encode_bins(spectrum,b,b+t,F,pack=partial(prefix_pack,t=t),
+                                 parse=partial(prefix_header,t=t),decode_field=read)
+    offset=len(prefix_pack(spectrum[1:size],b,t))
+    marker=prefix_header(state,offset,size,b,t)
+    assert marker[1] is None
+    expected=prefix_prices(b,b+t,2,{size-1:1,size:1})[-1]
+    assert len(state)==expected
+    queries=fields=balanced=0
+    for y in (1,size,2*size-1,size+1701):
+        assert len(rows)==2
+        indices=[f for f in range(2*size) if parity(f,y)==z]
+        assert len(indices)==size and not set(indices).intersection(F)
+        get=open_query()
+        contents=[get(f)[0] for f in indices]
+        assert contents==[spectrum[f] for f in indices]
+        for i in (0,1,size-1,size,size+1,2*size-1):
+            opened=(sum(sign(i,f)*v for f,v in zip(indices,contents,strict=True))
+                    *pow(size,-1,Q))%Q
+            # Rank-one cube: the other word is x=i xor y and z=1.
+            assert (opened+raw[i^y])%Q==raw[i]
+            queries+=1
+        fields+=len(indices)
+        balanced+=sum(f>=size for f in indices)
+    return queries,fields,balanced,len(state),marker[-1]
+
+
