@@ -1,0 +1,319 @@
+from collections import Counter
+from functools import lru_cache, partial
+from math import comb
+from random import Random
+
+import replay as old
+from all_compact_ranks_replay import WIDTHS
+from compact_coordinate_order_replay import options, permuted_code
+from compact_exact_state_replay import code, frame_count, span, verify_physical
+from compact_multi_occurrence_replay import choices, compare as incumbent, fields, read_value
+from compact_rank_frontier_replay import width_offer
+from compact_single_occurrence_replay import encode_bins, make_bin as make_short_bin
+
+
+def metadata(b,q,F,t):
+    h=b+t
+    size=1<<h
+    limit=1<<b
+    groups=1<<(q-h)
+    removed=Counter(f>>h for f in F)
+    counts=Counter(size-n for n in removed.values())
+    counts[size]+=groups-len(removed)
+    sizes=Counter()
+    state=b*((1<<q)-len(F))
+    for s,nb in counts.items():
+        if not s:
+            continue
+        if s<limit:
+            label=s.bit_length()
+            state+=label*nb
+            sizes[label]+=nb
+        else:
+            cmax=s//limit-int(s==size)
+            k=cmax.bit_length()
+            widths=[(comb(s,c)-1).bit_length() for c in range(cmax+1)]
+            state+=(b+k+max(w-b*c for c,w in enumerate(widths)))*nb
+            sizes[b+k+max(widths)]+=nb
+    return h,groups,sizes,state
+
+
+@lru_cache(maxsize=256)
+def improved(b,q):
+    earlier=choices(b,q)
+    if q<b+2 or q>20:
+        return earlier
+    return add_height_options(b,q,earlier,range(2,min(4,q-b)+1))
+
+
+def add_height_options(b,q,earlier,heights):
+    more=[]
+    for cost,mode in options(b,q):
+        if mode is None:
+            continue
+        d=mode[0]
+        columns,_,E,_,F=code(q,*mode) if len(mode)==2 else permuted_code(q,*mode)
+        for t in heights:
+            h,G,sizes,R=metadata(b,q,F,t)
+            K=1<<(q-d)
+            A=len(span(columns[:h])).bit_length()-1
+            J=K>>(h-A)
+            extra=0
+            for width,nb in sorted(sizes.items(),reverse=True):
+                used=min(J,nb)
+                extra+=used*width
+                J-=used
+            common=b*(len(E)+G+K)
+            more.append(((common+extra,common+frame_count(b,K),R),(*mode,t,'colex')))
+    return earlier+tuple(more)
+
+
+
+def position_bits(length,count):
+    return (comb(length,count)-1).bit_length()
+
+
+def rank_subset(positions):
+    return sum(comb(p,index) for index,p in enumerate(positions,1))
+
+
+def unrank_subset(length,count,rank):
+    assert 0<=rank<comb(length,count)
+    positions=[0]*count
+    for index in range(count,0,-1):
+        lower,upper=index-1,length
+        while upper-lower>1:
+            middle=(upper+lower)//2
+            if comb(middle,index)<=rank:
+                lower=middle
+            else:
+                upper=middle
+        positions[index-1]=lower
+        length=lower
+        rank-=comb(lower,index)
+    assert rank==0
+    return tuple(positions)
+
+
+def make_bin(values,b,t):
+    length=len(values)
+    limit=1<<b
+    if length<limit:
+        return make_short_bin(values,b)
+    _,cap,k=fields(length,b,t)
+    counts=Counter(values)
+    label=next(x for x in range(limit) if counts[x]<=cap)
+    positions=tuple(i for i,value in enumerate(values) if label==value)
+    count=len(positions)
+    out=old.bits(label,b)+old.bits(count,k)
+    out.extend(old.bits(rank_subset(positions),position_bits(length,count)))
+    for value in values:
+        if value!=label:
+            out.extend(old.bits(value-int(value>label),b))
+    state=b*length+b+k+max(position_bits(length,c)-b*c for c in range(cap+1))
+    assert len(out)<=state
+    out.extend([0]*(state-len(out)))
+    return out
+
+
+def read_header(array,start,length,b,t):
+    if length<(1<<b):
+        width=length.bit_length()
+        return old.integer(array,start,width),(),start+width,width
+    _,cap,k=fields(length,b,t)
+    label=old.integer(array,start,b)
+    count=old.integer(array,start+b,k)
+    assert count<=cap
+    width=position_bits(length,count)
+    order=old.integer(array,start+b+k,width)
+    return label,unrank_subset(length,count,order),start+b+k+width,b+k+width
+
+
+def new_encoder(spectrum,b,h,F):
+    t=h-b
+    return encode_bins(spectrum,b,h,F,pack=partial(make_bin,t=t),
+                       parse=partial(read_header,t=t),decode_field=read_value)
+
+
+BALANCED_RARE={
+    (21,8): (1,(995,1108,1470,1777,2364,2398,2614,2622,2874,3119,3540,3611,3806,3817,4087)),
+    (21,9): (2,(1788,2008,2079,2495,3108,3374,3718)),
+    (21,10): (2,(3572,3771,3949)),
+    (22,8): (1,(491,508,1148,1292,1302,1922,2284,2301,2933,3036,3116,3354,3369,3760,4058)),
+    (22,9): (2,(2028,2884,3092,3497,3550,3632,3642)),
+    (22,10): (2,(2723,3829,3920)),
+}
+
+
+def medium_balanced_floor(n, b, q, old_quote):
+    from compact_deep_long_replay import compare as deep_compare
+
+    h=12
+    t=h-b
+    _,quote,mode=deep_compare(n)
+    if quote!=old_quote or mode!=(b,((q,(5,True,t,'colex')),)):
+        return 0
+    N,S,B=1<<q,1<<h,1<<b
+    columns,_,raw,z,omissions=code(q,5,True)
+    base,rare=BALANCED_RARE[q,b]
+    special=15
+    value=base*(1+(1<<t)+len(rare))%(B+1)
+    assert value not in (0,base)
+    template=[base]*S
+    for f in rare:
+        template[f]=0
+    template[special]=value
+    inv=pow(S,-1,B+1)
+    digits=tuple(v*inv%(B+1) for v in old.walsh(template,B+1))
+    assert digits[0]==0 and all(v<B for v in digits)
+
+    def image(part, offset):
+        result=0
+        for j,column in enumerate(part):
+            if offset>>j&1:
+                result^=column
+        return result
+
+    low_span=span(columns[:h])
+    omitted=set(omissions)
+    sizes=Counter(u>>h for u in omitted)
+    groups=N>>h
+    debits=0
+    lost=0
+    for g in range(groups):
+        target=z^image(columns[h:],g)
+        if target not in low_span:
+            continue
+        length=S-sizes[g]
+        if length<B:
+            debits+=length.bit_length()
+            continue
+        _,cap,width=fields(length,b,t)
+        zeros=tuple(f for f in rare if ((g<<h)|f) not in omitted)
+        has_special=((g<<h)|special) not in omitted
+        counts={0:len(zeros),base:length-len(zeros)-has_special,value:int(has_special)}
+        label=next(v for v in range(B) if counts.get(v,0)<=cap)
+        debits+=b+width+position_bits(length,counts.get(label,0))
+        zero_hits=sum(image(columns[:h],f)==target for f in zeros)
+        special_hit=has_special and image(columns[:h],special)==target
+        if label==0:
+            lost+=zero_hits
+        elif label==base:
+            lost+=S//len(low_span)-zero_hits-special_hit
+        elif label==value:
+            lost+=special_hit
+    projection=Counter(e&(S-1) for e in raw)
+    overlap=min(projection[i] for i in range(S))
+    return b*(len(raw)+groups+(N>>5)-overlap-lost)+debits
+
+
+def check_subset_codes():
+    from itertools import combinations
+
+    checked=0
+    for length in range(1,14):
+        for count in range(length+1):
+            ranks=set()
+            for positions in combinations(range(length),count):
+                rank=rank_subset(positions)
+                assert unrank_subset(length,count,rank)==positions
+                ranks.add(rank)
+            assert len(ranks)==comb(length,count)
+            checked+=len(ranks)
+    rng=Random(41655)
+    fields_checked=0
+    for b in (6,8,10):
+        limit=1<<b
+        Q=limit+1
+        for t in (2,3,4):
+            copies=1<<t
+            full=[j for j in range(limit) for _ in range(copies)]
+            full[full.index(copies)]=0
+            assert sum(full)%Q==0
+            for vals in (full,[0]*len(full),[rng.randrange(Q) for _ in range(limit+11)]):
+                state=make_bin(vals,b,t)
+                h=read_header(state,0,len(vals),b,t)
+                assert vals==[read_value(state,h,j,b)[0] for j in range(len(vals))]
+                fields_checked+=len(vals)
+    return checked,fields_checked
+
+
+Q23_RARE={
+    8: (30,89283,435006),
+    9: (30,214799,833778),
+    10: (61,801481,1295670),
+}
+
+
+def q23_affine_floor(n,b,incumbent,geometry):
+    from compact_exact_state_replay import parity
+    from compact_peak_bins_replay import compare as peak_compare
+
+    _,quote,mode=peak_compare(n)
+    change=(23,(6,'joint-23',7,'colex'),(6,'joint-23',11,'colex'))
+    if quote!=incumbent or mode!=(b,(change,)):
+        return 0
+    h=b+11
+    S,B=1<<h,1<<b
+    groups=1<<(23-h)
+    columns,rows,raw,z,omitted=geometry
+    tag,pinned,varying=Q23_RARE[b]
+    check=rows[tag]&varying
+    fixed=pinned&~varying
+    eligible=(w for a,w in enumerate(rows[1:],1) if parity(a,z))
+    if (not check or rows[tag]>>h or max(pinned,varying)>=S
+        or parity(rows[tag],pinned)==parity(tag,z)
+        or not all(fixed&w for w in eligible)
+        or len(span(columns[:h]))!=64 or len(raw)>=S):
+        return 0
+    count=1<<(varying.bit_count()-1)
+    value=2*(1+count+(1<<11))%(B+1)
+    inv=pow(S,-1,B+1)
+    if (value in (0,2) or (2*(S-count)+value-2)%(B+1)
+        or any(inv*(sign*2*count+value-2)%(B+1)==B for sign in (-1,0,1))):
+        return 0
+    removed=Counter(u>>h for u in omitted)
+    debit=0
+    for group in range(groups):
+        length=S-removed[group]
+        _,cap,width=fields(length,b,11)
+        if count>cap:
+            return 0
+        debit+=b+width+position_bits(length,count)
+    floor=b*(len(raw)+groups+(1<<17))+debit
+    return floor if floor<=quote[0] else 0
+
+
+def medium_colex_offer(n,old_quote):
+    from compact_joint_generator_replay import frozen_chart
+    from compact_span_large_coded_replay import medium_geometry,medium_group_offer
+
+    if n in (8<<23,9<<23,10<<23):
+        b=n>>23
+        geometry=frozen_chart()
+        floor=q23_affine_floor(n,b,old_quote,geometry)
+        if floor:
+            return medium_group_offer(n,b,23,6,geometry[3],geometry,old_quote,floor)
+        return None
+    q=22 if n>=8<<22 else 21
+    b=n>>q
+    floor=medium_balanced_floor(n,b,q,old_quote)
+    if floor:
+        geometry=code(q,5,True) if q==22 else medium_geometry(n,b,q,5,6)
+        return medium_group_offer(n,b,q,5,geometry[3],geometry,old_quote,floor)
+
+
+def compare(n):
+    assert n>=65536
+    _,prior,_=incumbent(n)
+    best=prior
+    selected=None
+    for b in WIDTHS:
+        offer=width_offer(n,b,prior,improved)
+        if offer is not None and offer[0]<best:
+            best,selected=offer[0],(b,offer[1])
+    return prior,best,selected
+
+
+if __name__=='__main__':
+    print('compact combinadic rank checks and physical fields',*check_subset_codes())
