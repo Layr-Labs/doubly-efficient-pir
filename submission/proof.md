@@ -1,261 +1,306 @@
-# Scored reference: finite-difference two-server PIR
+# Local exact-state Walsh component
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+Below the switch, and for selected heads/suffixes, reply
+deterministically to each uniform mask. Set ell=ceil(log2(n+1)).
+Incumbent width: 2ell below65536, else11ell. Select b by shape.
+B=2^b, Q=B+1, m=floor((n−1)/b), words in [0,B), tail s=n−bm.
+Partition by descending set bits of m. Length2^q uses F2^q indices.
+Public boundaries and offsets.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+## Packed right state
 
-## 1. Public parameters and representations
+Concatenate unnormalized block/index Walsh residues mod Q
+with sentinel B=2^b and the direct singleton below. Left
+stores n raw bits. Right uses bm+1 if m>0, else empty.
+Flag0: b-bit fields. Flag1: gamma k>0, g=2rho−1,
+rho=floor(log2 k)+1. Put e=max(1,ceil(log2 m)). Gamma
+writes rho−1 zeros then rho MSB-first bits of k. Pad if k=m.
+For 0<k<m use bitmap and rho-bit prefixes each e-slot
+group except first if g+m+rho floor((m−1)/e)<=kb.
+Else h=max(1,ceil(log2(m/k))), B0=ceil(m/2^h).
+Use 2^h-key buckets and rho-bit prefixes at boundaries.
+Sentinel record: h key bits MSB first and h−1 closer-prefix thresholds.
+Midpoint search starts at (−1,k_i); root threshold zero.
+Each child replaces one endpoint. Sort by bucket/key; follow
+with ordinary fields and fixed padding.
+Since rho<=e,h+rho<=e+1,B0<=k, metadata costs
+g+(B0−1)rho+(2h−1)k<=2ek<=bk. All-sentinel g<=2k.
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+Open flag/count once in <=2e+2 probes. Flag0 indexes fields.
+All-sentinel has empty body. Dense tests j, counts smaller keys
+via directory/partial group, reads payload at j minus count with
+<=b+e+rho probes. Buckets open two counts with <=2rho probes.
+Midpoint search gives sentinel or payload index.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+Track query-to-endpoint prefix s and shared-endpoint prefix r.
+Pivot bit after r picks closer endpoint. Test threshold against s,
+compare on equality, update endpoints and prefixes (replay.py).
+Each prefix advances at most h times. At most rho_i=min(rho,h+1)
+pivots cost five other probes each. Field cost
+<=b+2rho+2h+5rho_i<=b+2(e+1)+5floor((e+2)/2).
+Work poly(ell) per field, state <=n.
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+## Generator and messages
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+Let \(\theta=(\log_2 3)/2\), \(\xi=1-\theta\).
+The baseline rank \(d_0=\lfloor\xi q\rfloor\) is the largest
+integer with \(4^{d_0}3^q\le4^q\). Select rank d below.
+Greedily fix columns of \(c:F_2^d\to F_2^q\) by minimizing
+the conditional mean of \(M=\sum_{a\ne0}2^{q-\mathrm{wt}(c(a))}\).
+Future uniform columns contribute mean 3/2 each. Break ties
+by least column. Then \(M\le(2^d-1)(3/2)^q\), at most
+\(2^{\theta q}\) at baseline rank. Use the unique map at d=0.
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+Public E is the sorted union of submasks of zeros of c(a), a≠0.
+Draw uniform x at max block dimension, zero if none. For word i
+send x and y=x+i with zero extension. For tail send x to both.
+Use low q bits per block. Left reads x_q+E in order and s tail
+bits. Right omits a deficient block (rank of a↦y_q⊙c(a)<d).
+Else send the orthogonal frequencies' residues in public order,
+b+1 bits per ordinary field. Send singleton directly.
 
-## 2. The five algorithms
+## Public local rank and width selection
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+For local words in standalone or suffix blocks, offer ranks
+max(0,d0−1)..min(q,d0+3) with (2^d−1)3^q<2^(2q). The
+Greedy count <2^q rules out a zero word for a nonzero
+selector. Enumerate E_d within 8(2^q)^theta work up to
+poly(ell). Full masked rank reads K_d=2^(q−d) fields.
+Use ordinary block charges b|E_d|+(b+G(e)/2)K_d and
+b|E_d|+(b+1)K_d, where G(e)=4(e+1)+10floor((e+2)/2).
+Strict T under baseline C. Pay shared header and tail once.
+q=0 has rank zero. Distinct dyadic dimensions give total
+O(n^theta poly(ell)) selection work with no persistent rank data.
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+Standalone s: ell_s=ceil(log2(s+1)), widths 2ell_s..min(s,44ell_s).
+For m=floor((s−1)/b)>0 bill exact ranks, header, tail s−bm and two
+floor(log2 m)-bit masks; else raw only. Strict T, weak C, state guard,
+O(s^theta poly(ell_s)) selection.
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+## Direct singleton and two-word fields
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+Odd m ends in the b-bit raw word: store/send with b probes.
+Singleton-only: encode prefix m'=m−(m mod 2), reserve bm'+1
+if nonempty with count width max(1,ceil(log2 m')).
+Replace b+G(e)/2 probes and b+1 reply bits by b each.
+Keep ranks, masks and literal tail. Right state bm+1 for
+m>=2, b for m=1, zero for m=0.
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+Dimension1 rank1: raw moment 3<4, one raw word and
+one spectral field. Pay 2b+G(e)/2 probes and 2b+1 reply
+bits vs 2b+G(e),2b+2. Mask0 is deficient, raw target.
+Mask1 selects only DC, the b+1-bit sum mod 2^b+1.
+Store that sum and use the same raw correction/odd-ring average.
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+Both options: m_2=m−(m mod 4). Pack that prefix, then any sum
+and singleton. Reserve bm_2+[m_2>0]+(b+1)[m mod 4>=2]+b[m mod 2=1].
+Sum block: at most 2b+1 probes and reply bits. Shortening
+weakly lowers shared header width. Public field offsets;
+setup copies or adds within the same bounds.
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+## Correctness and complete views
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+Tail uses its direct copy. A deficient block has nonzero a
+with y_q⊙c(a)=0, so y_q is in E and raw gives f(i).
+At full rank K=2^(q−d)=|S_y|, write
+\[
+ K^{-1}\sum_{u\in S_y}(-1)^{i\cdot u}\widehat f(u)
+ =\sum_{a\in F_2^d} f(i+y_q\odot c(a)).
+\]
+Orthogonality leaves the rank-d image; odd Q makes K invertible.
+For a≠0 the raw offset y_q⊙(1+c(a)) is in E. Subtract those terms.
+For fixed i the right mask permutes the uniform left mask.
+Each view is determined by public n, its mask and fixed state,
+so both marginals are target-independent.
 
-## 3. Finite differences give the required coefficients
+## Worst-case work
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+At baseline ranks the right subspace has at most \(2\cdot2^{\theta q}\) fields.
+The raw list has at most \(2^{\theta q}\) words. Since the block
+dimensions are distinct, \(\sum 2^{\theta q}\le
+m^\theta/(1-2^{-\theta})< (5/2)m^\theta\) for \(m>0\).
+The two roles use at most
+\(b+2e+2+(3b+4(e+1)+10\lfloor(e+2)/2\rfloor)(5/2)m^\theta\) probes. The trailing
+bits cost at most \(b\), and header probes contribute the one
+additive \(2e+2\) term. Communication is at most
+\(2\ell+b+(3b+2)(5/2)m^\theta\) bits, including uploads.
+The selected local ranks preserve both price bounds by
+their exact per-block comparisons. For \(m=0\) the reply
+is the trailing database. Both asymptotic
+bounds are \(O(n^\theta\ell^{1-\theta})\).
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+## Probe comparison with width \(2\ell\)
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+For \(n\ge65536\) put \(N=n-1\) and let \(m_0,m_1\) denote
+the word counts at width \(2\ell,11\ell\), with corresponding
+key widths \(e_0,e_1\). Then \(m_1\le m_0\), \(e_1\le e_0\),
+\(m_0\ge256\), \(e_0\ge\ell/2\), and
+\[
+ \frac{m_1}{m_0}\le\frac{2N}{11(N-2\ell)}\le\frac{11}{60}.
+\]
+For \(\ell\ge17\), \(2^{\ell-1}-1\) exceeds
+\(2\ell(2^{\lfloor\ell/2\rfloor}+1)\) and \(121(2\ell)\).
+Check 17 and 18. Over two increments the left grows
+by at least four and both right sides by less than three.
+Flooring gives the word count and ratio bounds.
 
-Substitute $x=q+tv$. Multilinearity gives
+Write \(G(j)=4(j+1)+10\lfloor(j+2)/2\rfloor\). It is
+nondecreasing and \(G(e_0)\ge9e_0+9\ge(9/2)\ell\).
+Therefore
+\[
+ 33\ell+G(e_1)\le\frac{25}{7}(6\ell+G(e_0)).
+\]
+Both \(2^{19}<3^{12}\) and
+\(11^{19}15^{24}<60^{19}4^{24}\) are exact integer inequalities,
+so \(19/24<\theta\) and \((m_1/m_0)^\theta<4/15\).
+The variable probe ratio is below \(20/21\). Its saving
+\((5/4)\ell m_0^\theta>9\ell\) covers the additive increase.
+The displayed wire bound still applies with \(b=O(\ell)\).
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+## Charged bit work
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+Setup uses a fixed number of sequential bit tapes and finite
+alphabet. Charge reads, writes and head moves. Transfer and
+addressed writes cost O(n*ell) at O(ell) per input bit.
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+At Walsh stage j, stream the first half of each interval
+of 2^(j+1) words to scratch. Pair its reread with the
+second half; emit mod-Q sums and buffer differences,
+then append the latter. Reuse buffers and interchange
+source and destination after each stage. The two ripple
+passes plus all rewinds cost O(b+1) per pair.
 
-## 4. Perfect correctness
+Binary counters maintain public interval lengths and fixed
+widths, scanning and resetting only each carry prefix.
+Across H increments a bit i moves O(ceil(H/2^i)) times.
+For a 2^j interval the j-bit reset is O(j+1)=O(2^j).
+There are no random butterfly addresses. Including all
+head movement costs O(N(b+1)) per stage, so all
+transforms cost O(sum_q q*2^q*(b+1))=O(n*ell).
+See setup.md for the charged streams.
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+Scan sentinel keys and ordinary payload in order. Dense
+bitmap and directory take O(n) bits. Prefix ranks cost
+O(m*ell) and bucket trees O(k*ell^2), including keys and
+boundary addresses. O(m*ell^2) conservative directory
+work fits O(n*ell) by b>=2ell. Charge both state writes.
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+For the online public generator, after \(j\) columns let
+\(u_a=2^{j-\mathrm{wt}(c_{<j}(a))}\) for \(a\ne0\) and \(u_0=0\).
+Put \(M_j=\sum_a u_a\). For column \(v\), the next partial
+moment is \((3M_j+\widehat u(v))/2\), because one more column
+multiplies \(u_a\) by two for \(a\cdot v=0\) and by one otherwise.
+The suffix expectations are common to all choices. Compute
+the entire binary Walsh transform of \(u\) and choose the
+least column minimizing its entry. Each transform uses
+\(O((d+1)2^d)\) integer additions and subtractions. The
+addressed arrays and integers have \(O(\ell)\)-bit addresses
+and entries. All \(q\) stages cost
+\(q(d+1)2^d\operatorname{poly}(\ell)\) bit operations, within
+\(2^{\theta q}\operatorname{poly}(\ell)\).
+Generate and sort the raw offsets with charged comparison
+sorting. Binary elimination and traversal of an affine basis
+enumerate the selected right frequencies in
+\(2^{\theta q}\operatorname{poly}(\ell)\) bit work.
+The left uses public word addresses. The right opens its
+directory or sentinel header and charges each field lookup.
+The client regenerates the order, looks up raw replies by
+binary search, and charges each residue or correction term
+using O(ell)-bit arithmetic and addresses. Both roles and
+client use O(n^theta poly(ell)) bit work, as in bounds-proof.md.
 
-## 5. Perfect one-server view privacy
+## Published work and mathematical novelty
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+The first paper uses Hasse finite differences. The second
+uses valence-formula cone deltas. Here binary rank charts
+and odd-ring Walsh sums recover from translated raw records.
+The q58/59 prefix saves are 8 and 7 at equal C,R. At q60
+use binary pair moments and odd-selector omissions.
+[Henzinger and Ragavan](https://eprint.iacr.org/2025/2008)
+[Henzinger and Ragavan](https://arxiv.org/abs/2611.11859)
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+## Finite medium bin guards
 
-## 6. Elementary parameter bounds
+Regenerate E as the nonzero-row zero-submask union and F
+as the union for rows oddly paired with z. The stripe-free
+tight prefix stores 2^q−|F| fields. Require the actual
+predecessor and full quote. Use full right mask on zero
+data; count reached headers and all selected fields.
+Choose left mask to minimize raw and stripe overlap.
+Direct cubes pay their actual bits. Require strict T,
+weak C,R, except R<=n at n917504 and n12582912.
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+For grouped bins, publicly permute b columns to the low
+positions, moving both roles, masks and geometry together.
+For length L<=B=2^b store the absent label in bit_length(L)
+bits and b-bit ranks except its omitted label. Empty bins
+cost nothing. With low rank A, a full query visits at most
+K/2^(b-A) groups. Charge the largest such headers, raw
+reads, K fields and full wire.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+Wrong-parity rare sets avoid selected fields and their
+fixed ones avoid omissions. Invert disjoint subcubes with
+<=3^popcount(c)+1 residues for c zeros. Shift omitted DC
+if needed and charge label0 with the position header. Use BALANCED_RARE at
+q21/22 height12 and outlier frequency15; use high-parity
+1024-rare inversion at q23 b8..12 and q24 b8..10.
+Exact grouped debit maximizes the signed Walsh average
+of public widths over full-rank high masks. In a rank
+loss, at most half the groups occur. Apply the sorted
+width cap as well.
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+### Refined and wider rank-six cubes
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+q23/24 b8..12 use refined chart, syndrome, order.
+Grouped parent: all low bits plus maximizing high mask.
+q24 b11/12: colex, zero data. Joint colex h=b+11 at q25
+b8/10/12/15/16 and q26 b10/12; q25 b8 uses b15/q24/h24.
+Zero-data raw+field floors except q26 b10:
+1024-rare floor16918975. Strict T, weak C, R<=n.
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+### Dimension-27 charts and high-parity rare spectra
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+q27 b8: zero-data raw+field floor of b16 q26 colex. At b10/12
+split rare row low w/high v; fix ones in both cosets, toggle
+the varying w-bit-one pivot if v·g=1. The 1024 rare/bin avoid
+query parity and omissions; special value sets sum zero.
+High inverse: half-sum at 0, half-difference at v (one if v=0).
+Both stripes vanish. Numerators 0 or ±scale*1024 with DC
+adjustment give legal digits. Retained fields and headers
+avoid left probes. Strict T, weak C, R<=n; b10 30157931→29931950.
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+### Funded and colex cubes through dimension 104
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
-
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
-
-## 7. Uniform algorithms and full bit-operation accounting
-
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
-
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
-
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
-
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
-
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
-
-## 8. Joint bounds, admission, and score
-
-For this one scheme and parameter choice, the preceding sections establish:
-
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
-
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+At q27 use b9/11/13/14/15/16; at q28..32 use b9..16.
+Funded b9/11/13/14 q27..30 and b9/10 q31: rank6 at q−3, width8b−2
+q27 else8b−1. Suffix (124,2^25−1) at q27/28, (254,2^(q−3)−1)
+at q29..31. Full mask on zero data gives width*(exact_raw_count(q−3,6)+2^(q−9)).
+Other q27..30: colex index0 q27, rank6 q28, rank7 q29/30, h=b+11.
+For b10 q28..30 use high58/76/332 floors 55851307/96121525/163560475.
+Full low span separates raw from stripe at all-ones low.
+q31 rank7 K=2^24, b+1 header, K/2^(b−A) visits, 2^(31−b) stored.
+Keep funded b9/10; b11..16 z61 stripe-free h=b+11. q32 b9..11
+compare width2b q31 floor 2b*(10427872+2^24); b12..16 rank7 z70 h=b+11.
+Canonical through b14. Q31/Q32_RARE give 1024 rare/bin by parity.
+q33..36 b9..12 match width2b q−1; else same-width stripe-free
+t=min(11,p-w), taller at q36 b16. Use floor w*(raw+2^(p-rank)).
+Rank7 at q33 and q34 b9..12 else8. Funded at q34 b13, q35 b13/14,
+q36 b13..15. Rank8 z182 uses Q33 columns with appended212 at q34,
+Q35_COLUMNS at q35, Q36_WIDTH9 at q36 b9, append51 for b10 else182.
+q37..40 b9..12 compare width2b q−1 (two-word q40 b9), else sum both floors.
+q41..61 use selected earlier head or two-word raw+field floor.
+Q37–39 rank8 z182; q40–43 rank9 selected syndromes; q44–50 rank10 z511.
+At q45/b13,q47/b14,q49/b15 compare width2b q−1 rank10 if selected.
+Q tables, grouped_whole_offer set low masks.
+q51..54: width q−18, rank11 z1023. b10..16 at q51, else b11..16.
+Use public low-mask table; q51 b16 matches width32 q50.
+q55..63 high_group_counts, Q55_LOW..Q63_LOW, rank12 through q58,
+then13. b11..16, except b12..16 q58/60/61/62 and b13..16 q63. q62..104 structural T,C and R<=n.
+q64..104: ranks14..21 end at q68/72/78/82/85/88/93/102, then22. Use Q64_LOW..Q104_LOW.
+Use high_group_counts. For r=medium_tail(q), take q−len(r) greedy
+columns then r. Both moment bounds use this chart.
+Set h=b+t. q37 reserve bL+17, debit 44. Else c<2^t uses <=t count bits
+and <=hc-floor(log2(c!)) position bits. Reserve bL+h+max_c(tc-floor(log2(c!)));
+debit h+max_c(hc-floor(log2(c!))). Full escape h+2 fits for t>=2.
+Short bins use an absent label; public offsets from L. A low rank A
+gives K/2^(h-A) bin visits. Otherwise use h=b; field frames as above.
