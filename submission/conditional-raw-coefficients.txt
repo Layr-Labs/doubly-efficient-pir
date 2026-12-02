@@ -1,0 +1,174 @@
+p187/r39 1200000000000 114 86
+P 4av90m1,11paw8l,ay5a66,2egyap,n1bmp,4chna,11lt2,5oek,168v,4h8,oh,1a
+U n8ctgxs0u,0,0,1gyr,8yt,417,jl,60,k,4,0
+
+p188/r40 4450000000000 118 86
+P 1wppe0n1,ila1gog,59eu0eo,1bctubm,chzsiz,2skklz,oi3nj,4mwkj,10xs2,5c0x,11s0,36o,jg
+U qe34kqqol,0,0,10h9,627,2qj,cz,3x,d,3,0
+
+p188/r41 6300000000000 118 86
+P 1wppe0n1,ila1gog,59eu0eo,1bctubm,chzsiz,2skklz,oi3nj,4mwkj,10xs2,5c0x,11s0,36o,jg
+U qe34kqqol,0,0,10h9,627,2qj,cz,3x,d,3,0
+
+p188/r42 7200000000000 114
+P 4lh59c4,18x3j5k,da1ad7,3avrs3,wz6ng,79cv4,1vfqk,cff5,2xt3,eoz,34d,8z,1o
+
+p189/r40 6950000000000 118 86
+P 1ep9pltr,dxgjj4y,3y3r9wk,zvgyz1,9gesqb,24lbiu,iigm1,3iypi,rjch,40vs,rc4,2d6,dc
+U qe34kqqol,0,0,10h9,627,2qj,cz,3x,d,3,0
+
+p189/r41 10500000000000 118 86
+P 1ep9pltr,dxgjj4y,3y3r9wk,zvgyz1,9gesqb,24lbiu,iigm1,3iypi,rjch,40vs,rc4,2d6,dc
+U qe34kqqol,0,0,10h9,627,2qj,cz,3x,d,3,0
+
+p189/r42 12600000000000 114 98
+P 3eapzdd,wb4563,9irg4g,2bexeh,n4xqr,4zjsg,1aqhy,8e8a,21b0,9t0,272,5y,18
+U 27s9u769hfcw,0,0,3dcfhx,mtroy,9re2q,1eu6w,evvr,1h10,awb,im
+
+p190/r40 10600000000000 119 90
+P 22cbrxbr,jzk87e6,5mmdwoq,1ea6qpq,d7jwa1,2xcwe4,pk3r2,4sbs4,1203j,5f7l,12bg,36o,jg
+U bqt2ymw5hv,0,0,f8j5,2y3k,182g,6lf,1wt,70,1g,2
+
+p191/r40 15700000000000 119 86
+P 1ixd6g4i,ezk8vl9,483guar,123pcgb,9zpke8,288dha,jarnx,3n1yg,sb1x,438y,rpg,2d6,dc
+U txf26fthf,0,0,o7w,4gr,1v6,9m,2t,a,2,0
+
+p191/r41 30200000000000 119 86
+P 1ixd6g4i,ezk8vl9,483guar,123pcgb,9zpke8,288dha,jarnx,3n1yg,sb1x,438y,rpg,2d6,dc
+U txf26fthf,0,0,o7w,4gr,1v6,9m,2t,a,2,0
+
+p192/r40 24000000000000 116 90
+P 4zvrpdh,1ccq593,dg2evm,3c4l9e,v4r0c,6wbbb,1n9sk,b4oc,2ef1,cg1,2d2,78,16
+U dr6xooo3i7,0,0,96tv,1qyg,q85,3v6,14b,42,u,1
+
+p194/r41 119000000000000 125 98
+P 15wrre6ep,bjrpprpa,38k79bts,trugtzj,7qfj2pj,1s8dio1,f71vwk,31hv4y,mwkl9,3pskz,nego,2oev,c2d,mo
+U 35q51hiwqry8,0,0,11z1h6,75itz,31hvm,fvh7,4lvt,gi8,3dp,5m
+
+p195/r41 166000000000000 117 94
+P 49x9pz3,14bevw5,bknn97,2s998k,r34nq,5rcyg,1gfof,9axe,26e7,af3,286,62,16
+U 7tndk7zx074,0,0,1irmm,ant6,4cjs,n8j,6md,o1,4y,8
+
+p196/r41 243000000000000 129 90
+P a2z1l14o9,2reb5eion,rpsltjhx,712jme3g,1tdzauwp,eyrfoh4,3is8137,p5lb0e,58h1be,uahdd,59u8l,licn,2ohg,4zx
+U irzycthhpe,0,0,38ne,llq,96t,1ba,dq,1c,a,0
+
+p198/r42 1150000000000000 130 94
+P ca7oyv0h1,3bxwn9p8l,yr0hzjj6,8r12gtwz,2cytfk9o,ja2hk5b,4rzuky8,xq62u8,7hhn51,16ni4k,81kp6,wekp,4fr5,8nv
+U 9jri0yxb1rs,0,0,tp5r,5r97,2ate,cgd,3j5,cz,2o,4
+
+p199/r42 1750000000000000 135 98
+P 7sv5wnab87,23o1pr7ulv,llsj51y9w,5dl9omwe6,1fjx3g5js,bjoarudf,2u0ech01,jrjtkj1,4cjdms7,ojo7ic,4kv5vl,ibbbg,2gwon,4rzj,0,0,0,0,0,0,0,0,0,0
+U 4i8qq3sc8tq8,0,0,bxem6,297o8,y82w,4z2d,1fi8,560,11w,1p
+
+p200/r42 2560000000000000 139 94
+P 2ll6ujj8zyk,pg62a0dxtr,7amakt2zva,1typ9vxvak,hkranbjo2,3z7ebregj,yzgak2ow,6udpaqvw,1hplqt0m,8hkmnyt,1kbdqgr,6aacba,u2hkl,1ldqi,0,0,0,0,0,0,0,0,0,0
+U b83ukwmsn08,0,0,i07x,3fmn,1dj6,7c5,22y,7j,1k,2
+
+p201/r42 3800000000000000 127 94
+P ldgnimeg,5pxcdw2v,1mirouyh,eggj6bs,3tzcese,un9sk7,7hjrfn,1fqs6m,bc04b,1rc0x,brkf,1aka,692,c0,0,0,0,0,0,0,0,0,0,0
+U bwapha9awqw,0,0,g7zd,30nx,19vy,6kq,1w2,6r,1d,2
+
+p202/r42 5500000000000000 148 94
+P k121uwyms9g5,5erclbhwuuz8,1jjp49nojoo9,dujx2kl328f,3o7980qp5mf,to3prf5i2d,77p6ik6mfr,1ec20j7voe,ax84qmlcd,1pisn7v12,bae84m4o,18w49lon,5xt92nr,b8yj8a,0,0,0,0,0,0,0,0,0,0
+U j4sg9botcug,0,0,6vk8,12nj,d7e,1kl,d3,h
+
+p202/r43 10800000000000000 136 94
+P 6gxx6c0i6v,1pqx1cf3cq,hv7j3uouw,4ef6wagur,16ogn25um,9g1jzya8,2cf0fcz9,g2xsvuv,3l8y29f,jsnxod,3rx8c9,ep9iy,21kjm,3zlo
+U j4sg9boti3s,0,0,6vk8,12nj,d7e,1kl,d3,h
+
+p203/r42 8100000000000000 132 94
+P a9sjg9kbn,2qb63tzwi,rt4zzlwm,6thhbowp,1ssoxul7,e9t625e,3gzf9yt,nrtem9,56n30o,som1n,5b13n,ks8j,2s0s,5ak,0,0,0,0,0,0,0,0,0,0
+U m1qdyj89p4g,0,0,4ln4,pqe,8sl,z4,7x,a
+
+p203/r43 16000000000000000 140 94
+P 2alb9cakjtg,naonggg9ty,6hffedodeg,1prr6e0kky,fye41f597,3vzykkue5,ww3iqlit,776vqrbl,1hlbkwoq,a4t4g2n,1qqsgbz,9jmuvh,17qyw6,4g6k7,ajqu,0,0,0,0,0
+U m1qdyj884yo,0,0,4ln4,pqe,8sl,z4,7x,a
+
+p204/r42 12000000000000000 141 102
+P 31r5lwtrj7y,tg3cmw7b8o,8cuqamqhf2,22gb3lkhjj,jnd1ewodm,4dfkc5029,123m26wow,7bexpxnf,1kwn1508,8tcro5a,1lzd7v1,6c8bta,u2d50,1kipl,0
+U 4gdoci8me49og,0,0,t9cb3,4i3e1,1jml3,6huh,1hyo,1xq
+
+p204/r43 24000000000000000 141 102
+P 39kw7g7v86e,wud40xiwwc,91ekmk8lr9,2d2fii1rf2,lptf25ke9,588bh7x7y,17qlfvisy,9geg8d1g,1xo18x1k,cztlacr,27jwrpv,bwteir,1hk9pp,5cn0z,bvwi,0,0,0
+U 4gdoci8mbzpq8,0,0,t9cb3,4i3e1,1jml3,6huh,1hyo,1xq
+
+p205/r42 17500000000000000 129 90
+P ouo3ssew,6m22qlju,1uc4eivq,gcla152,48c7fqn,xu36su,81ed4x,1jmakp,btd55,1u1so,bwc0,1aum,64m,bf,0,0,0,0,0,0,0,0,0,0
+U 1mjdy07ddzx,0,0,67k,y6,bq,1a,a,0
+
+p205/r43 35500000000000000 133 90
+P chioqi9gw,3i2y7otcg,yv92tgum,95s737gn,2ck7a8gk,kfhwog4,4rd4gc9,11396y4,7lk0zc,1eyd5p,8ntao,1aic6,5sfc,kpo,18g,0,0,0,0
+U 1ku69dl8nxe,0,0,6bs,sw,bg,17,b,0
+
+p206/r43 52500000000000000 129 90
+P k17kxnq8,5k3b2o2k,1isde154,e7ivozr,3lwovbx,uz0hpi,75nfna,1j254g,b700d,225c5,chw1,1u8z,84v,sq,1n,0,0,0,0,0,0,0,0,0
+U 1nu674w1hfp,0,0,5ji,u9,af,17,a,0
+
+p206/r44 105000000000000000 133 90
+P a5xd7uzb4,2wafwxko7,t1zjj38x,7rmeukq5,20ny9hk2,hycngse,4a4yg4r,ybezgw,7bhd33,1en9uj,9a6k6,1f0qa,7igb,q4x,2p4,0,0,0,0
+U 1nu674w1hff,0,0,5ji,u9,af,17,a,0
+
+p207/r43 78500000000000000 134 98
+P de1o20vov,3qcuqdhxs,110b9rsrs,9mnja7iz,2gfzolum,l4hly7o,4w626h0,11lnomb,7nbt3m,1eeyt7,8hbmb,18kv3,5fka,iy3,115,0,0,0,0
+U c80e77iuvjeo,0,0,150yi,4wcn,21qy,7oh,20b,2m
+
+p207/r44 157000000000000000 130 98
+P yqf53g2n,9x4o22m7,2s4yijq8,qwfgg5q,715esnr,1quoz6h,f267ck,3d6sdr,py2ht,505pj,x5s1,52x5,r5i,2mt,a1,0,0,0,0,0,0,0,0,0
+U c80e77iuts74,0,0,150yi,4wcn,21qy,7oh,20b,2m
+
+p208/r43 117500000000000000 138 90
+P 4k3kzrsxrs,19y4nzmgyg,cs8nbl57v,3cc7lz863,uy9cr2rv,7fa6mid1,1qfnjryv,ddnhe1g,2qu1izr,i5euum,32unpv,g797s,1zf4a,6xke,d5x,0,0,0
+U 1yl0zlfkolg,0,0,3bg,hu,66,p,6,0
+
+p208/r44 235000000000000000 130 90
+P or4233n0,70lb9tin,1xxrjthp,ilmatam,4sppojf,16gce2r,a16rex,280txw,gvcuy,38c4t,kz7o,37bw,gjc,1m3,5p,0,0,0,0,0,0,0,0
+U 1yl0zlfko5g,0,0,3bg,hu,66,p,6,0
+
+p209/r43 175000000000000000 151 90
+P kb6mn3rha0mr,5lswq58lmnlu,1jhfk1i3pe27,ea3196pf43f,3mwic9fia4a,uvkch2f2ew,750473w8p9,1i27045zap,az1rac1o5,1z48aw4zm,bx75ruxb,1pgpdse9,7ei5vv8,pcloqv,19pbvp,0,0,0,0,0,0,0
+U 20wss6qaery,0,0,3g3,el,65,n,6,0
+
+p209/r44 370000000000000000 135 94
+P gohjrqdk8,4qo6jcj7s,1biczb27p,cp9xopto,3aio206e,t9peaew,6xw7po7,1jkizf8,bqj0y5,29770s,enacj,28vws,bl1r,1529,402,0,0,0,0,0,0,0,0,0
+U w3q0ajnkea8,0,0,1c8p,71j,2fy,ag,2h,3
+
+p210/r44 551000000000000000 131 102
+P qteali9x,7k0zhmtq,22xpxasu,jt9ck3d,52vixo0,18oscrl,ahhdln,2b63ao,hdovb,3ba9s,l9mz,38l6,ggg,1lv,5j,0,0,0,0,0,0,0,0,0
+U 7b84nqk3kx9ts,0,0,6a50b,xa2g,bklt,1a1s,akg,db
+
+p210/r45 1102000000000000000 127 98
+P 1uc7hgiy,ivd93bt,5c7gocz,1fb9a88,dls33w,3cfs5b,tihcq,6hsrm,1fwoq,9qv7,1wn3,a0v,1no,5a,p,0,0,0,0,0,0,0,0,0
+U aaq29br01i4g,0,0,qrgp,5ivg,244l,bnd,32v,bf,28,3
+
+p211/r44 820000000000000000 136 98
+P hvaq6fxup,52ea0d5p3,1efl1w778,de8hanki,3fz5bnik,ue38kmr,74tok4p,1kna3m6,bsvpfy,28yjtv,ebg8w,26gi4,av9k,12dp,3h0,0
+U axlzvqg67ke8,0,0,qqnm,5d42,220q,aww,2zf,b9,26,3
+
+p211/r45 1640000000000000000 128 102
+P 2v2znkll,taz9yt1,8eiw9hi,28rgdkp,lrjkib,5cdalg,1c6d9w,ajuk0,2evrj,g5k3,3amw,h0d,2zr,98,1c,0,0,0,0,0,0,0,0,0
+U 7h6jo77uuve9q,0,0,5p0a6,tjeh,aaqz,175d,a6j,cs
+
+p212/r44 1220000000000000000 136 102
+P cudfrw7ad,3lmaj7myn,zgq3xbne,9brq9f2s,2dfa8o06,kqwki2w,4tojts8,120jo9a,7ur91p,1hkj21,9e8kv,1fbf5,7171,ow3,27g,0,0
+U 5dptxtatr1o8w,0,0,77qjo,1goow,k7m9,31pd,t1a,2y2,kl,v
+
+p212/r45 2440000000000000000 128 94
+P 202vqkco,ke7pzia,5qo93tq,1iugw6h,egsfgs,3j7ly9,v0ccw,6rtsy,1hv06,a11c,1ybg,a65,1od,5a,p,0,0,0,0,0,0,0,0,0
+U 17ouzeryig74,0,0,j1x,2rf,yq,3s,v,1
+
+p213/r44 1820000000000000000 136 94
+P 9jz5tg4hl,2oyv2eb95,qor1lfuk,71ce9mtp,1snpdd87,fpqr0z4,3nhp1cr,sqph6l,5wnqu7,145npn,6yibl,11u5c,52f7,hvh,1ic,0,0,0,0,0,0,0,0,0
+U 18nde2nehtog,0,0,h8j,2g8,ux,3j,u,1
+
+p213/r45 3640000000000000000 136 94
+P atsvb7qxq,332dp6kxh,vi7dube7,8euyxiun,28a6bdv6,jqibspd,4twlyae,12954lt,8h45gq,1l9b9s,b5s17,1mlq1,9msv,ump,3yu,0,0,0
+U 18nde2nehtls,0,0,h8j,2g8,ux,3j,u,1
+
+p214/r45 5460000000000000000 129 94
+P 262emcub,m028c6x,65d6a0i,1mim1nx,fb6yw1,3q2va7,wdzan,71nxz,1jf95,aaje,1z4l,aal,1nt,5a,o,0,0,0,0,0,0,0,0,0
+U 1a5sszmmhnfk,0,0,i52,1zx,ux,36,v,1
+
+p214/r46 10920000000000000000 129 98
+P 2fl9leh4,ojf6mto,75yxhj5,1vq6z61,ion6dq,4hl0ty,15sr55,8vvk9,24ltf,dnm3,2z7k,ege,2t6,7w,1c,0,0,0,0,0,0,0,0,0
+U e8p09edb6lmo,0,0,9uje,1yol,r66,41d,12i,3v,r,1
