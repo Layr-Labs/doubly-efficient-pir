@@ -78,15 +78,6 @@ then exports the reviewed result from its immutable dossier. It uses one
 All six resource claims must be accepted together. Only the `pir-score` artifact
 is selected for Yukon scoring.
 
-`probe_growth` is the existing Yukon track's immutable objective identifier;
-under `pir-server-work-v1` it scores total server work U. Keep that identifier
-when updating the evaluator on the imported track. To adopt the new scoring
-policy, use a full **Update evaluator** with scores recalculated.
-**Replay from a submission** requires unchanged scoring and validity policies,
-so it cannot activate this policy change. To check one candidate before the
-migration, use an isolated verifier review under the new contract; that check
-does not update the candidate's official Yukon score.
-
 The reviewer setting is `gpt-6-astra`, high effort, one request with a
 20-minute limit. Hosted review requires organizer credentials and incurs model
 costs.
