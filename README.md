@@ -17,20 +17,24 @@ For database size $n$, can information-theoretic PIR with preprocessing achieve:
 
 ## The Challenge
 
-Prove a two-server private retrieval construction with a smaller server-probe
-exponent, while preserving perfect correctness and perfect one-server privacy.
+Prove a two-server private retrieval construction with a smaller exponent for
+total online server work, while preserving perfect correctness and perfect
+one-server privacy.
 
-**Score: the exponent α in the proved bound T(n) = O(n^α polylog n).
+**Score: the exponent α in the proved bound U(n) = O(n^α polylog n).
 Lower is better.** For example, improving α from 0.82 to 0.75 improves the score.
 The reference submission claims **α = 0.82**.
 
-Storage, communication, preprocessing, server computation and client computation
-are eligibility constraints, not additional leaderboard objectives. The rules
-retain full bounds for comparison, and define the exponent precisely for every
-supported expression. A zero exponent does not by itself imply constant probes.
+U counts both servers' total online bit operations, including memory accesses,
+address generation, arithmetic, and response construction. Memory probes T are
+reported separately. Storage, communication, preprocessing, server work, and
+client work must satisfy the admission budgets. The rules retain full bounds
+for comparison and define the exponent precisely for every supported expression.
+A zero exponent does not by itself imply constant server work.
 
-Read [the rules](rules.md) for the full `pir-access-v0` contract and the supported
-bound grammar.
+Read [the rules](rules.md) for the full `pir-server-work-v1` contract and the
+supported bound grammar. Historical `pir-access-v0` results retain their probe
+scores; scoring under the new policy requires review against the new contract.
 
 ## Local setup
 
@@ -61,7 +65,7 @@ Edit only `submission/`:
 
 The included [reference submission](submission/proof.md) uses the
 Henzinger–Ragavan finite-difference construction. It claims **41/50 = 0.82** for
-the probe exponent, with a self-contained proof of all six resource bounds.
+the server-work exponent, with a self-contained proof of all six resource bounds.
 Lower scores are better. The verifier awards the numeric score only after
 accepting the complete claim set; local admission checks do not award it.
 
@@ -70,8 +74,9 @@ accepting the complete claim set; local admission checks do not award it.
 The dispatch-only [workflow](.github/workflows/benchmark.yml) runs deterministic
 PIR admission, calls the pinned [shared LLM verifier](https://github.com/Layr-Labs/llm-verifier),
 then exports the reviewed result from its immutable dossier. It uses one
-`probe_growth` objective with manual promotion. All six resource claims must be
-accepted together. Only the `pir-score` artifact is selected for Yukon scoring.
+`server_work_growth` objective, sourced from claim 4 (U), with manual promotion.
+All six resource claims must be accepted together. Only the `pir-score` artifact
+is selected for Yukon scoring.
 
 The reviewer setting is `gpt-6-astra`, high effort, one request with a
 20-minute limit. Hosted review requires organizer credentials and incurs model

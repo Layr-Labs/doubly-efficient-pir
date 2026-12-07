@@ -1,18 +1,18 @@
-# PIR: proved private retrieval with fewer memory probes
+# PIR: proved private retrieval with less server work
 
-> **Rules version:** `pir-access-v0`.
+> **Rules version:** `pir-server-work-v1`.
 
 ## Problem and goal
 
 Let $n\ge 2$ be the number of **bits** in a static database $DB\in\{0,1\}^n$. A client holds a secret index $i\in[n]$ and wishes to recover $DB[i]$ from two non-colluding servers. A server must not learn which index was requested. The client is stateless between requests, and the scheme may preprocess the database once before receiving any client query.
 
-The research objective is to minimize the total number of **server data-memory bit probes** per retrieval while preserving perfect correctness, information-theoretic one-server privacy, and quasilinear storage. For a proved upper bound $T(n)=O(B_T(n))$, the primary numeric score is its polynomial growth index
+The research objective is to minimize **total online server work**, summed across both servers per retrieval, while preserving perfect correctness, information-theoretic one-server privacy, and quasilinear storage. Work includes memory accesses and all other computation under the bit-operation model below. For a proved upper bound $U(n)=O(B_U(n))$, the primary numeric score is its polynomial growth index
 
 $$
- k(B_T)=\limsup_{n\to\infty}\frac{\log_2\max\{2,B_T(n)\}}{\log_2 n}.
+ k(B_U)=\limsup_{n\to\infty}\frac{\log_2\max\{2,B_U(n)\}}{\log_2 n}.
 $$
 
-**Lower is better.** A bound of $O(n^{3/4}\log^2n)$ scores $3/4$; a bound of $O(n^{0.82})$ scores $41/50$; both $O(\log^3n)$ and $O(1)$ score $0$. **A score of zero does not establish constant-factor private reads.** The stronger ultimate target is a proved $T(n)=O(1)$ under this contract. This is a bit-probe target; comparison against a physical RAM lookup needs a separately specified word-access model.
+**Lower is better.** A server-work bound of $O(n^{3/4}\log^2n)$ scores $3/4$; a bound of $O(n^{0.82})$ scores $41/50$; both $O(\log^3n)$ and $O(1)$ score $0$. **A score of zero does not establish constant total server work.** The long-term target is subpolynomial total online server work. Data-memory bit probes $T(n)$ remain a separately reported resource, and a proved $T(n)=O(1)$ remains a separate milestone. This contract retains bit-operation accounting; comparison against a physical RAM lookup needs a separately specified word-access model.
 
 The challenge is about **new mathematical constructions and proved guarantees**, not fitted exponents from experiments. An improved implementation with the same proven asymptotic bound does not improve the primary score.
 
@@ -46,7 +46,7 @@ These techniques are **examples, not restrictions**. Solvers may replace polynom
 
 ### Remaining research questions
 
-The leading question in this track is whether **two-server, one-private PIR with quasilinear storage** admits a smaller online probe exponent $k$. A long-term goal is subpolynomial and ultimately constant data-memory probes. Candidate constructions must account for communication, preprocessing, and all non-probe online computation rather than silently shifting the cost elsewhere. Lower bounds, impossibility arguments, and explorations of other models are valuable research but are not scored as improved constructions in this track.
+The leading question in this track is whether **two-server, one-private PIR with quasilinear storage** admits a smaller exponent $k$ for total online server work. A long-term goal is subpolynomial total work, with constant data-memory probes tracked separately. Candidate constructions must account jointly for memory accesses, all other online computation, communication, and preprocessing. Lower bounds, impossibility arguments, and explorations of other models are valuable research but are not scored as improved constructions in this track.
 
 ## The formal protocol
 
@@ -83,19 +83,19 @@ The view includes server-local setup state and randomness, the received query, a
 
 All quantities are worst case over $DB$ and $i$ and must hold jointly for the same protocol and the same choice of parameters. Randomized bounds need a specified maximum over execution branches or a separately declared expected-value guarantee; **the primary launch track uses worst-case bounds** so that a rare branch cannot incur unbounded work. State which guarantees are deterministic and which are probabilistic.
 
-The primary model measures **bit probes** into all persistent, preprocessed, server-side data. A probe returns or writes one bit at an addressed location; reading a $w$-bit word costs $w$ bit probes. An algorithm cannot relabel a block as one free probe. Count repeated reads and writes each time. Registers and transient computation are not persistent database storage; they are charged in online work and memory, and cannot act as an uncounted precomputed database. Caches do not make a logical probe free. If a server reads the original $DB$ after preprocessing, those reads also count.
+The primary measure $U(n)$ counts **total online server computation** using bit operations on uniform Boolean circuits/RAM algorithms. This retains the bit-operation accounting used for $U$ in `pir-access-v0`. Boolean operations on individual bits have unit cost; operations on multi-bit values must be implemented and charged at their bit cost. A RAM algorithm uses explicit binary addresses and must analyze memory indexing and address-size costs. Charge query processing, public parameter and address generation, counters, arithmetic, randomness generation, decoding, every memory read and write (including transient memory), and response construction. The total includes the operations that perform all $T(n)$ probes, not only the computation between probes. Preprocessing is charged separately to $P(n)$. No unit-cost arbitrary-precision arithmetic, unconstrained lookup oracle, external service, free advice, or free offline work is permitted.
 
-To prevent hiding computation in address arithmetic, additionally charge **online computation** in bit operations on uniform Boolean circuits/RAM algorithms. Generating an address, maintaining counters, performing arithmetic, decoding data, and forming responses are not free. A claimed $U(n)$ bound must include these operations and be compatible with the $T(n)$ bit-probe bound. Memory indexing and address-size costs must be explicitly analyzed. No unit-cost arbitrary-precision arithmetic, unconstrained lookup oracle, external service, free advice, or free offline work is permitted.
+The secondary resource $T(n)$ measures **bit probes** into all persistent, preprocessed, server-side data. A probe returns or writes one bit at an addressed location; reading a $w$-bit word costs $w$ bit probes. An algorithm cannot relabel a block as one free probe. Count repeated reads and writes each time. Registers and transient computation are not persistent database storage; they are charged in online work and memory, and cannot act as an uncounted precomputed database. Caches do not make a logical probe free. If a server reads the original $DB$ after preprocessing, those reads also count. Prove $T$ and $U$ jointly for the same execution.
 
 Declare all of the following:
 
 | Symbol | Resource | Accounting rule |
 |---|---|---|
 | $S(n)$ | Server storage | $\max_j \lvert D'_j \rvert$ bits, including persistent metadata, keys, and auxiliary state; also report $\lvert D'_1 \rvert + \lvert D'_2 \rvert$ |
-| $T(n)$ | Server probes (**scored**) | Total bit probes made by both servers to preprocessed and other database-dependent memory per query |
+| $T(n)$ | Server probes (secondary) | Total bit probes made by both servers to preprocessed and other database-dependent memory per query |
 | $C(n)$ | Communication | Total bits sent in $q_1,q_2,a_1,a_2$, including headers and any setup information sent per query |
 | $P(n)$ | Preprocessing | Total bit operations for both servers' setup, including generating every persistent table and parameter |
-| $U(n)$ | Online server computation | Sum of both servers' bit operations per query, including addressing and response generation |
+| $U(n)$ | Total online server work (**scored**) | Sum of both servers' bit operations per query, including all memory accesses, addressing, arithmetic, and response generation |
 | $L(n)$ | Client computation | Client query generation, local work, and reconstruction, in bit operations; mandatory disclosure, initially unscored |
 
 **Admission budgets:** $S(n)=O(n\log^2 n)$ per server; $C(n)=O(n^{0.9}\mathrm{polylog}n)$; $U(n)=O(n^{0.9}\mathrm{polylog}n)$; $P(n)=O(n^3\mathrm{polylog}n)$; $L(n)=O(n^{0.9}\mathrm{polylog}n)$. These fixed exponent caps are challenge requirements, **not claims from any reference paper**. Big-O factors may not be used to disguise an unbounded exponent. If they exclude promising constructions, create a separately versioned track instead of weakening the running policy silently.
@@ -106,7 +106,7 @@ These budgets concern **asymptotic guarantees**. In particular, an $O(n\log^2n)$
 
 Participants edit only `submission/`. Require a `submission/submission.json` containing **six** scored-construction claims in this fixed order: $T,S,C,P,U,L$, each with a full mathematical statement, an exact rational growth index, and paths to supporting evidence. To preserve the shared llm-verifier manifest schema, machine-readable bounds live in `submission/bounds.json`, referenced as evidence by every claim alongside `proof.md`. The six bounds are ordered identically to the claims. The validity and scoring policy must bind **all six claims atomically** to the same scheme and parameters.
 
-The primary score is derived from **claim 0 ($T$)** *only after* correctness, one-server privacy, resource admissibility, and every declared full bound have been accepted. The verifier must not trust a solver-provided numeric score or infer one from narrative text. A submitted expression is a claimed bound, not executable mathematics; its equivalence to the prose and proof is a review obligation.
+The primary score is derived from **claim 4 ($U$, using zero-based claim indices)** *only after* correctness, one-server privacy, resource admissibility, and every declared full bound have been accepted. Claim 0 continues to describe $T$ and its separate constant-probe milestone. The verifier must not trust a solver-provided numeric score or infer one from narrative text. A submitted expression is a claimed bound, not executable mathematics; its equivalence to the prose and proof is a review obligation.
 
 For an eventually positive asymptotic upper envelope $B(n)$, define
 
@@ -114,7 +114,7 @@ $$
  k(B)=\limsup_{n\to\infty}\frac{\log_2\max\{2,B(n)\}}{\log_2 n}.
 $$
 
-Use the same index for other claims **for display and consistency checking**, but only $k(B_T)$ is the scalar scored objective. Store fractions exactly as canonical numerator/denominator strings. No finite-range regression or estimate counts as a proof of $k$.
+Use the same index for other claims **for display and consistency checking**, but only $k(B_U)$ is the scalar scored objective. Store fractions exactly as canonical numerator/denominator strings. No finite-range regression or estimate counts as a proof of $k$.
 
 Examples:
 
@@ -128,7 +128,7 @@ Examples:
 | $O(n^{3/2})$ | $3/2$ |
 | $O(2^{\sqrt{\log n}})$ | $0$ |
 
-**Important:** The exponent is an index of the **proved upper envelope**, not proof that the algorithm's exact complexity is $\Theta(n^k)$. Retain full expressions for ties: $O(n^{1/2})$ is a stronger claimed bound than $O(n^{1/2}\log^3 n)$ even though both score $1/2$. A score of zero can encompass $O(1)$, polylogarithmic, and even some larger subpolynomial guarantees; record a separate `constant_probes_proved` milestone only if an explicit absolute constant bound is established.
+**Important:** The exponent is an index of the **proved upper envelope**, not proof that the algorithm's exact complexity is $\Theta(n^k)$. Retain full expressions for ties: $O(n^{1/2})$ is a stronger claimed bound than $O(n^{1/2}\log^3 n)$ even though both score $1/2$. A score of zero can encompass $O(1)$, polylogarithmic, and even some larger subpolynomial guarantees. The separate `constant_probes_proved` milestone requires an explicit absolute constant bound on $T$, independently of the score for $U$.
 
 The structured-bound grammar below uses the polynomial PIR growth index. DCP's double-logarithmic growth index is inappropriate here. Support exact rational powers of $n$ and $\log_2n$, products, quotients, and a deliberately specified subclass of sums. Unsupported expressions are format rejections, not opportunities to guess a nearby supported bound. For $n^{o(1)}$ or other limits not representable in the initial structured grammar, record the full theorem as research evidence and do not issue a numerical score until a rigorously equivalent supported representation/policy exists. Never force a stronger $O(n^k)$ claim merely to fit the grammar.
 
@@ -151,9 +151,11 @@ Retain rejected and unscored research submissions without treating them as membe
 
 ## Leaderboard and comparison
 
-The primary leaderboard minimizes $k(B_T)$. Also expose the jointly reviewed full expressions for $S,T,C,P,U,L$, exact hypotheses, selected algorithm parameters, proof artifacts, publication references, and verifier provenance. Two entries with the same $k$ are **not** mathematically equivalent. Maintain a separate multi-resource frontier where the structured comparator supports exact asymptotic comparisons under the same resource model and security definition. Do not compare results from other server counts, collusion thresholds, computational-security schemes, offline/online PIR, interactive servers, or different cell-probe conventions as if they were from this track.
+The primary leaderboard minimizes $k(B_U)$ under the `server_work_growth` objective. Also expose the jointly reviewed full expressions for $S,T,C,P,U,L$, exact hypotheses, selected algorithm parameters, proof artifacts, publication references, and verifier provenance. Two entries with the same $k$ are **not** mathematically equivalent. Maintain a separate multi-resource frontier where the structured comparator supports exact asymptotic comparisons under the same resource model and security definition. Do not compare results from other server counts, collusion thresholds, computational-security schemes, offline/online PIR, interactive servers, or different cell-probe conventions as if they were from this track.
 
 A reference paper's claimed exponent is **context**, not a pre-approved baseline score. The initial submission must itself be reviewed under the same rules and must satisfy the chosen resource caps. Promotion of accepted results is manual, and changes to challenge semantics require a new policy version with preservation of historical acceptance records.
+
+`pir-server-work-v1` replaces the `pir-access-v0` probe objective with total server work. The six resource definitions, claim order, `pir-bounds-v0` grammar, admission caps, and constant-probe milestone are retained. Historical `probe_growth` scores and dossiers remain attached to their original policy; they must not be relabeled as server-work scores. A score under the new policy requires review and export against the new protected contract.
 
 ## Submission interface and local validation
 
@@ -180,7 +182,7 @@ A local format check must not invoke a paid review unexpectedly. `benchmark.json
 
 ## Open problems and non-scored research
 
-Under the fixed two-server, information-theoretic, noninteractive preprocessing model, important research directions include smaller probe exponents at near-linear storage, lower bounds ruling out particular storage–probe regimes, near-matching communication and online work, and stronger constant-probe guarantees. The challenge explicitly permits entirely different algebraic or combinatorial data structures. A proof of impossibility should be retained as a research contribution even though it has no algorithmic $k$ to minimize.
+Under the fixed two-server, information-theoretic, noninteractive preprocessing model, important research directions include smaller total server-work exponents at near-linear storage, lower bounds ruling out particular storage–work or storage–probe regimes, near-matching communication and online work, and stronger constant-probe guarantees. The challenge explicitly permits entirely different algebraic or combinatorial data structures. A proof of impossibility should be retained as a research contribution even though it has no algorithmic $k$ to minimize.
 
 ## References
 
@@ -240,10 +242,10 @@ For research outside the scored grammar or budgets, use
 in the shared manifest. Explain the exact scope and limitations in `proof.md`.
 Such work can be reviewed but cannot produce a numeric score or a constant-probe
 milestone. The included finite-difference reference is a scored-construction candidate with
-probe index 41/50 and a self-contained proof of all six bounds. A numeric score
+server-work index 41/50 and a self-contained proof of all six bounds. A numeric score
 requires acceptance of that complete claim set by the configured verifier.
 
-The first version is proof-only: `experiments` must be empty and `checks` absent
+This version is proof-only: `experiments` must be empty and `checks` absent
 or empty. Finite experiments never establish the universal theorem. The selected
 reviewer is `gpt-6-astra` at high effort, following the local DCP configuration;
 this is an organizer setting, not evidence of reviewer qualification.
@@ -259,7 +261,7 @@ artifact channel; candidate-supplied dossiers are never acceptable.
 
 `complexity-tab.json` is local display metadata, not an assertion that Yukon
 supports a custom complexity-tab import API. Multi-resource comparisons are
-available through the local pair comparator; only the probe index is a hosted
+available through the local pair comparator; only the server-work index is a hosted
 objective in this version.
 
-Version 0 requires self-contained submitted evidence; nonempty `prior_results` selectors are rejected. Literature citations remain permitted under the shared evidence policy.
+This version requires self-contained submitted evidence; nonempty `prior_results` selectors are rejected. Literature citations remain permitted under the shared evidence policy.

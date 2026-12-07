@@ -4,20 +4,20 @@
   "tracks": [
     {
       "name": "main",
-      "description": "Two-server information-theoretic PIR: minimize the proved server bit-probe growth index with jointly bounded resources.",
+      "description": "Two-server information-theoretic PIR: minimize the proved total online server bit-work growth index with jointly bounded resources.",
       "category": "math",
       "mode": "pareto",
       "promotionMode": "manual",
       "direction": "-",
       "objectives": [
         {
-          "name": "probe_growth",
+          "name": "server_work_growth",
           "direction": "-"
         }
       ],
       "paretoPolicies": {
         "scoring": {
-          "version": "pir-access-v0"
+          "version": "pir-server-work-v1"
         },
         "validity": {
           "version": "pir-joint-bounds-v0"

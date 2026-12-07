@@ -131,10 +131,12 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(receipt['resources']['T']['growth_index'],encoded(Fraction(3,4)))
 
     def test_claim_score_tampering(self):
-        files=fixture_files(); m=json.loads(files['submission.json'])
-        m['claims'][0]['score']=encoded(Fraction(0)); files['submission.json']=json.dumps(m)
-        with self.assertRaisesRegex(VerifierError,'index_mismatch_T'):
-            check(files)
+        for resource in ('T','U'):
+            files=fixture_files(); m=json.loads(files['submission.json'])
+            m['claims'][RESOURCES.index(resource)]['score']=encoded(Fraction(0))
+            files['submission.json']=json.dumps(m)
+            with self.subTest(resource=resource), self.assertRaisesRegex(VerifierError,'index_mismatch_' + resource):
+                check(files)
 
     def test_caps_use_full_envelope(self):
         for resource,bound,score,error in (
@@ -201,12 +203,45 @@ class ExportTests(unittest.TestCase):
     def test_atomic_export_preserves_all_six_resources(self):
         result=projection(dossier())
         self.assertTrue(result['valid'])
-        self.assertEqual(result['scores'],[0.75])
+        self.assertEqual(result['scores'],[0.9])
         metadata=result['metrics']['pir']
         self.assertEqual(set(metadata['resources']),set(RESOURCES))
         self.assertFalse(metadata['constant_probes_proved'])
         self.assertEqual(metadata['resources']['T']['growth_index'],encoded(Fraction(3,4)))
+        self.assertEqual(metadata['resources']['U']['growth_index'],encoded(Fraction(9,10)))
         self.assertIn('proof.md',metadata['resources']['L']['evidence'])
+
+    def test_score_tracks_server_work_independently_of_probes(self):
+        for probes,work in ((Fraction(1,2),Fraction(9,10)), (Fraction(3,4),Fraction(17,20))):
+            def change(files):
+                bounds=json.loads(files['bounds.json']); manifest=json.loads(files['submission.json'])
+                for resource,power,log_power in (('T',probes,2),('U',work,7)):
+                    i=RESOURCES.index(resource)
+                    bounds['resources'][i]['bound']={'op':'product','args':[atom('n',power),atom('log',log_power)]}
+                    manifest['claims'][i]['score']=encoded(power)
+                    manifest['claims'][i]['statement']=(
+                        f'INERT FIXTURE ONLY: jointly {resource}(n)=O(n^({power}) log2(n)^({log_power})); not a proof.')
+                files['bounds.json']=json.dumps(bounds); files['submission.json']=json.dumps(manifest)
+            with self.subTest(probes=probes,work=work):
+                result=projection(dossier(change=change))
+                self.assertEqual(result['scores'],[float(work)])
+                self.assertEqual(result['metrics']['pir']['resources']['T']['growth_index'],encoded(probes))
+                self.assertEqual(result['metrics']['pir']['resources']['U']['growth_index'],encoded(work))
+
+    def test_constant_probe_milestone_is_independent_of_work_score(self):
+        def change(files):
+            bounds=json.loads(files['bounds.json']); manifest=json.loads(files['submission.json'])
+            bounds['resources'][0]['bound']={'op':'one'}
+            bounds['constant_probe_bound']=10
+            manifest['claims'][0]['score']=encoded(Fraction(0))
+            manifest['claims'][0]['statement']='INERT FIXTURE ONLY: jointly T(n)<=10; not a proof.'
+            files['bounds.json']=json.dumps(bounds); files['submission.json']=json.dumps(manifest)
+        result=projection(dossier(change=change))
+        self.assertEqual(result['scores'],[0.9])
+        metadata=result['metrics']['pir']
+        self.assertTrue(metadata['constant_probes_proved'])
+        self.assertEqual(metadata['resources']['T']['growth_index'],encoded(Fraction(0)))
+        self.assertEqual(metadata['resources']['U']['growth_index'],encoded(Fraction(9,10)))
 
     def test_unscored_and_rejected_have_no_metrics(self):
         for options in ({'research':True},{'invalid':True}):
@@ -225,11 +260,13 @@ class ExportTests(unittest.TestCase):
             projection(dossier(simulation=True))
 
     def test_export_rechecks_frozen_bounds_even_if_model_accepts(self):
-        def tamper(files):
-            m=json.loads(files['submission.json']); m['claims'][0]['score']=encoded(Fraction(0))
-            files['submission.json']=json.dumps(m)
-        with self.assertRaisesRegex(VerifierError,'index_mismatch_T'):
-            projection(dossier(change=tamper))
+        for resource in ('T','U'):
+            def tamper(files):
+                m=json.loads(files['submission.json'])
+                m['claims'][RESOURCES.index(resource)]['score']=encoded(Fraction(0))
+                files['submission.json']=json.dumps(m)
+            with self.subTest(resource=resource), self.assertRaisesRegex(VerifierError,'index_mismatch_' + resource):
+                projection(dossier(change=tamper))
 
     def test_resealed_changed_statement_rejected(self):
         record=copy.deepcopy(dossier())
@@ -256,6 +293,20 @@ class ExportTests(unittest.TestCase):
             root=Path(temporary).resolve()
             (root/'verifier.json').write_bytes((ROOT/'verifier.json').read_bytes())
             (root/'rules.md').write_text('Different challenge rules.')
+            with self.assertRaisesRegex(VerifierError,'protected_contract'):
+                projection(record,root)
+
+    def test_export_rejects_previous_scoring_contract(self):
+        record=dossier()
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary).resolve()
+            config=json.loads((ROOT/'verifier.json').read_text())
+            config['objectives'][0]['name']='probe_growth'
+            config['objectives'][0]['score_source']['claim']=0
+            config['policies']['scoring']['version']='pir-access-v0'
+            config['supported_policies']['scoring'][0]['selector']['version']='pir-access-v0'
+            (root/'verifier.json').write_text(json.dumps(config))
+            (root/'rules.md').write_bytes((ROOT/'rules.md').read_bytes())
             with self.assertRaisesRegex(VerifierError,'protected_contract'):
                 projection(record,root)
 

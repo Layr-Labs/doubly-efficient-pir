@@ -1,7 +1,7 @@
 {
   "version": "pir-bounds-v0",
   "status": "local-display-metadata",
-  "objective": "probe_growth",
+  "objective": "server_work_growth",
   "claimOrder": [
     "T",
     "S",

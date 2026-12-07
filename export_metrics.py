@@ -42,7 +42,7 @@ def projection(record, root=ROOT):
         if not admission['score_eligible_after_review'] or not data['judgment']['valid']:
             raise VerifierError('pir_unreviewed_or_unscored')
         claims = intake['data']['manifest']['claims']
-        exact = admission['resources']['T']['growth_index']
+        exact = admission['resources']['U']['growth_index']
         if len(data['score_records']) != 1 or data['score_records'][0]['record'] != exact:
             raise VerifierError('pir_reviewed_score_mismatch')
         result['metrics'] = {'pir': {
