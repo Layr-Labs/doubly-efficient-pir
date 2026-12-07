@@ -7,8 +7,9 @@ This baseline uses their homogeneous multilinear encoding and finite-difference
 retrieval idea. It claims no new construction or improvement over that work.
 The complete argument below establishes conservative bounds in this challenge's
 bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed probe envelope is
-$n^{41/50}$, so the numeric growth index is **41/50 = 0.82**. This is an upper
+computational-security communication reduction. The claimed total online server
+work envelope is $n^{41/50}(\log_2 n)^4$, so the numeric growth index is
+**41/50 = 0.82**. This is an upper
 bound index, not a claim of a tight exponent or of accepted verifier status.
 
 ## 1. Public parameters and representations
@@ -257,5 +258,5 @@ The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
 $P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 0 supplies the numeric score
+$\log_2\log_2 n/\log_2 n\to0$. Thus claim 4 ($U$) supplies the numeric score
 $41/50$ if all claims are accepted. No constant-probe milestone is claimed.

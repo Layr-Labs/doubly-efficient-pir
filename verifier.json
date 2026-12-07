@@ -5,12 +5,12 @@
   "review_standard": "pir-joint-bounds-v0",
   "objectives": [
     {
-      "name": "probe_growth",
+      "name": "server_work_growth",
       "direction": "-",
       "unit": "polynomial growth index",
-      "semantics": "k(B_T) = limsup log2(max(2,B_T(n)))/log2(n), from claim 0 only after joint acceptance of correctness, perfect one-server privacy and all six full resource bounds. Zero does not imply constant probes. Apply pir-bounds-v0 grammar and admission caps. Research string claims remain unscored.",
+      "semantics": "k(B_U) = limsup log2(max(2,B_U(n)))/log2(n), from claim 4 only after joint acceptance of correctness, perfect one-server privacy and all six full resource bounds. U counts total online bit operations across both servers, including memory accesses, addressing, arithmetic and response generation. Zero does not imply constant server work. T and its constant-probe milestone remain secondary. Apply pir-bounds-v0 grammar and admission caps. Research string claims remain unscored.",
       "score_source": {
-        "claim": 0
+        "claim": 4
       },
       "score_minimum": {
         "numerator": "0",
@@ -21,7 +21,7 @@
   "allow_unscored": true,
   "policies": {
     "scoring": {
-      "version": "pir-access-v0"
+      "version": "pir-server-work-v1"
     },
     "validity": {
       "version": "pir-joint-bounds-v0"
@@ -31,9 +31,9 @@
     "scoring": [
       {
         "selector": {
-          "version": "pir-access-v0"
+          "version": "pir-server-work-v1"
         },
-        "instructions": "Apply rules.md including the implemented dialect. Return scores:null. Construction claims must be jointly proved as originally written; verify equivalence of every bounds.json AST, full claim statement and exact index. Only claim 0 supplies the scored objective. Research submissions have string claims and no numeric score. No estimate, citation alone, same-index weakening, or simulation establishes a bound."
+        "instructions": "Apply rules.md including the implemented dialect. Return scores:null. Construction claims must be jointly proved as originally written; verify equivalence of every bounds.json AST, full claim statement and exact index. Only claim 4 (U, total online server bit work including all memory accesses and other computation) supplies the scored objective. Claim 0 (T) supplies the secondary probe bound and any constant-probe milestone. Research submissions have string claims and no numeric score. No estimate, citation alone, same-index weakening, or simulation establishes a bound."
       }
     ],
     "validity": [

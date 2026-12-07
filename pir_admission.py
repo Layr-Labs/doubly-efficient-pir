@@ -11,7 +11,7 @@ from llm_verifier.submission import manifest_from
 from complexity_bounds import VERSION, ZERO, encoded, index, normalize, rational
 
 RESOURCES = ('T', 'S', 'C', 'P', 'U', 'L')
-POLICY = 'pir-access-v0'
+POLICY = 'pir-server-work-v1'
 
 
 def inspect_files(files, limits):
