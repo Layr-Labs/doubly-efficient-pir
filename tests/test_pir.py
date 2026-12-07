@@ -18,16 +18,9 @@ from llm_verifier.simulation import ScriptedProvider
 
 from complexity_bounds import normalize, index, compare, encoded, rational
 from pir_admission import admit, inspect_files, RESOURCES
-from pir_policy import DEFAULT_POLICY, scoring_contract, load_selected_config, read_evaluation
 from export_metrics import export, projection
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def evaluation_for(policy):
-    return {'policies': {'scoring': {'version': policy},
-                         'validity': {'version': 'pir-joint-bounds-v0'}},
-            'fields': {'scores': True, 'validity': True}}
 
 
 def atom(op, numerator=1, denominator=1):
@@ -60,13 +53,10 @@ def check(files):
     return inspect_files(records(files),limits)
 
 
-def dossier(*, research=False, invalid=False, fields=None, simulation=False, change=None,
-            evaluation=None, effective_change=None):
-    effective=load_selected_config(ROOT,evaluation)
+def dossier(*, research=False, invalid=False, fields=None, simulation=False, change=None):
+    effective=load_config(ROOT,'verifier.json','submission')
     if fields is not None:
         effective['evaluation']['fields']=fields
-    if effective_change:
-        effective_change(effective)
     files=fixture_files(research=research)
     if change:
         change(files)
@@ -223,57 +213,6 @@ class ContractTests(unittest.TestCase):
         display=json.loads((ROOT/'complexity-tab.json').read_text())
         self.assertEqual(display['objective'],expected[0]['name'])
 
-    def test_policy_selection_preserves_both_scoring_contracts(self):
-        self.assertEqual(scoring_contract(),(DEFAULT_POLICY,'verifier.json','U'))
-        selected={}
-        for policy,path,resource,claim in (
-                ('pir-access-v0','verifier-access-v0.json','T',0),
-                ('pir-server-work-v1','verifier.json','U',4)):
-            with self.subTest(policy=policy):
-                evaluation=evaluation_for(policy)
-                self.assertEqual(scoring_contract(evaluation),(policy,path,resource))
-                effective=load_selected_config(ROOT,evaluation)
-                selected[policy]=effective
-                self.assertEqual(effective['evaluation'],evaluation)
-                objective=effective['config']['objectives'][0]
-                self.assertEqual(objective['name'],'probe_growth')
-                self.assertEqual(objective['score_source'],{'claim':claim})
-                receipt=inspect_files(records(fixture_files()),
-                                      effective['config']['limits'],policy=policy)
-                self.assertEqual(receipt['policy'],policy)
-        old,new=selected['pir-access-v0'],selected['pir-server-work-v1']
-        self.assertEqual(old['rules'],new['rules'])
-        for key in ('review_standard','provider','limits'):
-            self.assertEqual(old['config'][key],new['config'][key])
-        self.assertEqual(old['config']['supported_policies']['validity'],
-                         new['config']['supported_policies']['validity'])
-
-    def test_unknown_and_extended_scoring_selectors_are_rejected(self):
-        for selector in ({'version':'pir-unknown-v9'},
-                         {'version':'pir-access-v0','extra':True},
-                         {'version':'pir-server-work-v1','extra':True},
-                         {},None,'pir-access-v0'):
-            evaluation=evaluation_for(DEFAULT_POLICY)
-            evaluation['policies']['scoring']=selector
-            with self.subTest(selector=selector),self.assertRaises(VerifierError):
-                load_selected_config(ROOT,evaluation)
-
-    def test_unknown_validity_is_rejected_for_both_scoring_policies(self):
-        for policy in ('pir-access-v0',DEFAULT_POLICY):
-            evaluation=evaluation_for(policy)
-            evaluation['policies']['validity']={'version':'pir-unknown-validity'}
-            with self.subTest(policy=policy),self.assertRaises(VerifierError):
-                load_selected_config(ROOT,evaluation)
-
-    def test_workflow_evaluation_environment_is_parsed(self):
-        evaluation=evaluation_for('pir-access-v0')
-        with patch.dict('os.environ',{'YUKON_EVALUATION':json.dumps(evaluation)}):
-            self.assertEqual(read_evaluation(),evaluation)
-        with patch.dict('os.environ',{'YUKON_EVALUATION':''}):
-            self.assertIsNone(read_evaluation())
-        with patch.dict('os.environ',{'YUKON_EVALUATION':'{invalid'}):
-            with self.assertRaises(VerifierError): read_evaluation()
-
 
 class ExportTests(unittest.TestCase):
     def test_atomic_export_preserves_all_six_resources(self):
@@ -286,35 +225,6 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(metadata['resources']['T']['growth_index'],encoded(Fraction(3,4)))
         self.assertEqual(metadata['resources']['U']['growth_index'],encoded(Fraction(9,10)))
         self.assertIn('proof.md',metadata['resources']['L']['evidence'])
-
-    def test_selected_policy_binds_and_exports_its_own_resource(self):
-        for policy,claim,exact in (
-                ('pir-access-v0',0,Fraction(3,4)),
-                ('pir-server-work-v1',4,Fraction(9,10))):
-            with self.subTest(policy=policy):
-                record=dossier(evaluation=evaluation_for(policy))
-                frozen=record['data']['phases'][0]['data']['effective']['config']
-                self.assertEqual(frozen['objectives'][0]['score_source'],{'claim':claim})
-                self.assertEqual(record['data']['score_records'][0]['record'],encoded(exact))
-                result=projection(record)
-                self.assertEqual(result['scores'],[float(exact)])
-                self.assertEqual(result['metrics']['pir']['admission']['policy'],policy)
-                resources=result['metrics']['pir']['resources']
-                self.assertEqual(resources['T']['growth_index'],encoded(Fraction(3,4)))
-                self.assertEqual(resources['U']['growth_index'],encoded(Fraction(9,10)))
-
-    def test_export_rejects_mislabeled_score_sources(self):
-        for policy,wrong_claim in (('pir-access-v0',4),('pir-server-work-v1',0)):
-            def change(effective):
-                effective['config']['objectives'][0]['score_source']={'claim':wrong_claim}
-            with self.subTest(policy=policy),self.assertRaisesRegex(VerifierError,'protected_contract'):
-                projection(dossier(evaluation=evaluation_for(policy),effective_change=change))
-
-    def test_export_rejects_cross_policy_context(self):
-        record=copy.deepcopy(dossier(evaluation=evaluation_for('pir-access-v0')))
-        record['data']['phases'][0]['data']['effective']['evaluation']=evaluation_for(DEFAULT_POLICY)
-        record=seal(record['stage'],record['bindings'],record['data'],record['parents'])
-        with self.assertRaises(VerifierError): projection(record)
 
     def test_score_tracks_server_work_independently_of_probes(self):
         for probes,work in ((Fraction(1,2),Fraction(9,10)), (Fraction(3,4),Fraction(17,20))):
@@ -355,14 +265,10 @@ class ExportTests(unittest.TestCase):
             self.assertNotIn('metrics',result)
 
     def test_requested_fields_preserved(self):
-        for policy,score in (('pir-access-v0',0.75),('pir-server-work-v1',0.9)):
-            with self.subTest(policy=policy):
-                evaluation=evaluation_for(policy)
-                result=projection(dossier(evaluation=evaluation,fields={'scores':False,'validity':True}))
-                self.assertEqual(set(result),{'valid','reason'})
-                result=projection(dossier(evaluation=evaluation,fields={'scores':True,'validity':False}))
-                self.assertEqual(set(result),{'scores','metrics'})
-                self.assertEqual(result['scores'],[score])
+        result=projection(dossier(fields={'scores':False,'validity':True}))
+        self.assertEqual(set(result),{'valid','reason'})
+        result=projection(dossier(fields={'scores':True,'validity':False}))
+        self.assertEqual(set(result),{'scores','metrics'})
 
     def test_simulated_review_cannot_publish(self):
         with self.assertRaisesRegex(VerifierError,'simulation_cannot_publish'):
@@ -405,7 +311,7 @@ class ExportTests(unittest.TestCase):
             with self.assertRaisesRegex(VerifierError,'protected_contract'):
                 projection(record,root)
 
-    def test_export_rejects_replaced_default_contract(self):
+    def test_export_rejects_previous_scoring_contract(self):
         record=dossier()
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary).resolve()
@@ -415,7 +321,7 @@ class ExportTests(unittest.TestCase):
             config['supported_policies']['scoring'][0]['selector']['version']='pir-access-v0'
             (root/'verifier.json').write_text(json.dumps(config))
             (root/'rules.md').write_bytes((ROOT/'rules.md').read_bytes())
-            with self.assertRaisesRegex(VerifierError,'unsupported_selected_policy'):
+            with self.assertRaisesRegex(VerifierError,'protected_contract'):
                 projection(record,root)
 
 

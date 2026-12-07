@@ -17,8 +17,6 @@ jobs:
     name: Offline PIR admission before paid review
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    outputs:
-      config_path: ${{ steps.admit.outputs.config_path }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -36,15 +34,10 @@ jobs:
           submodules: false
           lfs: false
       - name: Validate without model credentials or candidate execution
-        id: admit
-        env:
-          YUKON_EVALUATION: ${{ inputs.yukon_evaluation }}
         shell: bash
         run: |
           python3 -m venv "$RUNNER_TEMP/pir-env"
           "$RUNNER_TEMP/pir-env/bin/python" -m pip install ./.verifier-source
-          CONFIG_PATH="$("$RUNNER_TEMP/pir-env/bin/python" pir_policy.py)"
-          echo "config_path=$CONFIG_PATH" >> "$GITHUB_OUTPUT"
           "$RUNNER_TEMP/pir-env/bin/llm-verifier" check --root .
           "$RUNNER_TEMP/pir-env/bin/python" -m unittest discover -s tests -v
           "$RUNNER_TEMP/pir-env/bin/python" pir_admission.py --out .yukon/admission.json
@@ -68,7 +61,7 @@ jobs:
       verifier_revision: da594aad5166918d4dd7d71630e1e649521e1953
       environment: scoring
       root_dir: '.'
-      config_path: ${{ needs.admission.outputs.config_path }}
+      config_path: verifier.json
       submission_path: submission
       score_path: .yukon/score.json
       yukon_evaluation: ${{ inputs.yukon_evaluation }}
