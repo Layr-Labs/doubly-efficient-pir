@@ -2,6 +2,13 @@
 
 > **Rules version:** `pir-server-work-v1`.
 
+**Policy selection:** The scoring provisions below describe `pir-server-work-v1`.
+When Yukon explicitly selects the retained `pir-access-v0` policy, its primary
+score remains $k(B_T)$ from claim 0, using `verifier-access-v0.json`; this overrides
+the references below to $U$ as the scored objective. Both policies require the
+same six jointly proved resource bounds, accounting model, admission caps,
+correctness, and privacy. A historical probe score is not a server-work score.
+
 ## Problem and goal
 
 Let $n\ge 2$ be the number of **bits** in a static database $DB\in\{0,1\}^n$. A client holds a secret index $i\in[n]$ and wishes to recover $DB[i]$ from two non-colluding servers. A server must not learn which index was requested. The client is stateless between requests, and the scheme may preprocess the database once before receiving any client query.

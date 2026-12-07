@@ -2,19 +2,20 @@
 import argparse
 from pathlib import Path
 
-from llm_verifier.config import load_config
 from llm_verifier.errors import VerifierError
 from llm_verifier.files import snapshot, write_json, clear_output
 from llm_verifier.jsonutil import digest, keys, loads
 from llm_verifier.submission import manifest_from
 
 from complexity_bounds import VERSION, ZERO, encoded, index, normalize, rational
+from pir_policy import CONTRACTS, DEFAULT_POLICY, load_selected_config, read_evaluation, scoring_contract
 
 RESOURCES = ('T', 'S', 'C', 'P', 'U', 'L')
-POLICY = 'pir-server-work-v1'
 
 
-def inspect_files(files, limits):
+def inspect_files(files, limits, policy=DEFAULT_POLICY):
+    if policy not in CONTRACTS:
+        raise VerifierError('unsupported_selected_policy')
     manifest = manifest_from(files, limits)
     if manifest.get('prior_results'):
         raise VerifierError('pir_self_contained_evidence_required')
@@ -26,7 +27,7 @@ def inspect_files(files, limits):
     if type(bound_file) is not dict or type(bound_file.get('version')) is not int or bound_file['version'] != 1:
         raise VerifierError('pir_bounds_version')
     kind = bound_file.get('kind')
-    result = {'policy': POLICY, 'grammar': VERSION, 'kind': kind,
+    result = {'policy': policy, 'grammar': VERSION, 'kind': kind,
               'snapshot_sha256': digest(files),
               'files': {p: f['sha256'] for p, f in files.items()},
               'mathematical_acceptance': False}
@@ -69,11 +70,12 @@ def inspect_files(files, limits):
             'resources': resources, 'constant_probe_bound': constant}
 
 
-def admit(root):
-    effective = load_config(root, 'verifier.json', 'submission')
+def admit(root, evaluation=None):
+    effective = load_selected_config(root, evaluation)
     limits = effective['config']['limits']
     files = snapshot(Path(root) / 'submission', limits)
-    return inspect_files(files, limits)
+    policy, _, _ = scoring_contract(effective['evaluation'])
+    return inspect_files(files, limits, policy)
 
 
 def main():
@@ -82,13 +84,17 @@ def main():
     parser.add_argument('--out', default='.yukon/admission.json')
     args = parser.parse_args()
     root, output = Path(args.root).resolve(), Path(args.out).resolve()
-    if output.is_relative_to(root / 'submission') or output == root / 'verifier.json' or output == root / 'rules.md':
+    protected = {root / path for path, _ in CONTRACTS.values()} | {root / 'rules.md'}
+    if output.is_relative_to(root / 'submission') or output in protected:
         parser.error('Admission output must be outside submission and protected inputs')
     clear_output(output)
+    policy = None
     try:
-        receipt = admit(root)
+        evaluation = read_evaluation()
+        policy, _, _ = scoring_contract(evaluation)
+        receipt = admit(root, evaluation)
     except VerifierError as error:
-        receipt = {'policy': POLICY, 'grammar': VERSION, 'admitted': False,
+        receipt = {'policy': policy, 'grammar': VERSION, 'admitted': False,
                    'mathematical_acceptance': False, 'reason': str(error)}
         write_json(output, receipt)
         print('PIR admission rejected: ' + str(error))

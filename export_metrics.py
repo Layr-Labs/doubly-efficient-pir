@@ -9,12 +9,12 @@ from pathlib import Path
 
 from llm_verifier import pipeline
 from llm_verifier.artifacts import verify_envelope, verify_intake
-from llm_verifier.config import load_config
 from llm_verifier.errors import VerifierError
 from llm_verifier.files import clear_output, read_json, write_json
 from llm_verifier.jsonutil import canonical, digest
 
 from pir_admission import inspect_files, RESOURCES
+from pir_policy import load_selected_config, scoring_contract
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,18 +31,19 @@ def projection(record, root=ROOT):
         raise VerifierError('pir_dossier_mismatch')
     intake = phases[0]
     effective = intake['data']['effective']
-    trusted = load_config(root, 'verifier.json', 'submission')
-    for name in ('config', 'rules'):
+    policy, _, resource = scoring_contract(effective['evaluation'])
+    trusted = load_selected_config(root, effective['evaluation'])
+    for name in ('config', 'rules', 'policy_instructions', 'checker_files'):
         if canonical(effective[name]) != canonical(trusted[name]):
             raise VerifierError('pir_protected_contract_mismatch')
     files = intake['data']['files']
-    admission = inspect_files(files, effective['config']['limits'])
+    admission = inspect_files(files, effective['config']['limits'], policy)
     result = dict(data['yukon_projection'])
     if result.get('scores') is not None:
         if not admission['score_eligible_after_review'] or not data['judgment']['valid']:
             raise VerifierError('pir_unreviewed_or_unscored')
         claims = intake['data']['manifest']['claims']
-        exact = admission['resources']['U']['growth_index']
+        exact = admission['resources'][resource]['growth_index']
         if len(data['score_records']) != 1 or data['score_records'][0]['record'] != exact:
             raise VerifierError('pir_reviewed_score_mismatch')
         result['metrics'] = {'pir': {
