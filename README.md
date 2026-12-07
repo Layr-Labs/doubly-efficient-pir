@@ -74,7 +74,7 @@ accepting the complete claim set; local admission checks do not award it.
 The dispatch-only [workflow](.github/workflows/benchmark.yml) runs deterministic
 PIR admission, calls the pinned [shared LLM verifier](https://github.com/Layr-Labs/llm-verifier),
 then exports the reviewed result from its immutable dossier. It uses one
-`server_work_growth` objective, sourced from claim 4 (U), with manual promotion.
+`probe_growth` objective, sourced from claim 4 (U), with manual promotion.
 All six resource claims must be accepted together. Only the `pir-score` artifact
 is selected for Yukon scoring.
 

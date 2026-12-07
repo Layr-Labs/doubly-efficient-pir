@@ -5,7 +5,7 @@
   "review_standard": "pir-joint-bounds-v0",
   "objectives": [
     {
-      "name": "server_work_growth",
+      "name": "probe_growth",
       "direction": "-",
       "unit": "polynomial growth index",
       "semantics": "k(B_U) = limsup log2(max(2,B_U(n)))/log2(n), from claim 4 only after joint acceptance of correctness, perfect one-server privacy and all six full resource bounds. U counts total online bit operations across both servers, including memory accesses, addressing, arithmetic and response generation. Zero does not imply constant server work. T and its constant-probe milestone remain secondary. Apply pir-bounds-v0 grammar and admission caps. Research string claims remain unscored.",

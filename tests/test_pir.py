@@ -199,6 +199,21 @@ class AdmissionTests(unittest.TestCase):
             with self.assertRaises(VerifierError): admit(root)
 
 
+class ContractTests(unittest.TestCase):
+    def test_imported_yukon_objective_is_preserved(self):
+        # Yukon freezes mode, objective identifiers and directions at import.
+        track=json.loads((ROOT/'benchmark.json').read_text())['tracks'][0]
+        expected=[{'name':'probe_growth','direction':'-'}]
+        self.assertEqual(track['mode'],'pareto')
+        self.assertEqual(track['objectives'],expected)
+        config=load_config(ROOT,'verifier.json','submission')['config']
+        self.assertEqual(
+            [{key:objective[key] for key in ('name','direction')} for objective in config['objectives']],
+            expected)
+        display=json.loads((ROOT/'complexity-tab.json').read_text())
+        self.assertEqual(display['objective'],expected[0]['name'])
+
+
 class ExportTests(unittest.TestCase):
     def test_atomic_export_preserves_all_six_resources(self):
         result=projection(dossier())
@@ -301,7 +316,6 @@ class ExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary).resolve()
             config=json.loads((ROOT/'verifier.json').read_text())
-            config['objectives'][0]['name']='probe_growth'
             config['objectives'][0]['score_source']['claim']=0
             config['policies']['scoring']['version']='pir-access-v0'
             config['supported_policies']['scoring'][0]['selector']['version']='pir-access-v0'
