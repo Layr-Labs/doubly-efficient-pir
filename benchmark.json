@@ -11,7 +11,7 @@
       "direction": "-",
       "objectives": [
         {
-          "name": "server_work_growth",
+          "name": "probe_growth",
           "direction": "-"
         }
       ],
