@@ -1,71 +1,77 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: server-work index 41/50",
+  "title": "Gray-code streaming punctured-affine-flat two-server PIR under strict explicit-address bit-RAM",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the single uniform single-round stateless-client Gray-code streaming asymmetric punctured-affine-flat two-server PIR scheme with exact n-bit raw state D'_1 and 2N-bit F_3 Walsh state D'_2 (N = 2^m, m = ceil(log_2 n), d = max{t >= 0 : 2^(2t) * 3^m <= 2^(2m)}) defined in proof.md, achieving perfect probability-1 correctness on all databases, indices, and randomness branches (both exceptional and full-rank branches) and perfect one-server view privacy under strict explicit-address bit-RAM accounting, with exact certified rational exponent alpha = 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407 > log_2(3)/2 (proved in proof.md and certificate.md): the worst-case total online persistent server bit probes satisfy T(n) = O(n^(log_2(3)/2)) = O(n^alpha) (growth index alpha, with no constant-probe bound claimed), jointly with S(n) = O(n), C(n) = O(n^alpha), P(n) = O(n (log_2 n)^2), U(n) = O(n^alpha), and L(n) = O(n^alpha).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
+        "bounds.json",
         "proof.md",
-        "bounds.json"
+        "certificate.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the single uniform single-round stateless-client Gray-code streaming asymmetric punctured-affine-flat two-server PIR scheme with exact n-bit raw state D'_1 and 2N-bit F_3 Walsh state D'_2 (N = 2^m, m = ceil(log_2 n), d = max{t >= 0 : 2^(2t) * 3^m <= 2^(2m)}) defined in proof.md, achieving perfect probability-1 correctness on all databases, indices, and randomness branches (both exceptional and full-rank branches) and perfect one-server view privacy under strict explicit-address bit-RAM accounting, with exact certified rational exponent alpha = 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407 > log_2(3)/2 (proved in proof.md and certificate.md): the maximum persistent server storage satisfies S(n) = max(|D'_1|, |D'_2|) = 2N < 4n = O(n) bits (growth index 1; specifically |D'_1| = n bits exact and |D'_2| = 2N < 4n bits, combined n + 2N < 5n bits), jointly with T(n) = O(n^alpha), C(n) = O(n^alpha), P(n) = O(n (log_2 n)^2), U(n) = O(n^alpha), and L(n) = O(n^alpha).",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
+        "bounds.json",
         "proof.md",
-        "bounds.json"
+        "certificate.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the single uniform single-round stateless-client Gray-code streaming asymmetric punctured-affine-flat two-server PIR scheme with exact n-bit raw state D'_1 and 2N-bit F_3 Walsh state D'_2 (N = 2^m, m = ceil(log_2 n), d = max{t >= 0 : 2^(2t) * 3^m <= 2^(2m)}) defined in proof.md, achieving perfect probability-1 correctness on all databases, indices, and randomness branches (both exceptional and full-rank branches) and perfect one-server view privacy under strict explicit-address bit-RAM accounting, with exact certified rational exponent alpha = 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407 > log_2(3)/2 (proved in proof.md and certificate.md): the worst-case total online communication across both queries and both replies satisfies C(n) = O(n^(log_2(3)/2)) = O(n^alpha) bits (growth index alpha), jointly with T(n) = O(n^alpha), S(n) = O(n), P(n) = O(n (log_2 n)^2), U(n) = O(n^alpha), and L(n) = O(n^alpha).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
+        "bounds.json",
         "proof.md",
-        "bounds.json"
+        "certificate.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the single uniform single-round stateless-client Gray-code streaming asymmetric punctured-affine-flat two-server PIR scheme with exact n-bit raw state D'_1 and 2N-bit F_3 Walsh state D'_2 (N = 2^m, m = ceil(log_2 n), d = max{t >= 0 : 2^(2t) * 3^m <= 2^(2m)}) defined in proof.md, achieving perfect probability-1 correctness on all databases, indices, and randomness branches (both exceptional and full-rank branches) and perfect one-server view privacy under strict explicit-address bit-RAM accounting, with exact certified rational exponent alpha = 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407 > log_2(3)/2 (proved in proof.md and certificate.md): the worst-case total preprocessing bit operations for both servers satisfy P(n) = O(n (log_2 n)^2) (growth index 1) under both per-array explicit-address bit-RAM and uniform single-address-space O(log_2 n)-per-access bit-RAM accounting, jointly with T(n) = O(n^alpha), S(n) = O(n), C(n) = O(n^alpha), U(n) = O(n^alpha), and L(n) = O(n^alpha).",
       "score": {
-        "numerator": "2",
+        "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
+        "bounds.json",
         "proof.md",
-        "bounds.json"
+        "certificate.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the single uniform single-round stateless-client Gray-code streaming asymmetric punctured-affine-flat two-server PIR scheme with exact n-bit raw state D'_1 and 2N-bit F_3 Walsh state D'_2 (N = 2^m, m = ceil(log_2 n), d = max{t >= 0 : 2^(2t) * 3^m <= 2^(2m)}) defined in proof.md, achieving perfect probability-1 correctness on all databases, indices, and randomness branches (both exceptional and full-rank branches) and perfect one-server view privacy under strict explicit-address bit-RAM accounting, with exact certified rational exponent alpha = 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407 > log_2(3)/2 (proved in proof.md and certificate.md): the worst-case total online server bit operations across both servers satisfy direct bound U(n) = O(n^(log_2(3)/2) log_2(n) log_2(log_2(n)+2)) under per-array explicit-address bit-RAM (and O(n^(log_2(3)/2) (log_2 n)^2) under uniform single-address-space O(log_2 n)-per-access bit-RAM), hence U(n) = O(n^alpha) (scored growth index alpha), jointly with T(n) = O(n^alpha), S(n) = O(n), C(n) = O(n^alpha), P(n) = O(n (log_2 n)^2), and L(n) = O(n^alpha).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
+        "bounds.json",
         "proof.md",
-        "bounds.json"
+        "certificate.md"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For the single uniform single-round stateless-client Gray-code streaming asymmetric punctured-affine-flat two-server PIR scheme with exact n-bit raw state D'_1 and 2N-bit F_3 Walsh state D'_2 (N = 2^m, m = ceil(log_2 n), d = max{t >= 0 : 2^(2t) * 3^m <= 2^(2m)}) defined in proof.md, achieving perfect probability-1 correctness on all databases, indices, and randomness branches (both exceptional and full-rank branches) and perfect one-server view privacy under strict explicit-address bit-RAM accounting, with exact certified rational exponent alpha = 1692802933680684038723686761240097303856134035664445156711831788/2136079475584388374837405183669259626032564806512169789943947407 > log_2(3)/2 (proved in proof.md and certificate.md): the worst-case total client online bit operations for query generation and parity-bit Gray-code reconstruction satisfy direct bound L(n) = O(n^(log_2(3)/2) log_2 n) under per-array explicit-address bit-RAM (and O(n^(log_2(3)/2) (log_2 n)^2) under uniform single-address-space O(log_2 n)-per-access bit-RAM), hence L(n) = O(n^alpha) (growth index alpha), jointly with T(n) = O(n^alpha), S(n) = O(n), C(n) = O(n^alpha), P(n) = O(n (log_2 n)^2), and U(n) = O(n^alpha).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "1692802933680684038723686761240097303856134035664445156711831788",
+        "denominator": "2136079475584388374837405183669259626032564806512169789943947407"
       },
       "evidence": [
+        "bounds.json",
         "proof.md",
-        "bounds.json"
+        "certificate.md"
       ]
     }
   ],
