@@ -1,16 +1,20 @@
-# Scored reference: finite-difference two-server PIR
+# Finite-difference two-server PIR with a sharpened counting bound
 
 **Source:** Alexandra Henzinger and Seyoon Ragavan,
 [*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed total online server
-work envelope is $n^{41/50}(\log_2 n)^4$, so the numeric growth index is
-**41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This submission uses their homogeneous multilinear encoding and finite-difference
+retrieval idea; the protocol and parameters are fully specified below.
+It claims no new protocol. The improvement is in the proved upper bound
+itself (a new rational estimate of $H(1/4)$), not merely an implementation. Its contribution is a sharper,
+fully elementary counting argument for the Hamming-ball size $V$ (Section 6),
+which lowers the proved exponent of every online resource from $41/50$ to
+$43/53$. The complete argument below establishes all six bounds in this
+challenge's bit model; it does not import the paper's finite-size constants or
+its optional computational-security communication reduction. The claimed total
+online server work envelope is $n^{43/53}(\log_2 n)^{255/53}$, so the numeric
+growth index is **43/53 = 0.811320...**. This is an upper bound index, not a
+claim of a tight exponent or of accepted verifier status.
 
 ## 1. Public parameters and representations
 
@@ -33,7 +37,8 @@ in the reconstruction proof.
 
 Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
 $V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
+$\mathcal B$ in increasing weight, then lexicographic order of the increasing element lists
+$(a_1,\ldots,a_t)$ within each weight.
 A bit string of length $V$ is the entire reply, with these implicit positions;
 addresses or subset labels need not be transmitted.
 
@@ -157,19 +162,43 @@ The binomial theorem yields
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
  =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+**A sharper rational bound on $\log_2 3$.** We use the integer inequality
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+$$3^{53}>2^{84}.\tag{4a}$$
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
+Explicitly, $3^{53}=19383245667680019896796723$ and
+$2^{84}=19342813113834066795298816$. A short hand check that avoids the long
+integers: write $3^{53}/2^{84}=(3^{12}/2^{19})^4\cdot 3^5/2^8$. Here
+$3^{12}/2^{19}=531441/524288=1+x$ with $x=7153/524288>0$, and
+$3^5/2^8=243/256$. Bernoulli's inequality $(1+x)^4\ge1+4x$ gives
+$(3^{12}/2^{19})^4\ge(524288+28612)/524288=552900/524288$. Hence
+
+$$\frac{3^{53}}{2^{84}}\ge\frac{552900\cdot243}{524288\cdot256}
+ =\frac{134354700}{134217728}>1.$$
+
+Raising (4a) to the third power gives $3^{159}>2^{252}$. Multiply both sides
+by $2^{172}$: $3^{159}\,2^{172}>2^{424}=4^{212}$, i.e.
+$(4/3^{3/4})^{212}<2^{172}$ after taking the positive quantity $3^{159}=(3^{3/4})^{212}$
+to the other side. Taking the (increasing) $212$-th root:
+
+$$\frac{4}{3^{3/4}}<2^{172/212}=2^{43/53}.\tag{4b}$$
+
+**The bound on $V$.** Combining with the binomial estimate above,
+$V\le(4/3^{3/4})^m<2^{43m/53}$. By (3), $2^m<2mn$, so
+
+$$V<(2mn)^{43/53}=O\!\left(n^{43/53}(\log_2 n)^{43/53}\right),\tag{4}$$
+
+using $m\le2\lceil\log_2n\rceil+2\le 2\log_2 n+4=O(\log_2 n)$ for $n\ge2$.
+No limit argument or absorption of logarithmic factors is needed: the
+logarithmic factor is kept explicitly in every envelope below.
 All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+
+For comparison, the weaker inequality $3^{12}>2^{19}$ would give only
+$4/3^{3/4}<2^{13/16}$, i.e. exponent $13/16=0.8125$. The exponent of this scheme's ball size is exactly
+$\log_2(4/3^{3/4})=2-\tfrac34\log_2 3=H(1/4)=0.811278\ldots$, an irrational
+number; $43/53=0.811320\ldots$ is the rational upper estimate given by the
+convergent $84/53$ of $\log_2 3$ (a lower convergent, which is why (4a) holds).
+This proof does not assert that $43/53$ is tight.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -178,7 +207,9 @@ Boolean operations on individual bits cost one; arithmetic and comparison on
 $b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
 $w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
 For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
+in the estimates below. Each memory access, persistent or transient, is
+charged $O(a)$ bit operations for its $a$-bit address; all addresses here have
+at most $m+O(\log V+m)=O(m)$ bits. A public program generates every table and parameter.
 
 **Parameter computation and index encoding.** Build Pascal's triangle through
 row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
@@ -201,8 +232,8 @@ monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
 input coefficient is one database bit. Accumulating a table entry and its output
 address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
 not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
+for each $x$ costs $O(m^2)$, which is $O(nm^3)$; the binomial table is
+computed once. Thus both servers' complete
 setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
 constructing and copying both output tables, and releasing the original database.
 No preprocessing oracle is used. Temporary setup storage may be
@@ -212,10 +243,19 @@ $2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
 **Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
 combination iterator, never by scanning all $2^m$ vectors and filtering. At most
 $O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
+vector, counters, and producing $q_j+e$. Concretely, store the current subset
+as a sorted list $a_1<\cdots<a_t$ of $O(\log m)$-bit integers; the successor
+finds the largest $p$ with $a_p<m-t+p$, increments it and resets
+$a_{p+1},\ldots,a_t$, costing $O(t\log m)$ bit operations with scratch
+addressing. Rebuilding the $m$-bit indicator, XOR with $q_j$, writing the
+$(m+1)$-bit table address, and incrementing the at most $m$-bit reply pointer
+cost $O(m)$ each; switching from weight $t$ to $t+1$ costs $O(m\log m)$.
+Hence $O(m^2)$ per entry in the worst case, not amortized. Parameter
+computation ($O(m^4)$) is absorbed since $V\ge1$. One table probe returns one bit, which
 is appended to the reply. Accounting conservatively for parameter computation,
 reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
+$O(Vm^4)=O(n^{43/53}(\log_2 n)^{4+43/53})=O(n^{43/53}(\log_2 n)^{255/53})$
+for both servers, by (4) and $m=O(\log_2 n)$. Transient server memory can be
 $O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
 precomputed database-dependent information and is created and discarded within
 the query. The persistent data remains only the table. The query length is $m$,
@@ -225,7 +265,11 @@ and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
 $O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
 and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
 subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
+which $|J|\le d\le k$ and the precomputed binomial parity is one. The parities $\binom ab\bmod2$ for
+$0\le b\le a\le D$ are computed once by Pascal's rule mod 2 in $O(m^2)$ cells,
+$O(m^3)$ bit operations with addressing; $|J|$ is a popcount of
+$O(m\log m)$ cost and the subset test is $(e\wedge\neg v)=0$ in $O(m)$.
+There are at
 most $O(m)$ such updates per reply bit, and counters and scratch addressing
 have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
 operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
@@ -240,12 +284,12 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^{43/53}(\log_2 n)^{43/53}$ | $43/53$ |
 | $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
+| $C$, total query and reply bits | $n^{43/53}(\log_2 n)^{43/53}$ | $43/53$ |
 | $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $U$, both servers' online bit operations | $n^{43/53}(\log_2 n)^{255/53}$ | $43/53$ |
+| $L$, all client bit operations per request | $n^{43/53}(\log_2 n)^{255/53}$ | $43/53$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
@@ -254,9 +298,9 @@ $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
+The storage envelope is within $O(n\log^2 n)$, and $43/53<9/10$ for C, U and L;
 $P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 4 ($U$) supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+$43/53$ if all claims are accepted. No constant-probe milestone is claimed.
