@@ -5,11 +5,23 @@
     {
       "resource": "T",
       "bound": {
-        "op": "n",
-        "power": {
-          "numerator": "41",
-          "denominator": "50"
-        }
+        "op": "product",
+        "args": [
+          {
+            "op": "n",
+            "power": {
+              "numerator": "43",
+              "denominator": "53"
+            }
+          },
+          {
+            "op": "log",
+            "power": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ]
       }
     },
     {
@@ -37,11 +49,23 @@
     {
       "resource": "C",
       "bound": {
-        "op": "n",
-        "power": {
-          "numerator": "41",
-          "denominator": "50"
-        }
+        "op": "product",
+        "args": [
+          {
+            "op": "n",
+            "power": {
+              "numerator": "43",
+              "denominator": "53"
+            }
+          },
+          {
+            "op": "log",
+            "power": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ]
       }
     },
     {
@@ -74,14 +98,14 @@
           {
             "op": "n",
             "power": {
-              "numerator": "41",
-              "denominator": "50"
+              "numerator": "43",
+              "denominator": "53"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "4",
+              "numerator": "5",
               "denominator": "1"
             }
           }
@@ -96,14 +120,14 @@
           {
             "op": "n",
             "power": {
-              "numerator": "41",
-              "denominator": "50"
+              "numerator": "43",
+              "denominator": "53"
             }
           },
           {
             "op": "log",
             "power": {
-              "numerator": "4",
+              "numerator": "5",
               "denominator": "1"
             }
           }
