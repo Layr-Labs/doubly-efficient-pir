@@ -1,262 +1,382 @@
-# Scored reference: finite-difference two-server PIR
+# Streaming Walsh preprocessing for punctured-flat two-server PIR
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+## Scope, provenance, and change
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed total online server
-work envelope is $n^{41/50}(\log_2 n)^4$, so the numeric growth index is
-**41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+This submission builds on the asymmetric raw/Walsh punctured-flat construction
+in production submission `0ccb1267-e12b-45e8-bb75-9dca8e468467`, evaluated at
+commit `746c01accb48d597254b68b344ef9d8237e8295a`. We reuse its construction
+idea and exact rational exponent certificate. We also reuse the simpler padded
+F3 representation, integer conditional-expectation generator, repeated raw-list
+format, and reconstruction from `fa14dc60-66b7-462e-95c3-146b5657530d`, commit
+`47b4ed1047c3309e50cba3f5387b59ecf235b7e3`. All needed arguments are reproduced;
+neither an accepted result nor an external file is a premise of this proof.
 
-## 1. Public parameters and representations
+The change is a rotate-and-butterfly streaming setup with explicitly maintained
+binary addresses. Its direct preprocessing bound is
+O(n log2(n) log2(log2(n)+2)), hence the supported bound
+O(n (log2 n)^(3/2)). The first predecessor declares O(n (log2 n)^2);
+the second declares O(n (log2 n)^3). This is a preprocessing improvement,
+**not** a new online exponent or a claimed breakthrough below
+$\theta=\log_2(3)/2$. The streaming Walsh schedule and counter technique are
+standard algorithmic tools; we claim their application and explicit accounting
+here, not their invention. We keep the first predecessor's exact exponent
+$\alpha>\theta$ and its four supported logarithmic envelopes.
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+We trade the first predecessor's at-most-n-bit-per-server representation for
+simple states of N and 2N bits, where n<=N<2n. Thus the structured storage bound
+is still O(n), but its stronger finite storage guarantee is **not** retained.
+No finite-layout improvements from that predecessor are claimed. The wider
+literature includes Henzinger and Ragavan, *Two-Server Private Information
+Retrieval in Sublinear Time and Quasilinear Space*, EUROCRYPT 2026,
+https://eprint.iacr.org/2025/2008, and *Doubly-Efficient Private Information
+Retrieval from Modular Forms*, https://arxiv.org/abs/2611.11859. We do not claim
+that the known punctured-flat architecture is a new contribution here.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+## 1. Parameters and representation
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+For n>=2 set m=ceil(log2 n), N=2^m, and
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+$$d=\max\{t\in\mathbb Z_{\ge0}:4^t3^m\le4^m\}.
+\tag{1}$$
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+This integer exists and is less than m. Identify integers 0,...,N-1 with
+m-bit vectors over F2, least significant bit first. Write + for XOR of such
+vectors, x*y for their coordinatewise product, and u dot x for their binary
+inner product. Let f(x) be DB[x+1] at integer x<n and zero otherwise.
+A target i has vector index I=bin_m(i-1). Residue arithmetic is over F3;
+a residue is represented by its canonical integer 0,1,2 in two bits.
+Define
 
-## 2. The five algorithms
+$$W(u)=\sum_{x\in\mathbb F_2^m}(-1)^{u\cdot x}f(x)\pmod3.\tag{2}$$
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+Public n is an input to every algorithm. There are no keys, hints, setup
+coins, advice strings, or persistent public parameter tables. All algorithmic
+parameters are uniformly computed. The only randomness is m fresh unbiased
+client bits per retrieval.
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+## 2. A deterministic public binary code
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+Construct an m by d binary matrix G as follows. For d=0 use the unique empty
+matrix. Otherwise maintain integers w_v=1 for 1<=v<2^d. In each of m stages,
+for every row g in F2^d compute
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+$$S(g)=\sum_{v=1}^{2^d-1}w_v(2-(g\cdot v)).$$
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+Choose the least integer g minimizing this score; append it as the next row
+of G and replace each w_v by w_v(2-(g dot v)). All comparisons and updates
+are exact integer operations. Define c(v)=Gv and
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+$$A=\sum_{v\ne0}2^{m-|c(v)|}.$$
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+After j rows, w_v=2^{j-|c_{<j}(v)|}. For each nonzero v, exactly half the
+candidate g have g dot v=0 and half have value 1. The average score is
+therefore (3/2) sum_v w_v. Choosing its minimum gives, inductively,
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+$$A\le (2^d-1)(3/2)^m<2^{m-d}=:K.\tag{3}$$
 
-## 3. Finite differences give the required coefficients
+The last strict inequality follows from (1), with d=0 handled by A=0.
+If c(v)=0 for some nonzero v, its single contribution would be 2^m>=K,
+contradicting (3). Thus G has rank d. This also proves that the exceptional
+raw-offset union defined next is a proper subset of F2^m.
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+For v=1,...,2^d-1 define B_v={x:x*c(v)=0}. List the zero positions of c(v)
+as j_0<...<j_{s_v-1}; then |B_v|=2^{s_v}. Enumerate B_v by placing the bits
+of integers t=0,...,2^{s_v}-1 into these positions, zero elsewhere. For x in
+B_v its rank is rank_v(x)=sum_h x_{j_h}2^h. This includes s_v=0, when B_v={0}.
+Concatenate these blocks in increasing v order, **retaining duplicates**.
+The list has A entries. Its block offset is off(v)=sum_{w<v}2^{s_w}.
+Every repeated data read is charged again. The list is generated online,
+not retained in a persistent cache.
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+## 3. Preprocess: streaming Walsh transform
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+The first server's final state is the N bits of f. Initialize a temporary
+array F of N two-bit residues to f. Use a second equally sized array H.
+For each of m passes, scan F in consecutive pairs (a,b). Write (a+b) mod 3
+to the next entry of the lower half of H, and (a-b) mod 3 to the next entry
+of the upper half. These are three monotonically advancing streams: one
+input, two outputs. Swap the roles of F and H and repeat. Each pass fully
+writes its destination. Return the final F as the second server's state.
+All temporary arrays and the original input are discarded. This is a public,
+deterministic algorithm; no database-dependent state other than f and W
+survives. At most two length-2N residue buffers and O(m) cursor bits are
+needed during the transform, in addition to the raw table.
 
-Substitute $x=q+tv$. Multilinearity gives
+Here is the exact permutation and correctness of the schedule. Denote a
+binary index by its most-significant-first tuple (x_{m-1},...,x_0). A pass
+transforms the low coordinate x_0 into a frequency u_0 and moves u_0 to the
+front: its new physical order is (u_0,x_{m-1},...,x_1). In the next pass the
+low coordinate is x_1; the order becomes (u_1,u_0,x_{m-1},...,x_2). By induction,
+after s passes its entries are the partial character sums over x_0,...,x_{s-1}
+in physical order
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+$$(u_{s-1},...,u_0,x_{m-1},...,x_s).$$
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+The sum output is u_s=0 and the difference output u_s=1. After m passes
+all coordinates have been transformed, and the physical order is
+(u_{m-1},...,u_0), precisely the ordinary integer order in (2).
+Thus the stored array is W, with no final permutation or hidden lookup.
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+### 3.1 Explicit stream-address accounting
 
-## 4. Perfect correctness
+We use the permitted bit-addressed RAM: each data-memory operation reads or
+writes one bit at an explicit binary address. It does not read a word in one
+probe. Boolean work, constructing and changing addresses, cursor arithmetic,
+transient memory accesses, and every data access are charged. A memory
+operation may use an **already formed address register**. Reusing such a
+register is not a unit-cost multi-bit arithmetic operation: no operation on
+all its bits is performed merely to preserve them. This is the usual RAM
+memory-access interface, not a free external lookup oracle. In particular,
+we do not assume that an increment, addition, or arbitrary address can be
+formed at unit cost. The saving below is in generating the explicit addresses,
+not in reclassifying data reads or setup work as free.
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+Reserve a fixed number of contiguous work arrays and address registers of
+w=O(m) bits. A stream cursor initially contains its full binary start address,
+charged O(m^2) conservatively. Its subsequent positions are generated by
+ripple increment: test low bits, turn trailing ones to zero, and turn the
+first zero to one. A carry-position cursor uses O(log(w+2)) bits. Addressing
+a selected bit of an address register and updating this small cursor costs
+O(log(w+2)) Boolean operations, including its local scratch addressing. No
+arbitrary O(m)-bit integer operation is unit cost. Return the carry-position
+cursor to zero between increments; even charging each such reset the full
+O(log(w+2)) fits the bound below. The end of a stream is detected by a separate
+binary countdown, not a fresh O(m)-bit comparison of cursor and end on every
+bit. For B>0 initialize this countdown to B-1; after each emitted bit,
+decrement it by a borrow scan and terminate on underflow. Thus exactly B
+bits are emitted, including when B=1. Zero-length streams are treated
+separately. This has the same carry bound. Branching on an individual bit
+has unit Boolean cost.
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+For any interval of B consecutive increments of a w-bit binary cursor,
+bit h is tested or changed O(B/2^h+1) times. Summing over 0<=h<w gives
+O(B+w) tests and writes, including all carry propagation. The same estimate
+holds for the countdown. Reading/writing each data bit adds B operations.
+Thus a sequential stream of B bits costs
 
-## 5. Perfect one-server view privacy
+$$O((B+w)\log_2(w+2)+m^2),\tag{4}$$
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+including its initial address, all changed address bits, loop control, and
+transient cursor accesses. The whole cursor is not recopied for each memory
+operation. If it were, that different implementation would have an avoidable
+O(m) address-copy cost per bit and would not prove our improved bound.
+This estimate is for the **entire deterministic execution**, not an expected
+cost and not amortization over several queries or databases.
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+Every pass in Section 3 performs O(N) two-bit arithmetic operations and O(N)
+streamed data-bit accesses. Residue addition/subtraction is a fixed Boolean
+circuit on four input bits; its finite truth table needs no stored lookup.
+Stream intervals have length at most 2N and start at fixed buffer bases or
+half-buffer boundaries. Creating these bases and reset cursors is polynomial
+in m. Hence m passes use O(N m log2(m+2)+poly(m)) bit operations. Copying the
+input, zero padding, and constructing the final persistent states can even
+be charged the conservative O(Nm) bound; it is included. Computation of m
+and all buffer lengths is polynomial in m. Preprocessing need not construct
+G or any online raw list. Since N<2n and m=O(log n),
 
-## 6. Elementary parameter bounds
+$$P(n)=O(n\log_2 n\log_2(\log_2 n+2))
+      =O(n(\log_2 n)^{3/2}).\tag{5}$$
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+The final implication uses log2(x+2)=O(sqrt(x)) as x tends to infinity.
+For example the exponential series shows (ln t)/t^{1/2}->0. Polynomial
+terms in m are dominated by the displayed n-dependent bound. This setup
+account includes both server states and every transient read and write.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+## 4. Query, replies, and reconstruction
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+**Query.** Form I, sample r uniformly from F2^m, and send r to server 1 and
+y=I+r to server 2. Retain (I,r,y) until reconstruction, then discard it.
+The queries have m bits each. There is one query and one reply per server.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+**Answer 1.** Compute m,d,G. Enumerate the repeated raw list in Section 2.
+For each occurrence x in block B_v read f(r+x) and append that one bit.
+The result is a_1 of exactly A bits (empty for d=0).
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+**Answer 2.** Compute m,d,G and scan all nonzero v for y*c(v)=0. If such a
+v exists, make no persistent data probe and send the one-bit flag 0.
+Otherwise form the d by m matrix whose rows are y*c(e_j). It has rank d,
+since its kernel test has just found no nonzero vector in the kernel of
+the map v->y*c(v). Let L_y be its row span. Compute its binary RREF, with
+left-to-right pivots and increasing free columns f_0,...,f_{m-d-1}.
+For free column f_t define h_t to be 1 there, 0 in the other free columns,
+and R_{j,f_t} in pivot column p_j. These h_t form a canonical basis of
+L_y^perp: multiplication by R gives zero and their free coordinates form
+an identity matrix. For d=0 use the standard basis of F2^m.
+Send flag 1, followed by W(u) in two bits for each
+u=sum_t beta_t h_t, with beta=0,...,2^{m-d}-1 in integer order. There are
+K such residues and exactly 2K persistent bit probes in this branch.
+Both state and response addresses explicitly use two bit positions per
+residue; no field element is counted as a single bit probe.
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+**Reconstruct.** Recompute m,d,G and the same kernel test. If there is a
+nonzero v with y*c(v)=0, take the first such v and return
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+$$a_1[\operatorname{off}(v)+\operatorname{rank}_v(y)].\tag{6}$$
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+Otherwise regenerate the RREF basis and traversal. From the second reply
+compute, in F3,
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+$$Z=K^{-1}\sum_{u\in L_y^\perp}(-1)^{I\cdot u}W(u).$$
 
-## 7. Uniform algorithms and full bit-operation accounting
+Here K is a power of 2, so its inverse modulo 3 is 1 or 2 according to the
+parity of m-d. For each nonzero v put x_v=y*(1+c(v)), which lies in B_v.
+Return the canonical residue
 
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
+$$Z-\sum_{v\ne0}a_1[\operatorname{off}(v)+\operatorname{rank}_v(x_v)]
+\pmod3.\tag{7}$$
 
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
+The proof below shows it is always a bit. Duplicated raw-list addresses do
+not confuse reconstruction: each term uses its own explicitly indexed block.
+No more server accesses are made. Flags and all message lengths are specified;
+no further headers or side channels are used.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+## 5. Perfect correctness and complete-view privacy
 
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
+In the exceptional branch y lies in B_v and r+y=I. Thus (6) is f(I)=DB[i].
+In the full-rank branch L_y={y*c(v):v in F2^d} has exactly 2^d elements.
+For any binary subspace L, character orthogonality gives
 
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
+$$\sum_{u\in L^\perp}(-1)^{u\cdot I}W(u)
+=|L^\perp|\sum_{z\in L} f(I+z)\pmod3.\tag{8}$$
 
-## 8. Joint bounds, admission, and score
+Indeed expand (2) and interchange finite sums. For I+x in L, every inner
+character is 1. Otherwise a vector u_0 in L^perp with u_0 dot (I+x)=1
+exists, and pairing u with u+u_0 cancels the sum. The existence follows
+from (L^perp)^perp=L, obtained by binary elimination/dimension counting.
+Since |L_y^perp|=K is invertible in F3, Z is the sum over I+L_y.
+For every nonzero v,
 
-For this one scheme and parameter choice, the preceding sections establish:
+$$r+x_v=r+y+y*c(v)=I+y*c(v).$$
 
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+Injectivity ensures these are exactly the non-target points of the flat,
+with no repetitions in this correction sum. Subtracting them in (7) leaves
+f(I). Its canonical F3 residue is 0 or 1 and equals the requested bit.
+This proves correctness for every DB, i, and every random mask, including
+d=0 (empty correction and the full Walsh spectrum). All n>=2 are covered.
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
+Setup is deterministic and query-independent. For each fixed DB and n,
+server 1's query r is uniform; server 2's query I+r is also uniform because
+translation is a permutation. Each server's complete view, including its
+stored state, all addresses, values, intermediate computation, branch choice,
+and outgoing reply, is a deterministic function of this marginally uniform
+query and its fixed state. Those distributions are exactly identical for
+all target indices. No computational assumption, setup correlation, hidden
+client advice, server-to-server message, or inter-request client state is used.
+Two colluding servers can recover I from the queries; they are not protected.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 4 ($U$) supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+## 6. All online resources and uniformity
+
+Put theta=log2(3)/2. Maximality in (1) gives
+
+$$K=2^{m-d}<2\,3^{m/2}=2N^\theta,\qquad A<K.\tag{9}$$
+
+Also 2^{2d}<=4^m/3^m=N^{2-2theta}. Since 3^3>2^4,
+theta>2/3, so 2-2theta<theta. In particular 2^{2d}=O(N^theta).
+All counters and addresses in the online algorithms have O(m) bits, since
+all arrays have at most N times a polynomial in m entries. Integers in the
+generator have O(m) bits: w_v<=2^m and each score has at most 2^d summands
+of size at most 2^{m+1}.
+
+For the online algorithms we can use the **conservative upper charge** of
+O(m) work for each addressed bit, freshly forming its address when needed.
+Together with ordinary bit arithmetic this charges O(m^2) for reading,
+adding, comparing, or shifting an O(m)-bit value. This is an upper bound
+for the same RAM operations used in Section 3, not a second computational
+model. Section 3 exploits its sequential addresses rather than rebuilding
+them. Nothing in the online proof needs that optimization.
+
+- Compute 3^m by m shift-and-add multiplications and find d with at most
+  m+1 comparisons: O(m^3). The generator's m stages, 2^d candidates and
+  2^d-1 messages per candidate cost O(2^{2d}m^3), including every transient
+  access, dot product, score update and comparison.
+- Computing all codewords, zero positions, and block lengths costs
+  O(2^d m^3). Enumerate each subcube directly, not by scanning the full
+  N-point cube. Expanding its counter, forming r+x, reading the raw bit,
+  and appending it costs O(m^3) per occurrence, including s_v=0.
+- Server 2's kernel tests cost O(2^d m^3), binary RREF O(m^4), and forming
+  each enumerated orthogonal vector and reading/sending its two bits costs
+  O(m^3). The branch with flag 0 still pays its entire public computation.
+- Client query formation and coin generation cost O(m^2). Reconstruction
+  repeats the generator, kernel tests and RREF, reads and processes the
+  incoming messages, then performs at most 2^d-1 indexed corrections.
+  Computing block offsets and subcube ranks costs O(m^3) per correction.
+  Computing the dot product and signed sum costs O(m^3) per residue.
+  Buffering every incoming bit is charged as well; A<K and (9) cover it.
+
+Consequently both servers' total online work and the client's total work
+are each O((2^{2d}+K+A)m^3+m^4)=O(n^theta (log2 n)^4).
+This includes all persistent and transient memory operations, parameters,
+addressing, arithmetic, response construction, and query randomness.
+Scratch is at most O((K+A+2^d)poly(m)+poly(m)) bits and is discarded after
+each query. It is not a precomputed database or uncharged persistent cache.
+
+The exact worst-case total probe count is T=A+2K, because A<N ensures
+there is a full-rank query y; each y is reachable for every target by a
+choice of r. The exact worst-case communication is C=2m+A+1+2K.
+Both are O(n^theta). The persistent states are exactly N and 2N bits;
+S=2N<4n and combined storage 3N<6n. Public n is provided as input, so no
+persistent metadata is required. Preprocessing reads are in P, not T.
+All bounds are deterministic maxima over complete executions; none depends
+on average database content or amortization over a sequence of requests.
+
+## 7. Exact rational envelope and six joint claims
+
+Use the same rational as predecessor 0ccb1267:
+
+$$\alpha=
+\frac{1692802933680684038723686761240097303856134035664445156711831788}
+{2136079475584388374837405183669259626032564806512169789943947407}.
+\tag{10}$$
+
+For x=2,3, put z_x=(x-1)/(x+1) and define the explicit rational numbers
+
+$$l_x=2\sum_{j=0}^{259}\frac{z_x^{2j+1}}{2j+1},\qquad
+u_x=l_x+\frac{2z_x^{521}}{521(1-z_x^2)}.$$
+
+Integrating the geometric series for 1/(1-z^2) gives l_x<ln x<u_x:
+the omitted positive tail is bounded by replacing all its denominators
+by 521. Exact rational arithmetic yields
+
+$$\frac{l_3}{2u_2}<\theta<\frac{u_3}{2l_2}<\alpha<9/10.\tag{11}$$
+
+This is a finite integer certificate, not a floating-point estimate.
+For reproducibility its entire verification is given by the following
+mathematical recurrence: initialize p=z_x, L=0; for j=0,...,259 set
+L=L+2p/(2j+1), p=p z_x^2; now L=l_x and p=z_x^{521}. Set
+U=L+2p/(521(1-z_x^2)). Compare U_3*den(alpha) with
+2*L_2*num(alpha) by clearing their positive rational denominators; the
+first is strictly smaller. Likewise compare 10*num(alpha) and
+9*den(alpha). The calculation involves only the displayed integers and
+260 positive rational terms, with no external numerical premise. The
+same source certificate is cited for attribution, not as a substitute
+for these definitions and verifiable inequalities.
+
+For the fixed positive delta=alpha-theta, any fixed power of log2 n is
+O(n^delta). This follows, for example, from the exponential series after
+setting t=log2 n. Therefore the direct bounds of Section 6 imply
+
+$$T,C,U,L=O(n^\alpha(\log_2 n)^{-10000}).\tag{12}$$
+
+The large negative logarithmic power is inherited solely to compare the
+same supported envelopes. It supplies **no practical finite-size speedup**;
+the constants and asymptotic onset can be enormous. Our preprocessing
+improvement (5) does not use this tiny-gap absorption argument.
+
+For exactly this protocol and parameters, the six bounds are jointly:
+
+| Resource | Full Big-O envelope | Growth index |
+|---|---|---|
+| T, both servers' online persistent bit probes | n^alpha (log2 n)^(-10000) | alpha |
+| S, maximum persistent bits per server | n | 1 |
+| C, all four messages including the flag | n^alpha (log2 n)^(-10000) | alpha |
+| P, complete setup for both servers | n (log2 n)^(3/2) | 1 |
+| U, total online server bit operations | n^alpha (log2 n)^(-10000) | alpha |
+| L, query generation and reconstruction | n^alpha (log2 n)^(-10000) | alpha |
+
+Each bound holds for all sufficiently large n, uniformly in DB, i and all
+coins; correctness/privacy hold for all n>=2. For an envelope n^a(log n)^b
+with a>0 the defined growth index is a, since log log n/log n tends to zero.
+These envelopes meet S<=O(n log^2 n), P<=O(n^3 polylog n), and the 9/10
+exponent caps for C,U,L. No constant-probe guarantee is claimed.
+The scored U index equals the best cited candidate's alpha; the improved
+resource is the supported preprocessing envelope, not the primary exponent.
