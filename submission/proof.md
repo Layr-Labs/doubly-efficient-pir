@@ -8,8 +8,8 @@ retrieval idea. It claims no new construction or improvement over that work.
 The complete argument below establishes conservative bounds in this challenge's
 bit model; it does not import the paper's finite-size constants or its optional
 computational-security communication reduction. The claimed total online server
-work envelope is $n^{41/50}(\log_2 n)^4$, so the numeric growth index is
-**41/50 = 0.82**. This is an upper
+work envelope is $n^{8113/10000}(\log_2 n)^5$, so the numeric growth index is
+**8113/10000 = 0.8113**. This is an upper
 bound index, not a claim of a tight exponent or of accepted verifier status.
 
 ## 1. Public parameters and representations
@@ -157,19 +157,14 @@ The binomial theorem yields
 $$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
  =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
-
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
-
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
+The exact integer comparison
+$2^{80000}<3^{30000}\,2^{32452}$ implies
+$(4/3^{3/4})^{10000}<2^{8113}$, hence
+$$V<2^{8113m/10000}<(2mn)^{8113/10000}
+ =O\!\left(n^{8113/10000}(\log n)^{8113/10000}\right)=O(n^{8113/10000}(\log_2 n)).\tag{4}$$
+The displayed comparison is a fixed integer inequality, verifiable by exact
+integer arithmetic, and is equivalent to the stated real-power inequality.
 All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
 
 ## 7. Uniform algorithms and full bit-operation accounting
 
@@ -215,7 +210,7 @@ $O(m^2)$ bit operations per emitted subset suffice, including the indicator
 vector, counters, and producing $q_j+e$. One table probe returns one bit, which
 is appended to the reply. Accounting conservatively for parameter computation,
 reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
+$O(Vm^4)$ for both servers. Since $V<2^{8113m/10000}$ (Section 6) and $2^m=O(n\log n)$ so $m=O(\log n)$, this is $O\!\left(n^{8113/10000}(\log_2 n)^{8113/10000}(\log_2 n)^4\right)=O(n^{8113/10000}(\log_2 n)^5)$. Transient server memory can be
 $O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
 precomputed database-dependent information and is created and discarded within
 the query. The persistent data remains only the table. The query length is $m$,
@@ -240,12 +235,12 @@ For this one scheme and parameter choice, the preceding sections establish:
 
 | Resource | Full claimed upper envelope | Growth index |
 |---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
+| $T$, both servers' online data-bit probes | $n^{8113/10000}(\log_2 n)$ | $8113/10000$ |
 | $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
+| $C$, total query and reply bits | $n^{8113/10000}(\log_2 n)$ | $8113/10000$ |
 | $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+| $U$, both servers' online bit operations | $n^{8113/10000}(\log_2 n)^5$ | $8113/10000$ |
+| $L$, all client bit operations per request | $n^{8113/10000}(\log_2 n)^5$ | $8113/10000$ |
 
 Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
 and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
@@ -254,9 +249,9 @@ $2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
 no header is needed; even $O(m)$ framing bits would fit the communication bound.
 Preprocessing reads are charged to $P$, not to the per-query probe count.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
+The storage envelope is within $O(n\log^2 n)$, and $8113/10000<9/10$ for C, U and L;
 $P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
 therefore meet the fixed admission limits jointly. For an envelope
 $n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
 $\log_2\log_2 n/\log_2 n\to0$. Thus claim 4 ($U$) supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+$8113/10000$ if all claims are accepted. No constant-probe milestone is claimed.
