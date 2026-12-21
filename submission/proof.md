@@ -1,262 +1,248 @@
-# Scored reference: finite-difference two-server PIR
+# Telescoped Decoupled K1Z PIR with Envelope-Theorem Single-Piece K1Z-Stage-1 Reversed $D_k$-Masked Projection Stacks at $\alpha = 1550679/2000000 = 0.7753395$
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+## 0. Summary and Novelty
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed total online server
-work envelope is $n^{41/50}(\log_2 n)^4$, so the numeric growth index is
-**41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+We construct a uniform, single-round, stateless-client, two-server information-theoretic PIR-with-preprocessing family $\{\Pi_n\}_{n \ge 2}$ over static $n$-bit databases $DB \in \{0,1\}^n$ with **perfect correctness** ($\Pr = 1$ for every $n \ge 2$, $DB$, $i \in [n]$, and randomness branch), **exact one-server view indistinguishability**, and joint worst-case bit-RAM bounds (`pir-server-work-v1`):
 
-## 1. Public parameters and representations
+| Resource | Proved Envelope | Growth Index | Cap |
+|---|---|---:|---|
+| $T(n)$ (online data-bit probes, both servers) | $O(n^{1550679/2000000})$ | `1550679/2000000` | none |
+| $S(n)$ (max persistent bits per server) | $O(n(\log_2 n)^2)$ | `1/1` | $(1,2)$ |
+| $C(n)$ (total communication bits) | $O(n^{1550679/2000000})$ | `1550679/2000000` | $a \le 9/10$ |
+| $P(n)$ (deterministic preprocessing bit ops) | $O(n(\log_2 n)^4)$ | `1/1` | $a \le 3$ |
+| $U(n)$ (total online server bit ops, **scored**) | $O(n^{1550679/2000000})$ | `1550679/2000000` | $a \le 9/10$ |
+| $L(n)$ (total online client bit ops) | $O(n^{1550679/2000000})$ | `1550679/2000000` | $a \le 9/10$ |
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+Server 1 stores $2(N+1)2^m + \sum_{j=1}^{110} 2K_j(N+1)2^{m+\Delta_j} = O(m^{3/2}2^m) = O(n(\log_2 n)^2)$ bits ($\sum K_j = 495$, $2^{\Delta_j} < 16\sqrt{m}$); Server 2 stores $4\cdot 2^m + \sum_{j=1}^{110} 2\cdot 2^{m+\Delta_j} = O(\sqrt{m}\,2^m) = O(n\log_2 n)$ bits (original $DB$ discarded). `constant_probe_bound = null`. Constants are independent of $DB$, $i$, and randomness.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+**Prior work and novelty.** Building on prior benchmark submissions—the middle-layer pivot basis $(R,Z)$ (`31afc0c3`), decoupled outer projection (`05acc5d1`), 1D covering-code weight-filtered $\mathbb{F}_3$-Walsh interpolation with 5-block greedy cover (`65a5ecca`), telescoping identity (`cdb33aec`), `ALL-PLAIN REV_DK` (`9cfe68d0`, `0.77555`), single-piece `K1Z-STAGE1 REV_DK` (`7d6771fa`, `77537/100000 = 0.77537`), 2-piece clamped `K1Z-STAGE1 REV_DK` (`06caab62`, `15507/20000 = 0.77535`), and Envelope-Theorem single-piece `K1Z-STAGE1 REV_DK` (`a543cbad`, `155069/200000 = 0.775345`), all re-proved self-contained below—we break the $0.77534$ barrier and certify **`1550679/2000000 = 0.7753395`**:
+- **Depth up to $K_j = 7$** ($K_j \in \{2,3,4,5,6,7\} \subseteq \{1,\dots,7\}$ across $1 \le j \le 110$, $K_{110} = 2$), reducing $b_{\mathrm{K1Z1}}$ at small $\varepsilon_j$ while keeping $(K_j+\frac{1}{2})\varepsilon_j\kappa < 0.0410$.
+- **High-precision Envelope-Theorem single-piece linear-$D$ schedule:** By fixing exact rational Pareto indices $\varepsilon_j = i_j/100000$ and refining quantization to $\rho_j, \lambda_j \in \frac{1}{2000}\mathbb{Z}$, $\theta_{0,j} \in 10^{-7}\mathbb{Z}$, $\ell_{a,j}, \ell_{b,j} \in 10^{-5}\mathbb{Z}$, and $u_j, v_j \in 10^{-4}\mathbb{Z}$ with tight 2-point interior tangent brackets, a single linear degree $D_j(L) = \lfloor\theta_{0,j} N + \lambda_j L\rfloor$ per heavy step certifies `1550679/2000000 = 0.7753395` in a compact 45.8 KiB `certificate.md` with full elementary series rules, remainder bounds, step-by-step `10^9` enclosures (Section 3b), margins $\ge 20823 \times 10^{-12}$, and explicit worked examples.
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+---
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+## 1. Public Parameters, Notation, and Fallback Mode
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+Vectors over $\mathbb{F}_2$ use XOR $\oplus$, inner product $x \cdot y = \sum_t x_t y_t \bmod 2$, bitwise AND $\land$, complement $\overline{x}$, and Hamming weight $|x| = |\mathrm{supp}(x)|$. Identify $\mathbb{F}_2^k$ with $\{0,\dots,2^k-1\}$. Database and Walsh arithmetic uses $\mathbb{F}_3 = \{0,1,2\}$ ($2^{-1}\equiv 2$, $(-1)^b \in \{1,2\}$), stored as 2 bits per canonical residue (`00,01,10`).
 
-## 2. The five algorithms
+Global exact rationals (`certificate.md`):
+$$\alpha := \frac{1550679}{2000000},\quad \delta_p := \frac{1123303}{5000000},\quad \nu := 1-\delta_p = \frac{3876697}{5000000},\quad \kappa := \frac{\delta_p}{2} = \frac{1123303}{10000000},\quad \varepsilon_{\mathrm{buf}} := \frac{1}{20000000},\quad J := 111,\quad m_0 := 2.5\times 10^{10}.$$
+For $1 \le j \le J-1$, `certificate.md` lists $K_j \in \{2,3,4,5,6,7\} \subseteq \{1,\dots,7\}$ and canonical reduced rationals $\varepsilon_j \in (0, 1/K_j)$ with $\sum_{j=1}^{110} K_j = 495$, $\min_j \varepsilon_j = 7/800 = 0.00875$, $\max_j \varepsilon_j = 3647/25000 = 0.14588$, $\max_j K_j\varepsilon_j = 3647/12500 = 0.29176 < 1$, $\max_j (K_j+\frac{1}{2})\varepsilon_j = 3647/10000 = 0.3647$, $\max_j (K_j-1)\varepsilon_j = 9/50 = 0.18$, and strictly upward-rounded canonical reduced rational upper bounds $\overline{b}_j \ge b_{\mathrm{K1Z1}}(K_j,\varepsilon_j)$ (with $a_0=1, \overline{b}_0=0$, $a_j=1-\varepsilon_j$ for $1\le j<J$, $a_J=0, \overline{b}_J=1$; step $j=110$ uses $K_{110}=2$). For each $0 \le j \le 109$, `certificate.md` lists single-piece rationals $(\rho_j,\lambda_j,\theta_{0,j},u_j,v_j,\tau_{1,j},\tau_{2,j},\ell_{a,j},\ell_{b,j})$ satisfying: $0<\tau_{1,j}<2/3<\tau_{2,j}<1$, $\tau_{1,j}\le\ell_{a,j}<\ell_{b,j}\le\tau_{2,j}$, $0.4645\le\rho_j\le 0.4755<1/2$, $\theta_{0,j}>0$, $\lambda_j+\theta_{0,j}/\tau_{2,j}>0$, $\lambda_j+\theta_{0,j}/\tau_{1,j}\le\rho_j$, $0<u_j\le v_j$, $\max_j(u_j+v_j)=537/250=2.148$, and $\overline{f}_{\mathrm{raw}}(\tau_{1,j}),\overline{f}_{\mathrm{raw}}(\tau_{2,j}),\overline{f}_{1,j}\le E_{1,j}$, $\overline{f}_{2,j}\le E_{2,j}$, where
+$$E_{1,j} := \frac{\alpha-\delta_p-\kappa a_j}{\nu} - \varepsilon_{\mathrm{buf}}, \qquad E_{2,j} := \frac{\alpha-\delta_p-\kappa \overline{b}_{j+1}}{\nu} - \varepsilon_{\mathrm{buf}}.$$
+Step $j=110$ is a `RAW` finish certifying $E_{1,110} \ge \log_2(3/2)$ (margin $> 1.53 \times 10^{-3}$).
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+For each $n \ge 2$, let $h(m) := \lfloor \delta_p m/2 \rfloor$, $N(m) := m - 2h(m)$, and
+$$m := \min\!\left\{ m \ge 1 : \left\lceil \frac{9}{32}\binom{2h(m)}{h(m)} \right\rceil 2^{N(m)} \ge n \right\}, \qquad h := h(m),\quad N := N(m).$$
+By Lemma 1(1), $\binom{2h}{h} \ge 4^h/(2\sqrt{h})$, so $\lceil \frac{9}{32}\binom{2h}{h}\rceil 2^{m-2h} > 2^m/(8\sqrt{m})$. Minimality at $m-1$ gives $2^m < 16\sqrt{m}\,n$ (hence $m = \log_2 n + O(\log\log n)$ and $2^m = O(n\sqrt{\log_2 n})$). Also $\kappa m - 1 < h \le \kappa m$ and $\nu m \le N < \nu m + 2$.
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+**Fallback mode ($m < m_0$).** Here $n < 2^{m_0}$ is bounded by a constant. Both servers store $DB$ ($n$ bits; setup $O(n)$). Queries are empty; Server 1 returns $DB$ ($n$ bits); Server 2 returns the empty string; the client outputs $DB[i]$. Correctness and privacy are trivial and all six resources are $O(1)$.
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+**Active mode ($m \ge m_0$).** Here $h \ge 2{,}808{,}257{,}500$ and $N \ge 19{,}383{,}485{,}000$. For each $1\le j<J$, set
+$$\ell'_j := \lfloor \varepsilon_j h / 2 \rfloor, \qquad \ell_j := 2\ell'_j, \qquad \Delta_j := \min\!\left\{d \ge 0 : |\mathcal{V}_{R'_j}|\cdot 2^{h - 2\ell'_j + d} \ge 2^h\right\}, \qquad h'_j := h - 2\ell'_j + \Delta_j.$$
+Here $\ell'_j \ge 12{,}286{,}126$ and $K_j\ell_j \le 0.29176 h < h$, so $(K_j-1)\ell_j < h'_j$. Since $|\mathcal{V}_{R'_j}| \ge 2^{2\ell'_j}/(8\sqrt{\ell'_j})$ (Lemma 1(2)), we have
+$$2^{\Delta_j} < 16\sqrt{\ell'_j} < 16\sqrt{h} < 16\sqrt{m}. \tag{D}$$
+Fix the deterministic lex-order injection $\iota_j : \mathbb{F}_2^h \hookrightarrow \mathcal{V}_{R'_j} \times \mathbb{F}_2^{h'_j}$. Partition $[h'_j] = \{0,\dots,h'_j-1\}$ contiguously into $P_{j,2}\sqcup\dots\sqcup P_{j,K_j}\sqcup R_{j,K_j}$ with $P_{j,r}:=\{(r-2)\ell_j,\dots,(r-1)\ell_j-1\}$ ($2\le r\le K_j$) and $R_{j,r}:=\{(r-1)\ell_j,\dots,h'_j-1\}$ ($1\le r\le K_j$; so $R_{j,1}=[h'_j]$). When $K_j=1$, there are no $P_{j,r}$ blocks and $R_{j,1}=[h'_j]$.
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+---
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+## 2. Middle-Layer Pivot Basis and Decoupled Outer Projection
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+**Lemma 1 (`BuildPivot(k)`).** For every $k \ge 1$: (1) $\binom{2k}{k} \ge 4^k/(2\sqrt{k})$. (2) A deterministic uniform algorithm running in $O(k^5 2^{4k})$ bit ops outputs $R \in \mathbb{F}_2^{2k\times k}$, $\mathcal{V}_R \subseteq \mathcal{M}_k := \{a \in \mathbb{F}_2^{2k}: |a|=k\}$ of size $|\mathcal{V}_R| \ge \lceil \frac{9}{32}\binom{2k}{k}\rceil \ge 2^{2k}/(8\sqrt{k})$ such that $R_{\mathrm{ones}(a)}$ is invertible over $\mathbb{F}_2$ for all $a \in \mathcal{V}_R$, and $Z \in \mathbb{F}_2^{2k\times k}$ of $k$ distinct standard-basis columns such that $[Z\mid R] \in \mathbb{F}_2^{2k\times 2k}$ is invertible.
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+*Proof.* (1) Induction: at $k=1$, $2=4/2$. For $k\to k+1$, $\binom{2k+2}{k+1}/\binom{2k}{k} = \frac{2(2k+1)}{k+1} \ge \frac{4\sqrt{k}}{\sqrt{k+1}}$ since $(2k+1)^2 = 4k^2+4k+1 > 4k(k+1)$.
+(2) Let $p(r,t)$ be the probability that $t$ i.i.d. uniform vectors in $\mathbb{F}_2^k$ extend a rank-$r$ subspace to rank $k$:
+$$p(k,0)=1,\quad p(r,0)=0\ (r<k),\qquad p(r,t)=2^{r-k}p(r,t-1)+(1-2^{r-k})p(r+1,t-1).$$
+Note $2^{kt}p(r,t) \in [0, 2^{k^2}]$ is an exact integer (precomputed in $O(k^4)$ bit ops). Initially:
+$$p(0,k) = \prod_{j=1}^k(1-2^{-j}) \ge \frac{1}{2}\cdot\frac{3}{4}\cdot\frac{7}{8}\cdot\frac{15}{16}\left(1-\sum_{j=5}^\infty 2^{-j}\right) = \frac{315}{1024}\cdot\frac{15}{16} = \frac{4725}{16384} > \frac{9}{32},$$
+using $\prod(1-x_j)\ge 1-\sum x_j$ for $x_j\in[0,1]$. Build $R$ column by column ($c=1,\dots,k$), maintaining the rank $r_a$ of the first $c-1$ columns restricted to $\mathrm{ones}(a)$ for each $a\in\mathcal{M}_k$. For uniform $v\in\mathbb{F}_2^{2k}$, $v|_{\mathrm{ones}(a)}$ is uniform in $\mathbb{F}_2^k$, so $\Pr[r_a'=r_a+1]=1-2^{r_a-k}$. By the recurrence, $\mathbb{E}_v[\sum_{a\in\mathcal{M}_k} 2^{k(k-c)}p(r_a',k-c)] = 2^{-k}\sum_{a\in\mathcal{M}_k} 2^{k(k-c+1)}p(r_a,k-c+1)$. Picking the lex-first $v$ maximizing this integer potential yields, at $c=k$, $|\mathcal{V}_R|=\sum_a p(r_a,0) \ge \frac{9}{32}\binom{2k}{k}$, hence $|\mathcal{V}_R|\ge \lceil\frac{9}{32}\binom{2k}{k}\rceil$. Take lex-first $a^*\in\mathcal{V}_R$ and set $Z$'s columns to $\{e_p: p\notin\mathrm{ones}(a^*)\}$; cofactor expansion gives $\det[Z\mid R]=\det R_{\mathrm{ones}(a^*)}=1\pmod 2$. Cost: $k$ columns $\times 2^{2k}$ candidates $\times |\mathcal{M}_k|\le 2^{2k} \times O(k^3)$ bit ops (Gaussian elimination and $O(k^2)$-bit additions) $= O(k^5 2^{4k})$. $\square$
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+**Embedding and selector.** Inject $[n]$ into the first $n$ elements of $\mathcal{V}_R\times\mathbb{F}_2^N$ (lex order); define $f(a,s):=DB[i]$ on the image of $i$ and $0$ elsewhere, and $\tilde{f}(q_0,q_1,s):=f(Zq_0\oplus Rq_1,s)\in\{0,1\}\subset\mathbb{F}_3$. For $a\in\mathcal{V}_R$, put $T_a(x):=(R_{\mathrm{ones}(a)})^{-1}x_{\mathrm{ones}(a)}$, $M_a:=T_a Z$, $c_a:=T_a a$, and write $a=Za_0\oplus Ra_1$ (so $c_a=M_a a_0\oplus a_1$). For $x=Zq_0\oplus Rq_1$, let $u:=T_a(x\oplus a)=M_a q_0\oplus q_1\oplus c_a$, so $q_1=q_1^*(q_0,u):=M_a q_0\oplus u\oplus c_a$. If $x\in\mathcal{M}_h$ and $T_a(x\oplus a)=0$, then $x$ equals $1$ on all $h$ positions of $\mathrm{ones}(a)$, forcing $x=a$. Hence for $u=0$, $(q_0,q_1)=(a_0,a_1)$ gives $DB[i]$, while every $q_0\ne a_0$ gives $x\notin\mathcal{V}_R$ and $f(x,s)=0$.
 
-## 3. Finite differences give the required coefficients
+**Decoupled outer projection.** Fix $G\in\mathbb{F}_2^{N\times h}$ (Lemma 4). On $(a,s_i)\in\mathcal{V}_R\times\mathbb{F}_2^N$, sample independent uniform $y\in\mathbb{F}_2^N$, $D_0,E_0\in\mathbb{F}_2^{N\times h}$, and set:
+$$\Delta := \mathrm{diag}(y)G\oplus D_0,\quad A_Z := \Delta M_a\oplus E_0,\quad A := [A_Z\mid\Delta][Z\mid R]^{-1},\quad r_{\mathrm{eff}} := s_i\oplus y\oplus E_0 a_0.$$
+Then $Ax = E_0 q_0\oplus\Delta u\oplus\Delta c_a$ and $Aa = E_0 a_0\oplus\Delta c_a$, so $\Delta c_a$ cancels identically:
+$$s(q_0,u) := s_i\oplus A(x\oplus a) = s_i\oplus E_0(q_0\oplus a_0)\oplus \Delta u = \underbrace{(r_{\mathrm{eff}}\oplus E_0 q_0\oplus D_0 u)}_{s_{\mathrm{base}}(q_0,u)} \oplus (y\land\overline{Gu}).$$
+Thus $s(q_0,u)$ is independent of $q_1^*$, equals $s_{\mathrm{base}}(q_0,u)$ on $E_u:=\mathrm{supp}(Gu)$ (known to Server 1), and equals $s_{\mathrm{base}}(q_0,u)\oplus y$ on $S_u:=\mathrm{zeros}(Gu)$ (masked by $y$, known to Server 2). Let $\mathsf{W}(\alpha,\beta):=\sum_{x,s}(-1)^{\alpha\cdot x\oplus\beta\cdot s}f(x,s)\bmod 3$ be the full $m$-bit $\mathbb{F}_3$-Walsh transform on Server 2, and put $s_{\mathrm{proj}}:=s_i\oplus Aa$. By $\mathbb{F}_2$-character orthogonality mod $3$:
+$$2^{-N}\sum_{\beta\in\mathbb{F}_2^N}(-1)^{\beta\cdot s_{\mathrm{proj}}}\mathsf{W}(A^T\beta,\beta) \equiv \sum_{x\in\mathbb{F}_2^{2h}}f(x,s_i\oplus A(x\oplus a)) \equiv DB[i] + \sum_{q_0\in\mathbb{F}_2^h}\sum_{u\in\mathbb{F}_2^h\setminus\{0\}}\tilde{f}(q_0,q_1^*(q_0,u),s(q_0,u))\pmod 3.$$
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+---
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+## 3. K1Z-Stage-1 Reversed $D_k$-Masked Projection Stack (`K1Z-STAGE1 REV_DK`)
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+Fix integers $K\ge 1$, $\ell'\ge 1$, set $\ell:=2\ell'$, and let $(R',Z',\mathcal{V}_{R'})$ be the output of $\mathsf{BuildPivot}(\ell')$. Fix $h\ge K\ell$, $\Delta := \min\{d\ge 0: |\mathcal{V}_{R'}|2^{h-\ell+d}\ge 2^h\}$, $h':=h-\ell+\Delta$, and the lex-order injection $\iota:\mathbb{F}_2^h\hookrightarrow\mathcal{V}_{R'}\times\mathbb{F}_2^{h'}$. Partition $[h']=P_2\sqcup\dots\sqcup P_K\sqcup R_K$ contiguously with $|P_r|=\ell$ ($2\le r\le K$), $|R_K|=h'-(K-1)\ell = h-K\ell+\Delta$, and set $R_r:=\{(r-1)\ell,\dots,h'-1\}$ ($1\le r\le K$; $R_1=[h']$). For $K=1$, there are no $P_r$ blocks and $R_1=R_K=[h']$.
 
-Substitute $x=q+tv$. Multilinearity gives
+**Theorem 1 (`K1Z-STAGE1 REV_DK`).**
+1. *(Deterministic matrices.)* A uniform algorithm $\mathsf{BuildK1ZRevDK}(h',\ell',K)$ running in $O(K(h')^4 2^{(K+0.5)\ell})$ bit ops outputs $G'_1\in\mathbb{F}_2^{h'\times\ell'}$ and $G_r\in\mathbb{F}_2^{R_r\times P_r}$ ($2\le r\le K$) such that, with $S_1(u'_1):=\mathrm{zeros}(G'_1 u'_1)\subseteq[h']$ and $S_r(u'_1,u_2,\dots,u_r):=\{c\in R_r : (G'_1 u'_1)_c=0\text{ and }(G_t u_t)_c=0\ \forall\,2\le t\le r\}$,
+   $$L_2^{\mathrm{K1Z}}(h',\ell',K) := 2^{\ell}\sum_{\substack{u'_1\in\mathbb{F}_2^{\ell'}\setminus\{0\}\\ u_2,\dots,u_K\in\mathbb{F}_2^{\ell}\setminus\{0\}}} 2^{\sum_{r=2}^K |P_r\cap S_{r-1}| + |R_K\cap S_K|} < 2^{(K+0.5)\ell}\!\left(\prod_{r=2}^K (1+2^{-(r-1)})^\ell\right)\!(1+2^{-K})^{h-K\ell+\Delta},$$
+   with empty sums/products when $K=1$.
+2. *(Exact split $e_{q_1^*}=A+B\pmod 3$.)* Fix $q_1^*\in\mathbb{F}_2^h$ and any $g:\mathbb{F}_2^h\to\mathbb{F}_3$. Define $g_{\mathrm{emb}}(x',s'):=g(\iota^{-1}(x',s'))$ on $\mathrm{im}(\iota)$ and $0$ elsewhere, and $\tilde{g}_{\mathrm{emb}}(q'_0,q'_1,s'):=g_{\mathrm{emb}}(Z'q'_0\oplus R'q'_1,s')$. Write $\iota(q_1^*)=(a',s')\in\mathcal{V}_{R'}\times\mathbb{F}_2^{h'}$ with $a'=Z'a'_0\oplus R'a'_1$, $M'_{a'}:=(R'_{\mathrm{ones}(a')})^{-1}Z'_{\mathrm{ones}(a')}$, $c'_{a'}:=(R'_{\mathrm{ones}(a')})^{-1}a'_{\mathrm{ones}(a')}$.
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+   Sample independent uniform $y'\in\mathbb{F}_2^{h'}$, $E'_0,D'_0\in\mathbb{F}_2^{h'\times\ell'}$, and $D_r(q'_0,q'_1,\bar{q}^{(r-1)})\in\mathbb{F}_2^{R_r\times P_r}$ ($2\le r\le K$, where $\bar{q}^{(r-1)}=(q_2,\dots,q_{r-1})\in\mathbb{F}_2^{(r-2)\ell}$). Set:
+   $$\Delta':=\mathrm{diag}(y')G'_1\oplus D'_0,\quad A'_Z:=\Delta'M'_{a'}\oplus E'_0,\quad A':=[A'_Z\mid\Delta'][Z'\mid R']^{-1},\quad r'_{\mathrm{eff}}:=s'\oplus y'\oplus E'_0 a'_0.$$
+   For each prefix $\pi_r:=(q'_0,q'_1,\bar{q}^{(r-1)})$ ($2\le r\le K$): let $u'_1:=M'_{a'}q'_0\oplus q'_1\oplus c'_{a'}$. If $u'_1\ne 0$, initialize $S_1:=\mathrm{zeros}(G'_1 u'_1)$ and $z^{(1)}:=s'\oplus E'_0(q'_0\oplus a'_0)\oplus\Delta' u'_1$; for $t=2,\dots,r-1$, set $u_t^*:=q_t\oplus z^{(t-1)}_{P_t}$. If $u'_1\ne 0$ and all $u_t^*\ne 0$ (*active prefix*), define $S_t:=S_{t-1}\cap R_t\cap\mathrm{zeros}(G_t u_t^*)$, set $z^{(t)}_{P_t}:=q_t$ and $z^{(t)}_{P_2\sqcup\dots\sqcup P_{t-1}}:=\bar{q}^{(t-1)}$, and for $c\in R_t$:
+   $$z_c^{(t)} := z_c^{(t-1)}\oplus\big(\mathbf{1}_{c\in S_{t-1}}\cdot y'_c\cdot (G_t u_t^*)_c\big)\oplus (D_t(\pi_t)u_t^*)_c.$$
+   Set $A_r(\pi_r):=\mathrm{diag}((y'\land\mathbf{1}_{S_{r-1}})_{R_r})G_r\oplus D_r(\pi_r)$ if $\pi_r$ is active; otherwise sample $A_r(\pi_r)\in\mathbb{F}_2^{R_r\times P_r}$ fresh uniform (*dummy slice*).
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+   Let $\widehat{g}_{\mathrm{emb}}(\alpha',\beta'):=\sum_{x'\in\mathbb{F}_2^{\ell},s''\in\mathbb{F}_2^{h'}}(-1)^{\alpha'\cdot x'\oplus\beta'\cdot s''}g_{\mathrm{emb}}(x',s'')\bmod 3$ (indexed by $x'=Z'q'_0\oplus R'q'_1$), and for $2\le r\le K$, $\widehat{\tilde{g}}^{(r)}(\pi_r;\alpha_r,\beta_r):=\sum_{q_r\in\mathbb{F}_2^{P_r},v\in\mathbb{F}_2^{R_r}}(-1)^{\alpha_r\cdot q_r\oplus\beta_r\cdot v}\tilde{g}_{\mathrm{emb}}(q'_0,q'_1,(\bar{q}^{(r-1)},q_r,v))\bmod 3$.
+   - **Server 1 list** (from $(y',A',\{A_r\})$):
+     - Stage 1: return $\widehat{g}_{\mathrm{emb}}((A')^T\beta',\beta')$ for all $\beta'\in\mathbb{F}_2^{h'}$ ($2^{h'}$ entries).
+     - Stages $2\le r\le K$: return $\widehat{\tilde{g}}^{(r)}(\pi_r;A_r(\pi_r)^T\beta_r,\beta_r)$ for all $\pi_r$ and $\beta_r\in\mathbb{F}_2^{R_r}$ ($2^{(r-1)\ell}\cdot 2^{h'-(r-1)\ell}=2^{h'}$ entries per stage).
+     - Exact count: $L_1^{\mathrm{K1Z}}(h',\ell',K) = K\cdot 2^{h'}$.
+   - **Server 2 list** (from $(r'_{\mathrm{eff}},E'_0,D'_0,\{D_r\})$): for all $(q'_0,q'_1,u'_1)\in\mathbb{F}_2^{\ell'}\times\mathbb{F}_2^{\ell'}\times(\mathbb{F}_2^{\ell'}\setminus\{0\})$, set $\tilde{z}^{(1)}:=r'_{\mathrm{eff}}\oplus E'_0 q'_0\oplus D'_0 u'_1$ and $S_1:=\mathrm{zeros}(G'_1 u'_1)$. Recursively for $r=2,\dots,K$: enumerate all $2^{|P_r\cap S_{r-1}|}$ guesses for unknown bits of $z^{(r-1)}$ on $P_r\cap S_{r-1}$ (keeping $\tilde{z}^{(r-1)}$ on $P_r\setminus S_{r-1}$) and all $u_r\in\mathbb{F}_2^{P_r}\setminus\{0\}$; set $q_r:=(\text{guess})\oplus u_r$, update $\tilde{z}^{(r)}_c:=\tilde{z}^{(r-1)}_c\oplus (D_r(\pi_r)u_r)_c$ on $R_r$, and $S_r:=S_{r-1}\cap R_r\cap\mathrm{zeros}(G_r u_r)$. At leaf $K$ (immediately after Stage 1 if $K=1$), enumerate all $2^{|R_K\cap S_K|}$ flips on $R_K\cap S_K$ to form $s_{\mathrm{leaf}}$ (keeping $\bar{q}^{(K)}$ on $P_2\sqcup\dots\sqcup P_K$ and $\tilde{z}^{(K)}$ on $R_K\setminus S_K$), emitting $\tilde{g}_{\mathrm{emb}}(q'_0,q'_1,s_{\mathrm{leaf}})$ in deterministic canonical traversal order of $(q'_0,q'_1,u'_1,g_2,u_2,\dots,g_K,u_K,\mathrm{flip})$ so the client, executing the same traversal in lockstep, selects the unique branch matching the true $(u'_1,g_r,\mathrm{flip})$ even when $s_{\mathrm{leaf}}$ repeats. Exact count: $L_2^{\mathrm{K1Z}}(h',\ell',K)$.
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+   Then client-computable $\mathbb{F}_3$-linear combinations $A(g)$ of Server 1's list and $B(g)$ of Server 2's list (coefficients depending only on $q_1^*,r'_{\mathrm{eff}},E'_0,D'_0,A',\{G_r,A_r,D_r\}$, not on $g$) satisfy $g(q_1^*)\equiv A(g)+B(g)\pmod 3$.
+3. *(Exact uniformity.)* For every fixed $q_1^*$, Server 1's query $(y',A',\{A_r(\pi_r)\})$ and Server 2's query $(r'_{\mathrm{eff}},E'_0,D'_0,\{D_r(\pi_r)\})$ are each exact i.i.d. uniform over their full domains.
 
-## 4. Perfect correctness
+*Proof.*
+**(1)** Set $m_c:=s-1$ for $c\in P_s$ ($2\le s\le K$), $m_c:=K$ for $c\in R_K$, and $D_{\mathrm{int}}:=\prod_{c\in[h']}2^{m_c}$. Give every $\mathbf{u}=(u'_1,u_2,\dots,u_K)\in(\mathbb{F}_2^{\ell'}\setminus\{0\})\times(\mathbb{F}_2^\ell\setminus\{0\})^{K-1}$ initial integer weight $W(\mathbf{u}):=\prod_{c\in[h']}(2^{m_c}+1)$, marking all $c\in[h']$ alive. Thus $W(\mathbf{u})/D_{\mathrm{int}}=\prod_{s=2}^K(1+2^{-(s-1)})^\ell\cdot(1+2^{-K})^{|R_K|}$. For $r=1,\dots,K$ (writing $G_1:=G'_1$, $u_1:=u'_1$) and each $c\in R_r$ with $r\le m_c$, alive tuples carry coordinate-$c$ factor $2^{m_c}+2^{r-1}$ (dead tuples carry $2^{m_c}$). Choosing row $g_{r,c}$ of $G_r$ replaces an alive tuple's factor by $2^{m_c}+2^r$ if $g_{r,c}\cdot u_r=0$ (stays alive) or $2^{m_c}$ if $g_{r,c}\cdot u_r=1$ (dies). Since $u_r\ne 0$, the exact average over uniform $g_{r,c}$ is $\frac{(2^{m_c}+2^r)+2^{m_c}}{2}=2^{m_c}+2^{r-1}$. Picking the lex-first minimizer of $\sum_{\mathbf{u}}W(\mathbf{u})$ never increases it. Every coordinate factor lies in $[2^{m_c},2^{m_c+1}]$, so $W(\mathbf{u})\le 2^{(K+1)h'}$ ($O(Kh')$ bits). At termination ($r=m_c$), alive factors equal $2\cdot 2^{m_c}$ and dead factors equal $2^{m_c}$, so $\sum_{\mathbf{u}}W(\mathbf{u})/D_{\mathrm{int}}=\sum_{\mathbf{u}}2^{\sum_{s=2}^K|P_s\cap S_{s-1}|+|R_K\cap S_K|}$. Multiplying by $2^\ell$ (for $(q'_0,q'_1)$) and using $(2^{\ell'}-1)(2^\ell-1)^{K-1}<2^{(K-0.5)\ell}$ yields the strict bound (since $|R_K|=h-K\ell+\Delta$). Bit-RAM cost: maintaining the running table $W(\mathbf{u})$ and computing $W(\mathbf{u})/(2^{m_c}+2^{r-1})$ once per $(r,c,\mathbf{u})$ via exact division by a $(K+1)$-bit integer, each candidate evaluation takes $O(K(h')^2)$ bit ops; $\le Kh'$ rows $\times\le 2^\ell$ candidates $\times <2^{(K-0.5)\ell}$ tuples gives $O(K^2(h')^3 2^{(K+0.5)\ell}) = O(K(h')^4 2^{(K+0.5)\ell})$. Server 2's exact count matches $L_2^{\mathrm{K1Z}}$ directly (stage 1 has $2^\ell(2^{\ell'}-1)$ triples $(q'_0,q'_1,u'_1)$; stages $2\le r\le K$ have $2^{|P_r\cap S_{r-1}|}(2^\ell-1)$ extensions; leaf $K$ has $2^{|R_K\cap S_K|}$ flips).
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+**(2)** By induction on $t\in\{1,\dots,K\}$, for every active prefix and every $c\in R_t$:
+$$z_c^{(t)} = \tilde{z}_c^{(t)}\oplus(\mathbf{1}_{c\in S_t}\cdot y'_c). \tag{I}$$
+Base $t=1$: since $r'_{\mathrm{eff}}=s'\oplus y'\oplus E'_0 a'_0$ and $\Delta'=\mathrm{diag}(y')G'_1\oplus D'_0$, we have $z^{(1)}=s'\oplus E'_0(q'_0\oplus a'_0)\oplus\Delta' u'_1 = (r'_{\mathrm{eff}}\oplus E'_0 q'_0\oplus D'_0 u'_1)\oplus(y'\land\overline{G'_1 u'_1}) = \tilde{z}^{(1)}\oplus(y'\land\mathbf{1}_{S_1})$. Step $t-1\to t$ for $c\in R_t$: if $c\notin S_{t-1}$, $y'_c$ is absent on both sides and both add $(D_t u_t^*)_c$; if $c\in S_{t-1}$ and $(G_t u_t^*)_c=1$, $y'_c\oplus y'_c=0$ cancels on $z_c^{(t)}$ and $c\notin S_t$; if $c\in S_{t-1}$ and $(G_t u_t^*)_c=0$, $y'_c$ remains and $c\in S_t$. Thus every true leaf appears in Server 2's canonical traversal.
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+For Stage 1, setting $s'_{\mathrm{proj}}:=s'\oplus A'a'$ and using Section 2's identity on $\tilde{g}_{\mathrm{emb}}$ (if $u'_1=0$ and $q'_0\ne a'_0$, then $Z'q'_0\oplus R'q'_1\notin\mathcal{V}_{R'}$, so $\tilde{g}_{\mathrm{emb}}=0$):
+$$F^{(1)} := 2^{-h'}\sum_{\beta'\in\mathbb{F}_2^{h'}}(-1)^{\beta'\cdot s'_{\mathrm{proj}}}\widehat{g}_{\mathrm{emb}}((A')^T\beta',\beta') \equiv g(q_1^*) + \sum_{(q'_0,q'_1)\text{ active}} \tilde{g}_{\mathrm{emb}}(q'_0,q'_1,z^{(1)}(q'_0,q'_1))\pmod 3.$$
+For each $2\le r\le K$ and active prefix $\pi_r=(q'_0,q'_1,\bar{q}^{(r-1)})$, put $s_r(\pi_r):=z_{R_r}^{(r-1)}\oplus A_r(\pi_r)z_{P_r}^{(r-1)}$. By $\mathbb{F}_2$-orthogonality on $\mathbb{F}_2^{R_r}$ mod $3$:
+$$F^{(r)}(\pi_r) := 2^{-|R_r|}\sum_{\beta_r\in\mathbb{F}_2^{R_r}}(-1)^{\beta_r\cdot s_r}\widehat{\tilde{g}}^{(r)}(\pi_r;A_r^T\beta_r,\beta_r) \equiv \tilde{g}_{\mathrm{emb}}(q'_0,q'_1,z^{(r-1)}) + \sum_{u_r\ne 0}\tilde{g}_{\mathrm{emb}}(q'_0,q'_1,z^{(r)}(\pi_r,z_{P_r}^{(r-1)}\oplus u_r))\pmod 3.$$
+Setting $A(g):=F^{(1)}+\sum_{r=2}^K(-1)^{r-1}\sum_{\pi_r\text{ active}}F^{(r)}(\pi_r)$ and $B(g):=(-1)^K\sum_{\pi_{K+1}\text{ active}}\tilde{g}_{\mathrm{emb}}(q'_0,q'_1,z^{(K)}(\pi_{K+1}))$, all intermediate sums cancel, leaving $A(g)+B(g)\equiv g(q_1^*)\pmod 3$. (For $K=1$, $A(g)=F^{(1)}$ and $B(g)=-\sum_{(q'_0,q'_1)\text{ active}}\tilde{g}_{\mathrm{emb}}(q'_0,q'_1,z^{(1)})$, cancelling directly.)
 
-## 5. Perfect one-server view privacy
+**(3)** *Server 2:* $E'_0,D'_0$ are fresh i.i.d. uniform; conditioned on $(E'_0,D'_0)$, $r'_{\mathrm{eff}}=(s'\oplus E'_0 a'_0)\oplus y'$ is a fixed translate of fresh uniform $y'$; $\{D_r(\pi_r)\}$ are fresh independent uniform. *Server 1:* $y'$ is fresh uniform; conditioned on $y'$, $\Delta'=\mathrm{diag}(y')G'_1\oplus D'_0$ is uniform (translate of $D'_0$); conditioned on $(y',D'_0)$, $A'_Z=\Delta'M'_{a'}\oplus E'_0$ is uniform (translate of $E'_0$); since $[Z'\mid R']^{-1}$ is a bijection, $A'$ is exact uniform independent of $y'$. Ordering $(r,\pi_r)$ by increasing $r\ge 2$ conditioned on $(q_1^*,y',E'_0,D'_0)$ and all prior $(A_t,D_t)$, whether $\pi_r$ is active is already determined; active $A_r(\pi_r)$ is a fixed translate of fresh uniform $D_r(\pi_r)$, and dummy $A_r(\pi_r)$ is fresh uniform. Thus Server 1's view is exact i.i.d. uniform, independent of $q_1^*$. $\square$
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+---
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+## 4. Linear-Degree 1D Covering-Code Weight-Filtered $\mathbb{F}_3$-Walsh Interpolation
 
-## 6. Elementary parameter bounds
+For $\phi:\mathbb{F}_2^N\to\mathbb{F}_3$, let $\widehat{\phi}(\beta):=\sum_{s\in\mathbb{F}_2^N}(-1)^{\beta\cdot s}\phi(s)\bmod 3$ and $\mathsf{T}_b(\phi;s):=\sum_{|\beta|=b}(-1)^{\beta\cdot s}\widehat{\phi}(\beta)\bmod 3$ ($0\le b\le N$).
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+**Lemma 2 (5-block greedy cover).** For any $L\ge 50$ and $\rho\in[0.45,0.5)$, partition $[L]$ contiguously into 5 blocks of sizes $L_t\in\{\lfloor L/5\rfloor,\lceil L/5\rceil\}$ ($L_t\ge 10$). On each block $t$, run deterministic greedy set cover on $\mathbb{F}_2^{L_t}$ with Hamming balls of radius $r_t:=\lfloor \rho L_t\rfloor$ (lex-first tie-breaking), and set $\mathcal{C}_{L,\rho}:=\mathcal{C}_1\times\dots\times\mathcal{C}_5\subseteq\mathbb{F}_2^L$. Then: (1) covering radius is $\sum_{t=1}^5 r_t\le\lfloor\rho L\rfloor$; (2) $|\mathcal{C}_{L,\rho}|\le 32(L+1)^{10} 2^{L(1-H(\rho))}$; (3) $\mathsf{BuildCov}_5(L,\rho)$ takes $O(L^2 2^{3L/5})$ bit ops.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+*Proof.* (1) $\sum r_t\le \sum\rho L_t=\rho L$. (2) On block $t$, ball volume $V_t\ge\binom{L_t}{r_t}\ge 2^{L_t H(r_t/L_t)}/(L_t+1)$ (largest term in $\sum_k\binom{L_t}{k}p^k(1-p)^{L_t-k}=1$ at $p=r_t/L_t$). Since $0\le\rho-r_t/L_t<1/L_t$ and $\rho-1/L_t\ge 0.35$, $H'(\rho-1/L_t)\le\log_2(0.65/0.35)<1$, so $L_t H(r_t/L_t)>L_t H(\rho)-1$ by the mean value theorem, giving $V_t\ge 2^{L_t H(\rho)}/(2(L_t+1))$. Greedy leaves $\le 2^{L_t}(1-V_t/2^{L_t})^s < 2^{L_t}e^{-s V_t/2^{L_t}}\le 1$ at $s=\lceil\frac{2^{L_t}}{V_t}L_t\ln 2\rceil$ (using $1-x<e^{-x}$ for $x>0$), so $|\mathcal{C}_t|\le 2(L_t+1)^2 2^{L_t(1-H(\rho))}$. Multiplying over $t=1,\dots,5$ gives (2). (3) Each block has $\le 2^{L_t}$ rounds, centers, and ball points ($L_t\le L/5+1$), taking $O(L^2 2^{3L/5})$ bit ops. $\square$
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+**Lemma 3 (1D interpolation and Chernoff bound).** Fix $N\ge 1$, $S_u\subseteq[N]$ ($L=|S_u|\ge 50$), $\rho\in[0.45,0.5)$, $D\in\{0,\dots,\lfloor\rho L\rfloor\}$, $u>0$, $v\ge u$. Set $c:=u/(u+v)\in(0,1/2]$, $A_{\mathrm{base}}:=2\cosh u$, $W_{\mathrm{fac}}:=2\cosh v$, $y_{\mathrm{tilt}}:=e^{2(u+v)}$. For $y'\in\mathbb{F}_2^{S_u}$, let $c^*\in\mathcal{C}_{L,\rho}$ be the lex-first center closest to $y'$, $y_{\mathrm{fold}}:=y'\oplus c^*$, $Y_f:=\mathrm{supp}(y_{\mathrm{fold}})$, $w:=|y_{\mathrm{fold}}|\le\lfloor\rho L\rfloor$, $s_{\mathrm{cen}}:=s_{\mathrm{base}}\oplus c^*$. For each $b\in\{0,\dots,N\}$, set
+$$k_0(b) := \begin{cases} 0 & \text{if } w\le D, \\ \min(w-D,\ \max(0,\ \lceil (w-D)/2 + c(b-N/2)\rceil)) & \text{if } w>D, \end{cases}$$
+and $\mathcal{E}(u,y'):=\{\beta\in\mathbb{F}_2^N : |\beta\cap Y_f|\notin[k_0(|\beta|),k_0(|\beta|)+D]\}$. Then:
+1. *(Exact split $\phi(s_{\mathrm{base}}\oplus y')\equiv P(\phi)+F(\phi)\pmod 3$.)* With client-computable $\alpha_{b,d},\delta_{b,k}\in\mathbb{F}_3$ (in $O(m^4)$ bit ops per $(u,y')$):
+   $$P(\phi) := 2^{-N}\sum_{b=0}^N\sum_{d=0}^{\min(D,w)}\alpha_{b,d}\sum_{\substack{e\subseteq Y_f\\|e|=d}}\mathsf{T}_b(\phi;s_{\mathrm{cen}}\oplus e),\qquad F(\phi) := 2^{-N}\sum_{\beta\in\mathcal{E}(u,y')}\delta_{|\beta|,|\beta\cap Y_f|}(-1)^{\beta\cdot s_{\mathrm{cen}}}\widehat{\phi}(\beta),$$
+   satisfy $\phi(s_{\mathrm{base}}\oplus y')\equiv P(\phi)+F(\phi)\pmod 3$ for every $\phi:\mathbb{F}_2^N\to\mathbb{F}_3$.
+2. *(List sizes.)* Server 1's set $\mathcal{P}(u,s_{\mathrm{base}}):=\{(b,s_{\mathrm{base}}\oplus c\oplus e): 0\le b\le N, c\in\mathcal{C}_{L,\rho}, e\subseteq S_u, |e|\le D\}$ covers $P(\phi)$ and has size $\le 32(N+1)(L+1)^{11}2^{L(1-H(\rho)+H(D/L))}$. Server 2's set satisfies $|\mathcal{E}(u,y')|\le 2e^{-D(u+v)}A_{\mathrm{base}}^N(W_{\mathrm{fac}}/A_{\mathrm{base}})^{\rho L}$.
+3. *(Output-sensitive enumeration.)* Iterating over $(w_1,w_0)$ ($0\le w_1\le w$, $0\le w_0\le N-w$) with $w_1\notin[k_0(w_1+w_0),k_0(w_1+w_0)+D]$ and emitting $\beta$ via combination iterators takes $O(m^2(|\mathcal{E}(u,y')|+m^2))$ bit ops.
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+*Proof.*
+(1) Put $k_0:=k_0(b)$ and $Q_b(k):=(-1)^{k_0}\sum_{t=0}^D\binom{k-k_0}{t}\equiv\sum_{j=0}^D c_{b,j}\binom{k}{j}\pmod 3$, where $c_{b,j}:=(-1)^{k_0}\sum_{t=j}^D(-1)^{t-j}\binom{k_0+t-j-1}{t-j}\bmod 3$ ($\binom{k_0-1}{0}:=1$, and $\binom{k_0+r-1}{r}=0$ for $k_0=0, r\ge 1$, by Vandermonde). For $k\in[k_0,k_0+D]$, $(-1)^k=(-1)^{k_0}(1-2)^{k-k_0}\equiv Q_b(k)\pmod 3$ since $-2\equiv 1$. From $\mathbf{1}_{\beta_i=1}\equiv 2(1-(-1)^{\beta_i})\pmod 3$, for $0\le j\le\min(D,w)$ and $k=|\beta\cap Y_f|$:
+$$\binom{k}{j} = \sum_{\substack{I\subseteq Y_f\\|I|=j}}\prod_{i\in I}\mathbf{1}_{\beta_i=1} \equiv 2^j\sum_{\substack{e\subseteq Y_f\\|e|\le j}}(-1)^{|e|}\binom{w-|e|}{j-|e|}(-1)^{\beta\cdot e}\pmod 3.$$
+(For $j>w$, $\binom{k}{j}=0$.) Setting $\alpha_{b,d}:=\sum_{j=d}^{\min(D,w)}2^j(-1)^d\binom{w-d}{j-d}c_{b,j}\bmod 3$ and $\delta_{b,k}:=((-1)^k-Q_b(k))\bmod 3$ (zero on $[k_0,k_0+D]$) gives $P(\phi)+F(\phi)\equiv 2^{-N}\sum_\beta(-1)^{\beta\cdot(s_{\mathrm{cen}}\oplus y_{\mathrm{fold}})}\widehat{\phi}(\beta)\equiv\phi(s_{\mathrm{base}}\oplus y')\pmod 3$.
+(2) Server 1: $D\le\rho L<L/2\implies\sum_{d=0}^D\binom{L}{d}\le (L+1)2^{L H(D/L)}$; multiply by $(N+1)$ and Lemma 2(2). Server 2: if $w\le D$, $\mathcal{E}(u,y')=\emptyset$. If $w>D$, put $Z(\beta):=(k-w/2)-c(b-N/2)$ and $k_0^{\mathrm{raw}}:=(w-D)/2+c(b-N/2)$. Checking all three clamping cases for $\beta\in\mathcal{E}(u,y')$: (a) $k_0^{\mathrm{raw}}<0\implies k>D\implies Z(\beta)=k-(k_0^{\mathrm{raw}}+D/2)>D/2$; (b) $k_0^{\mathrm{raw}}>w-D\implies k<w-D\implies -Z(\beta)>D/2$; (c) $k_0=\lceil k_0^{\mathrm{raw}}\rceil\in[k_0^{\mathrm{raw}},k_0^{\mathrm{raw}}+1)\implies$ either $k\le k_0-1<k_0^{\mathrm{raw}}$ ($-Z>D/2$) or $k\ge k_0+D+1\ge k_0^{\mathrm{raw}}+D+1$ ($Z\ge D/2+1>D/2$). Thus $|Z(\beta)|>D/2$ for all $\beta\in\mathcal{E}(u,y')$, so:
+$$|\mathcal{E}(u,y')| \le y_{\mathrm{tilt}}^{-D/2}\sum_{\beta\in\mathbb{F}_2^N}(y_{\mathrm{tilt}}^{Z(\beta)}+y_{\mathrm{tilt}}^{-Z(\beta)}) = 2e^{-D(u+v)}(2\cosh v)^w(2\cosh u)^{N-w} \le 2e^{-D(u+v)}A_{\mathrm{base}}^N(W_{\mathrm{fac}}/A_{\mathrm{base}})^{\rho L}$$
+since $(1-c)(u+v)=v\ge u=c(u+v)$ implies $W_{\mathrm{fac}}/A_{\mathrm{base}}\ge 1$ and $w\le\rho L$. (3) is immediate. $\square$
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+---
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+## 5. Complete Five-Algorithm Protocol (Active Mode $m \ge m_0$)
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+We use the telescoping identity: for $e_{q_1^*}=A_j+B_j$ ($0\le j\le J$) with $A_0=e_{q_1^*},B_0=0,A_J=0,B_J=e_{q_1^*}$ and $e_{s^*}=P_j+F_j$ ($0\le j<J$), since $B_{j+1}-B_j=A_j-A_{j+1}$:
+$$e_{q_1^*}\otimes e_{s^*} = \sum_{j=0}^{J-1}\big((A_j-A_{j+1})\otimes P_j + (B_{j+1}-B_j)\otimes F_j\big)\pmod 3. \tag{T}$$
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+Public deterministic data (recomputed uniformly from $n$): outer $(R,Z,\mathcal{V}_R)$ from $\mathsf{BuildPivot}(h)$, $G$ from $\mathsf{BuildCode}_G(N,h)$ (Lemma 4), inner pivot bases $(R'_j,Z'_j,\mathcal{V}_{R'_j})$ from $\mathsf{BuildPivot}(\ell'_j)$ and matrices $(G'_{j,1},G_{j,2},\dots,G_{j,K_j})$ from $\mathsf{BuildK1ZRevDK}(h'_j,\ell'_j,K_j)$ ($1\le j<J$), and $\mathcal{C}_{j,L}=\mathsf{BuildCov}_5(L,\rho_j)$ ($0\le j\le 109$, $\tau_{1,j}N<L<\tau_{2,j}N$).
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+- **`Preprocess(DB)`:** Form $\tilde{f}(q_0,q_1,s)=f(Zq_0\oplus Rq_1,s)\in\{0,1\}\subset\mathbb{F}_3$.
+  - *Server 1 ($D'_1$):* Compute $\mathsf{F}_{\mathrm{raw}}(q_0,q_1;\beta)$ via $N$-bit Stockham $\mathbb{F}_3$-FWHT; for each $0\le b\le N$, mask to $|\beta|=b$ and run the unnormalized inverse $N$-bit $\mathbb{F}_3$-FWHT to store $\mathsf{T}_b(q_0,q_1;s)$ ($2(N+1)2^m$ bits). For each $1\le j\le 110$, embed $g_j(q_0,x',s',s):=\tilde{f}(q_0,\iota_j^{-1}(x',s'),s)$ ($0$ outside $\mathrm{im}(\iota_j)$), run the $N$-bit $\mathbb{F}_3$-FWHT in $s$, mask to $|\beta|=b$, and run the unnormalized inverse $N$-bit $\mathbb{F}_3$-FWHT to get $\mathsf{T}_{b,\mathrm{emb}}^{(j)}(q_0,x',s';s)$.
+    - Store Stage-1 table $\mathsf{T}_b^{(j,1)}(q_0;\alpha',\beta';s)$ via $(2\ell'_j+h'_j)$-bit $\mathbb{F}_3$-FWHT over $(x',s')$.
+    - For $2\le r\le K_j$ (empty if $K_j=1$), re-index $x'=Z'_j q'_0\oplus R'_j q'_1$ to $(q'_0,q'_1)$ and, for each $(q'_0,q'_1,\bar{q}^{(r-1)})$, run the $(h'_j-(r-2)\ell_j)$-bit $\mathbb{F}_3$-FWHT over $(q_r,v)\in\mathbb{F}_2^{P_{j,r}}\times\mathbb{F}_2^{R_{j,r}}$ to store $\mathsf{T}_b^{(j,r)}(q_0,\pi_r;\alpha_r,\beta_r;s)$.
+    - Each $\mathsf{T}_b^{(j,r)}$ has exact size $2^{m+\Delta_j}$ residues ($2\cdot 2^{m+\Delta_j}$ bits). Total: $|D'_1|=2(N+1)2^m+\sum_{j=1}^{110}2K_j(N+1)2^{m+\Delta_j}$ bits.
+  - *Server 2 ($D'_2$):* Store full $m$-bit $\mathbb{F}_3$-FWHT $\mathsf{W}(\alpha,\beta)$ of $f$ ($2\cdot 2^m$ bits), $\mathsf{F}_{\mathrm{raw}}(q_0,q_1;\beta)$ ($2\cdot 2^m$ bits), and for each $1\le j\le 110$ the $N$-bit $\mathbb{F}_3$-FWHT in $s$ of $g_j(q_0,x',s',s)$ as $\mathsf{F}_{\mathrm{raw}}^{(j)}(q_0,x',s';\beta)$ ($2\cdot 2^{m+\Delta_j}$ bits). Total: $|D'_2|=4\cdot 2^m+\sum_{j=1}^{110}2\cdot 2^{m+\Delta_j}$ bits.
+  - Discard $DB$ and all temporary buffers. Deterministic; no secret setup randomness.
 
-## 7. Uniform algorithms and full bit-operation accounting
+- **`Query(n, i)`:** Map $i\mapsto(a,s_i)\in\mathcal{V}_R\times\mathbb{F}_2^N$. Compute $a_0,a_1,M_a,c_a$. Sample uniform $y\in\mathbb{F}_2^N$, $D_0,E_0\in\mathbb{F}_2^{N\times h}$; compute $\Delta,A_Z,A,r_{\mathrm{eff}}$ (Section 2). For every $(q_0,u)\in\mathbb{F}_2^h\times(\mathbb{F}_2^h\setminus\{0\})$ and every $1\le t<J$, run Theorem 1(2) query generation on $q_1^*(q_0,u):=M_a q_0\oplus u\oplus c_a$ with fresh independent coins $(y'_{q_0,u,t},E'_{0,q_0,u,t},D'_{0,q_0,u,t},\{D_{q_0,u,t,r}\})$ to obtain $(r'_{q_0,u,t,\mathrm{eff}},A'_{q_0,u,t},\{A_{q_0,u,t,r}\})$. Send $q_{\mathrm{S1}}:=(r_{\mathrm{eff}},E_0,D_0,\{y'_{q_0,u,t},A'_{q_0,u,t},A_{q_0,u,t,r}\})$ and $q_{\mathrm{S2}}:=(y,A,\{r'_{q_0,u,t,\mathrm{eff}},E'_{0,q_0,u,t},D'_{0,q_0,u,t},D_{q_0,u,t,r}\})$. Retain all generated quantities in ephemeral state $st$ for this query only.
 
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
+- **`Answer_1(n, D'_1, q_S1)`:** Loop over all $(q_0,u)\in\mathbb{F}_2^h\times(\mathbb{F}_2^h\setminus\{0\})$ and $0\le j<J$. Put $S_u:=\mathrm{zeros}(Gu)$, $L:=|S_u|$, $s_{\mathrm{base}}:=r_{\mathrm{eff}}\oplus E_0 q_0\oplus D_0 u$. Define $\mathcal{S}_j:=\{(b,s_{\mathrm{base}}\oplus e): 0\le b\le N, e\subseteq S_u\}$ if $j$ is **light** ($j=110$, or $L\le\tau_{1,j}N$, or $L\ge\tau_{2,j}N$); otherwise $j\le 109$ is **heavy** ($\tau_{1,j}N<L<\tau_{2,j}N$): set $\mathcal{S}_j:=\mathcal{P}_j(u,s_{\mathrm{base}})$ using $(\rho_j,D_j(L):=\lfloor\theta_{0,j}N+\lambda_j L\rfloor)$ and $\mathcal{C}_{j,L}$ (Lemma 3). For each $t\in\{j,j+1\}$ with $t<J$:
+  - if $t=0$: append $\mathsf{T}_b(q_0,q_1;s)$ for all $q_1\in\mathbb{F}_2^h$ and $(b,s)\in\mathcal{S}_0$;
+  - if $1\le t<J$: for all $(b,s)\in\mathcal{S}_j$, append $\mathsf{T}_b^{(t,1)}(q_0;(A'_{q_0,u,t})^T\beta',\beta';s)$ for all $\beta'\in\mathbb{F}_2^{h'_t}$, and (for $2\le r\le K_t$) $\mathsf{T}_b^{(t,r)}(q_0,\pi_r;A_{q_0,u,t,r}^T\beta_r,\beta_r;s)$ for all $\pi_r$ and $\beta_r\in\mathbb{F}_2^{R_{t,r}}$.
 
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
+- **`Answer_2(n, D'_2, q_S2)`:** First append $\mathsf{W}(A^T\beta,\beta)$ for all $\beta\in\mathbb{F}_2^N$. Then loop over all $(q_0,u)\in\mathbb{F}_2^h\times(\mathbb{F}_2^h\setminus\{0\})$ and $0\le j<J$. Put $S_u:=\mathrm{zeros}(Gu)$, $L:=|S_u|$, $y':=y|_{S_u}$. If $j$ is **light** (including $j=110$), emit nothing ($\mathcal{E}_j=\emptyset$). If $j$ is **heavy**, pick lex-first $c^*\in\mathcal{C}_{j,L}$ closest to $y'$, enumerate $\mathcal{E}_j(u,y')$ output-sensitively using $(\rho_j,D_j(L),u_j,v_j)$ (Lemma 3(3)), and for each $t\in\{j,j+1\}$ with $t\ge 1$:
+  - if $1\le t<J$: traverse Server 2's canonical order (Theorem 1(2)) emitting $\mathsf{F}_{\mathrm{raw}}^{(t)}(q_0,Z'_t q'_0\oplus R'_t q'_1,s_{\mathrm{leaf}};\beta)$ for all $\beta\in\mathcal{E}_j(u,y')$;
+  - if $t=J$: append $\mathsf{F}_{\mathrm{raw}}(q_0,q_1;\beta)$ for all $q_1\in\mathbb{F}_2^h$ and $\beta\in\mathcal{E}_j(u,y')$.
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+- **`Reconstruct(n, i, st, a_1, a_2)`:** Compute $\Pi:=2^{-N}\sum_{\beta\in\mathbb{F}_2^N}(-1)^{\beta\cdot(s_i\oplus Aa)}\mathsf{W}(A^T\beta,\beta)\bmod 3$ and initialize $\Sigma_{\mathrm{corr}}:=0$. For each $(q_0,u)$ and $0\le j<J$, compute $q_1^*=q_1^*(q_0,u)$, $S_u$, $L$, $s_{\mathrm{base}}$, $y'$. Evaluate the linear forms $P_j$ (in light mode, $2^{-N}\sum_{b=0}^N\mathsf{T}_b(\cdot;s_{\mathrm{base}}\oplus y')$ with $F_j=0$; in heavy mode, Lemma 3(1)) composed with $A_j-A_{j+1}$ (on Server 1's entries) and $B_{j+1}-B_j$ (on Server 2's entries) to obtain $v_{q_0,u,j}:=((A_j-A_{j+1})\otimes P_j)+((B_{j+1}-B_j)\otimes F_j)\bmod 3$. Add $v_{q_0,u,j}$ to $\Sigma_{\mathrm{corr}}$. Output $(\Pi-\Sigma_{\mathrm{corr}})\bmod 3\in\{0,1\}$.
 
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
+All reply lengths are determined by public $n$, $(q_0,u,j)$, and the server's query; no framing headers or entry labels are transmitted.
 
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
+---
 
-## 8. Joint bounds, admission, and score
+## 6. Proof of Perfect Correctness
 
-For this one scheme and parameter choice, the preceding sections establish:
+**Theorem 2.** For every $n\ge 2$, $DB\in\{0,1\}^n$, $i\in[n]$, and randomness branch, honest execution outputs $DB[i]$ with probability $1$.
 
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+*Proof.* Fallback mode ($m<m_0$) is immediate. For $m\ge m_0$, Section 2 gives $\Pi\equiv DB[i]+\sum_{q_0,u\ne 0}\tilde{f}(q_0,q_1^*(q_0,u),s(q_0,u))\pmod 3$. Fix any $(q_0,u)$, set $q_1^*:=q_1^*(q_0,u)$, $s^*:=s(q_0,u)=s_{\mathrm{base}}\oplus y'$, and $g(q_1,s):=\tilde{f}(q_0,q_1,s)$. Since $\mathsf{T}_b(\cdot;s)$ and $\mathsf{F}_{\mathrm{raw}}(\cdot;\beta)$ are $\mathbb{F}_3$-linear transforms in $s$ commuting with the $q_1$-embeddings $\iota_t$ and $q_1$-transforms, Theorem 1(2) gives $A_t(g)+B_t(g)\equiv g(q_1^*,\cdot)\pmod 3$ identically in $s$ for every $0\le t\le J$ (with $A_0=e_{q_1^*},B_0=0,A_J=0,B_J=e_{q_1^*}$), hence $A_j(g)-A_{j+1}(g)\equiv B_{j+1}(g)-B_j(g)\pmod 3$. By Lemma 3(1) (heavy $j$) or orthogonality (light $j$), $P_j(\phi)+F_j(\phi)\equiv\phi(s^*)\pmod 3$ for every $\phi:\mathbb{F}_2^N\to\mathbb{F}_3$. Therefore,
+$$v_{q_0,u,j} \equiv P_j(A_j(g)-A_{j+1}(g)) + F_j(B_{j+1}(g)-B_j(g)) \equiv (P_j+F_j)(A_j(g)-A_{j+1}(g)) \equiv A_j(g)(s^*)-A_{j+1}(g)(s^*)\pmod 3.$$
+Summing over $j=0,\dots,J-1$ telescopes to $A_0(g)(s^*)-A_J(g)(s^*)=g(q_1^*,s^*)=\tilde{f}(q_0,q_1^*,s^*)$. Summing over all $(q_0,u)$ yields $\Sigma_{\mathrm{corr}}\equiv\Pi-DB[i]\pmod 3$, so $(\Pi-\Sigma_{\mathrm{corr}})\bmod 3=DB[i]\in\{0,1\}$. $\square$
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
+---
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 4 ($U$) supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+## 7. Proof of Exact One-Server View Privacy
+
+**Theorem 3.** For every $n\ge 2$, $DB\in\{0,1\}^n$, $i,i'\in[n]$, and server $\sigma\in\{1,2\}$, $\mathsf{View}_\sigma(DB,i)\equiv\mathsf{View}_\sigma(DB,i')$.
+
+*Proof.* Fallback mode is deterministic and independent of $i$. For $m\ge m_0$, $D'_1$ and $D'_2$ depend only on $(n,DB)$, and both `Answer` algorithms are deterministic functions of $(n,D'_\sigma,q_{\mathrm{S}\sigma})$. It suffices to show each $q_{\mathrm{S}\sigma}$ is exact uniform over its domain independently of $(a,s_i)$:
+- **Server 1:** $D_0,E_0$ are fresh i.i.d. uniform, and conditioned on $(E_0,D_0)$, $r_{\mathrm{eff}}=(s_i\oplus E_0 a_0)\oplus y$ is a fixed translate of fresh uniform $y$, so $(r_{\mathrm{eff}},E_0,D_0)$ is exact uniform. Conditioned on $(a,s_i,y,E_0,D_0)$, each $q_1^*(q_0,u)$ is fixed, and each triple $(q_0,u,t)$ uses fresh independent coins, so by Theorem 1(3) $\{y'_{q_0,u,t},A'_{q_0,u,t},A_{q_0,u,t,r}\}$ is exact i.i.d. uniform and independent of $(r_{\mathrm{eff}},E_0,D_0)$.
+- **Server 2:** $y$ is fresh uniform; conditioned on $y$, $\Delta=\mathrm{diag}(y)G\oplus D_0$ is uniform (translate of $D_0$); conditioned on $(y,D_0)$, $A_Z=\Delta M_a\oplus E_0$ is uniform (translate of $E_0$). Since $[Z\mid R]^{-1}$ is a bijection, $A=[A_Z\mid\Delta][Z\mid R]^{-1}$ is exact uniform independent of $y$. By Theorem 1(3), conditioned on $(a,s_i,y,E_0,D_0)$, the independent tuples $\{r'_{q_0,u,t,\mathrm{eff}},E'_{0,q_0,u,t},D'_{0,q_0,u,t},D_{q_0,u,t,r}\}$ are exact i.i.d. uniform and independent of $(y,A)$.
+
+There are no hints, inter-request state, online server-to-server messages, or computational assumptions. $\square$
+
+---
+
+## 8. Outer Erasure Derandomization, Concave Certificate, and Absorption
+
+**Lemma 4 (Universal Pascal DP `BuildCode_G(N,h)`).** A deterministic uniform algorithm running in $O(m^4 2^{2h})$ bit ops outputs $G\in\mathbb{F}_2^{N\times h}$ such that for **every** $L\in\{0,\dots,N\}$,
+$$c_L(G) := |\{u\in\mathbb{F}_2^h\setminus\{0\} : |\mathrm{zeros}(Gu)|=L\}| \le 2(N+1)\cdot 2^{h+N(H(L/N)-1)}.$$
+
+*Proof.* Put $\widetilde{W}(L):=\lfloor 2^N/\binom{N}{L}\rfloor\in\{1,\dots,2^N\}$. Build the exact integer table $E[N][s]:=\widetilde{W}(s)$, $E[t][s]:=E[t+1][s]+E[t+1][s+1]$ ($0\le t<N$, $0\le s\le t$), so $E[t][s]=2^{N-t}\mathbb{E}_{Z\sim\mathrm{Bin}(N-t,1/2)}[\widetilde{W}(s+Z)]$ and $E[t][s]\le 2^{2N}$ ($O(m)$ bits). Fix rows $t=0,\dots,N-1$ of $G$ sequentially, tracking zero counts $s_t(u)$ for each $u\in\mathbb{F}_2^h\setminus\{0\}$; pick the lex-first $g\in\mathbb{F}_2^h$ minimizing $\sum_{u\ne 0}E[t+1][s_t(u)+(1-g\cdot u)]$. Since $u\ne 0\implies\Pr[g\cdot u=0]=1/2$, the average equals $\sum_{u\ne 0}E[t][s_t(u)]$, so after $N$ rows:
+$$\sum_{L=0}^N c_L(G)\widetilde{W}(L) \le 2^{-N}(2^h-1)E[0][0] = (2^h-1)\sum_{L=0}^N \binom{N}{L}2^{-N}\!\left\lfloor\frac{2^N}{\binom{N}{L}}\right\rfloor \le (N+1)2^h.$$
+Since $\binom{N}{L}\le 2^N$, $\widetilde{W}(L)\ge 2^{N-1}/\binom{N}{L}$. With $\binom{N}{L}\le 2^{NH(L/N)}$, this gives $c_L(G)\le 2(N+1)2^{h+N(H(L/N)-1)}$ simultaneously for all $L$. Bit-RAM cost: $O(m^3)$ for $E$ plus $N\cdot 2^{2h}\cdot O(m^2)=O(m^3 2^{2h})\le O(m^4 2^{2h})$. $\square$
+
+**Lemma 5 (Single-piece linear-$D$ per-step bounds from `certificate.md`).** For every $0\le j<J$, every $L\in\{0,\dots,N\}$, and $\ell:=L/N$:
+1. *(Light: $j=110$, or $L\le\tau_{1,j}N$, or $L\ge\tau_{2,j}N$.)* $H(\ell)-1+\ell\le E_{1,j}$.
+2. *(Heavy S1: $j\le 109$, $\ell\in[\tau_{1,j},\tau_{2,j}]$.)* $0\le D_j(L)\le\lfloor\rho_j L\rfloor$ and $H(\ell)-1+\ell(1-H(\rho_j)+H(D_j(L)/L))\le E_{1,j}$.
+3. *(Heavy S2: $j\le 109$, all $\ell\in[0,1]$.)* With $A_{\mathrm{base}}=2\cosh u_j$, $W_{\mathrm{fac}}=2\cosh v_j$:
+   $$N(H(\ell)-1) - \frac{D_j(L)(u_j+v_j)}{\ln 2} + N\log_2 A_{\mathrm{base}} + \rho_j L\log_2\!\left(\frac{W_{\mathrm{fac}}}{A_{\mathrm{base}}}\right) \le N E_{2,j} + \frac{u_j+v_j}{\ln 2}.$$
+
+*Proof.* (1) $f_{\mathrm{raw}}(\ell):=H(\ell)-1+\ell$ has unique maximum $\log_2(3/2)$ at $\ell=2/3$; `certificate.md` certifies $E_{1,110}\ge\log_2(3/2)$ and, for $j\le 109$, $0<\tau_{1,j}<2/3<\tau_{2,j}<1$ with $\overline{f}_{\mathrm{raw}}(\tau_{1,j}),\overline{f}_{\mathrm{raw}}(\tau_{2,j})\le E_{1,j}$.
+(2) Drop subscript $j$. $x(\ell):=\lambda+\theta_0/\ell$ is strictly decreasing ($\theta_0>0$), and `certificate.md` gives $0<x(\tau_2)\le x(\ell)\le x(\tau_1)\le\rho<1/2$, so $0\le D_j(L)\le\lfloor\rho L\rfloor$ and $H(D_j(L)/L)\le H(x(\ell))$. Put $f_1(\ell):=H(\ell)-1+\ell(1-H(\rho))+\ell H(x(\ell))$; writing $g(\ell):=\ell H(x(\ell))$, $g'(\ell)=H(x)-(\theta_0/\ell)H'(x)$ and $g''(\ell)=(\theta_0^2/\ell^3)H''(x)<0$, so $f_1$ is strictly concave on $[\tau_1,\tau_2]$. The interior tangent bracket $\tau_1\le\ell_a<\ell_b\le\tau_2$ in `certificate.md` satisfies $\underline{f}'_1(\ell_a)>0>\overline{f}'_1(\ell_b)$, so $\max_{[\tau_1,\tau_2]}f_1$ is bounded by the intersection height $\overline{f}_1$ of the two upper tangent lines, which satisfies $\overline{f}_1\le E_{1,j}$.
+(3) Since $D_j(L)>\theta_0 N+\lambda L-1$, dividing by $N$ yields $f_2(\ell):=H(\ell)-1+\log_2 A_{\mathrm{base}}-\theta_0(u+v)/\ln 2+\ell\log_2 R$, where $R:=(W_{\mathrm{fac}}/A_{\mathrm{base}})^\rho e^{-\lambda(u+v)}$. Using $\max_{\ell\in[0,1]}(H(\ell)-1+\ell\log_2 R)=\log_2((1+R)/2)$, `certificate.md` certifies the global Chernoff bound $\overline{f}_2:=\log_2\overline{A}_{\mathrm{base}}-\theta_0(u+v)/\overline{\ln 2}+\log_2((1+\overline{R})/2)\le E_{2,j}$. $\square$
+
+**Lemma 6 (Per-step totals and finite-$m_0$ absorption).** For all $m\ge m_0=2.5\times 10^{10}$ and all $0\le j<J$:
+1. Server 1 entries at step $j$: $M_{1,j}\le 2^{18}m^{15}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$.
+2. Server 2 entries at step $j$: $M_{2,j}\le 2^{13}m^{3}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$.
+3. Outer projection entries: $2^N < 4\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$.
+4. For all $m\ge m_0$, $2^{44}\cdot 16\cdot m^{18}\le 2^{\nu\varepsilon_{\mathrm{buf}} m}$, hence $2^{44}m^{17}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}\le n^\alpha$.
+
+*Proof.* Since $h\le\kappa m$, $2h\le\delta_p m$, $\nu m\le N<\nu m+2$, $\ell_t=2\ell'_t\in(\varepsilon_t h-2,\varepsilon_t h]$, $K_t\le 7$, and $2^{\Delta_t}<16\sqrt{m}$ by (D):
+- For $t\in\{j,j+1\}$ ($t<J$): if $t=0$, $L_1=2^h<448\sqrt{m}\cdot 2^{a_0\kappa m}$; if $1\le t<J$, Theorem 1(2) gives $L_1^{\mathrm{K1Z}}=K_t 2^{h-\ell_t+\Delta_t}<7\cdot 4\cdot 16\sqrt{m}\cdot 2^{(1-\varepsilon_t)h}\le 448\sqrt{m}\cdot 2^{a_t\kappa m}$. Summing $t\in\{j,j+1\}$ gives $<896\sqrt{m}\cdot 2^{a_j\kappa m}$ (as $a_j>a_{j+1}$).
+- For $t\in\{j,j+1\}$ ($t\ge 1$): if $t=J$, $L_2=2^h<16\sqrt{m}\cdot 2^{\overline{b}_J\kappa m}$; if $1\le t<J$, Theorem 1(1) gives
+  $$L_2^{\mathrm{K1Z}} < 2^{(K_t+0.5)\ell_t}\!\left(\prod_{r=2}^{K_t}(1+2^{-(r-1)})^{\ell_t}\right)\!(1+2^{-K_t})^{h-K_t\ell_t+\Delta_t} \le 2^{\Delta_t}\cdot 2^{b_{\mathrm{K1Z1}}(K_t,\varepsilon_t)h} < 16\sqrt{m}\cdot 2^{\overline{b}_t\kappa m},$$
+  because the coefficient of $\ell_t$ in the exponent, $(K_t+0.5)+\sum_{r=2}^{K_t}\log_2(1+2^{-(r-1)})-K_t\log_2(1+2^{-K_t})$, is strictly positive for all $K_t\ge 1$ (since $K\log_2(1+2^{-K})<1<K+0.5$), so replacing $\ell_t\le\varepsilon_t h$ only increases the bound, and $(1+2^{-K_t})^{\Delta_t}<2^{\Delta_t}<16\sqrt{m}$. Summing $t\in\{j,j+1\}$ gives $<32\sqrt{m}\cdot 2^{\overline{b}_{j+1}\kappa m}$.
+Multiply by $2^h$ (for $q_0$) and sum over $L=0,\dots,N$ using Lemma 4 and Lemma 5, noting $\delta_p+a_j\kappa+\nu E_{1,j}=\delta_p+\overline{b}_{j+1}\kappa+\nu E_{2,j}=\alpha-\nu\varepsilon_{\mathrm{buf}}$ and $2^{NE_{i,j}}<4\cdot 2^{\nu E_{i,j}m}$ ($E_{i,j}<1$):
+- $M_{1,j}\le 896\sqrt{m}\cdot 2(N+1)^2\cdot 32(N+1)^{12}\cdot 4\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}\le 229{,}376\, m^{15}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}<2^{18}m^{15}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$ (using $N+1\le m$ and Lemma 3(2)'s $32(N+1)(L+1)^{11}\le 32(N+1)^{12}$).
+- $M_{2,j}\le 32\sqrt{m}\cdot 2(N+1)^2\cdot 2\cdot e^{2.148}\cdot 4\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}\le 4{,}608\, m^{3}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}<2^{13}m^{3}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$ (as $e^{2.148}<9$).
+- $2^N<4\cdot 2^{\nu m}<4\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$ since $\alpha-\nu=10^{-7}>\varepsilon_{\mathrm{buf}}>\nu\varepsilon_{\mathrm{buf}}$.
+For (4), $\nu\varepsilon_{\mathrm{buf}}=3876697/100000000000000>3.876\times 10^{-8}$, so at $m_0=2.5\times 10^{10}$, $48+18\log_2 m_0<670<969<\nu\varepsilon_{\mathrm{buf}}m_0$, and $\frac{d}{dm}(\nu\varepsilon_{\mathrm{buf}}m-18\log_2 m)=\nu\varepsilon_{\mathrm{buf}}-\frac{18}{m\ln 2}>3.87\times 10^{-8}-1.1\times 10^{-9}>0$ for all $m\ge m_0$. With $2^{\alpha m}<(16\sqrt{m})^\alpha n^\alpha<16m\cdot n^\alpha$, this gives $2^{44}m^{17}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}<n^\alpha$. $\square$
+
+---
+
+## 9. Uniform Bit-RAM Complexity Accounting
+
+In a uniform bit-addressed RAM, single-bit Boolean ops cost $1$; $b$-bit additions/comparisons cost $O(b)$; $b$-bit multiplications cost $O(b^2)$; addressing an array of size $2^k$ uses explicit $k$-bit binary addresses ($O(k)$ ops). Each 2-bit $\mathbb{F}_3$ persistent read counts as $2$ bit probes in $T(n)$. All bounds are worst-case over $DB,i$, and randomness.
+
+- **Preprocessing $P(n)$ and storage $S(n)$:**
+  - Public matrices/codes: outer $\mathsf{BuildPivot}(h)$ takes $O(m^5 2^{4h})=O(m^5 2^{0.4494m})=o(n)$; inner $\mathsf{BuildPivot}(\ell'_j)$ takes $O(Jm^5 \max_j 2^{4\ell'_j})=O(m^5 2^{0.0328m})=o(n)$ (since $\max_j 2\varepsilon_j\kappa<0.0328$); $\mathsf{BuildCode}_G(N,h)$ takes $O(m^4 2^{2h})=o(n)$; all $110$ calls to $\mathsf{BuildK1ZRevDK}$ take $O(Jm^4 \max_j 2^{(K_j+0.5)\ell_j})=O(m^4 2^{0.0410m})=o(n)$ (since $\max_j(K_j+0.5)\varepsilon_j\kappa<0.0410$).
+  - Forming $\tilde{f}$, $\mathsf{F}_{\mathrm{raw}}$, and $\mathsf{T}_b$ takes $O(m^3 2^m)$. Evaluating $\iota_j^{-1}$ via the sorted $\mathcal{V}_{R'_j}$ list takes $O(m 2^{m+\Delta_j})$ per table; building the $110$ embedded tables $\mathsf{F}_{\mathrm{raw}}^{(j)}$ (with $O(m)$ bit-RAM addressing per Stockham butterfly) takes $O(m^2 2^{m+\Delta_j})=O(m^{5/2}2^m)$ ops per table, total $O(m^{5/2}2^m)$. Building all $495(N+1)$ embedded partial-Walsh tables $\mathsf{T}_b^{(j,r)}$ (each size $2^{m+\Delta_j}<16\sqrt{m}\,2^m$, taking $O(m^2 2^{m+\Delta_j})=O(m^{5/2}2^m)$ ops) takes $O(m^{7/2}2^m)=O(n(\log_2 n)^4)$ (index $1/1\le 3$). Server 2's $\mathsf{W}$ takes $O(m^2 2^m)$. Thus $P(n)=O(n(\log_2 n)^4)$.
+  - Persistent storage: $|D'_1|\le 2(N+1)2^m(1+495\cdot 16\sqrt{m})=O(m^{3/2}2^m)=O(n(\log_2 n)^2)$ (pair $(1,2)\le(1,2)$); $|D'_2|\le(4+110\cdot 32\sqrt{m})2^m=O(\sqrt{m}\,2^m)=O(n\log_2 n)$; combined $|D'_1|+|D'_2|=O(n(\log_2 n)^2)$. Thus $S(n)=\max(|D'_1|,|D'_2|)=O(n(\log_2 n)^2)$.
+
+- **Online resources $T(n),C(n),U(n),L(n)$:**
+  Set $M_{\mathrm{tot}}:=2^N+\sum_{j=0}^{110}(M_{1,j}+M_{2,j})$. By Lemma 6 ($J=111$, $2^{18}+2^{13}+4<2^{19}$), $M_{\mathrm{tot}}\le 111\cdot 2^{19}m^{15}\cdot 2^{(\alpha-\nu\varepsilon_{\mathrm{buf}})m}$.
+  - *Public covers & query communication:* Recomputing $(R,Z,G,\{R'_j,Z'_j,\mathbf{G}_j\})$ takes $O(m^5 2^{0.4494m})$; building each required 5-block cover $\mathcal{C}_{j,L}$ once per query and caching it in transient query-local memory (size $O(Jm^{12}2^{0.004N})$ bits across $\le JN$ covers of $L\le m$-bit centers) takes $O(Jm^3 2^{3N/5})=O(m^3 2^{0.4653m})$ (since $3\nu/5<0.4653<\alpha$). Generating, transmitting, and reading all queries takes $O(m^2+J2^{2h}\max_t(K_t h^2 2^{(K_t-1)\ell_t}))=O(m^2 2^{0.2449m})$ bits and ops (since $\max_t(2+(K_t-1)\varepsilon_t)\kappa<0.2449<\alpha$).
+  - *Server 1:* Each probed 2-bit residue costs $2$ bit probes, $O(m^2)$ ops for $\alpha=A^T\beta$ (contiguous scan of the $\le h^2$-bit matrix $A$ after an $O(m)$ base-address computation) and streaming $(b,s_{\mathrm{base}}\oplus c\oplus e)$ via combination iterators in canonical order (matching the client's order; collisions, if any, simply repeat an element and respect the same Lemma 3(2) upper bound), and $O(m)$ addressing ops: $T_1\le 2\sum_j M_{1,j}$ and $U_1=O(m^2\sum_j M_{1,j}+m^5 2^{0.4653m})$.
+  - *Server 2:* Outer projection uses $2\cdot 2^N$ probes and $O(m^2 2^N)$ ops. Finding closest $c^*\in\mathcal{C}_{j,L}$ scans $|\mathcal{C}_{j,L}|$ centers per $(q_0,u,j)$, totaling $O(m^{11}2^{(0.2247+0.004)m})=O(m^{11}2^{0.229m})$ (as $\max_j(1-H(\rho_j))<0.004$). Output-sensitive enumeration of $\mathcal{E}_j(u,y')$ (Lemma 3(3)) takes $O(m^2(|\mathcal{E}_j|+m^2))$ ops (additive $O(m^4 2^{0.2247m})$). Traversing Server 2's canonical order and probing $\mathsf{F}_{\mathrm{raw}}^{(t)}$ take $2$ probes and $O(m^2)$ ops per entry (contiguous scan of the $\le h^2$-bit matrices $D_r$ after an $O(m)$ base-address computation). Hence $T_2\le 2(2^N+\sum_j M_{2,j})$ and $U_2=O(m^2(2^N+\sum_j M_{2,j})+m^5 2^{0.4653m})$.
+  - *Client:* Query generation, public recomputation, computing polynomial coefficients $c_{b,j},\alpha_{b,d},\delta_{b,k}$ ($O(m^4)$ per $(q_0,u,j)$, total $O(m^4 2^{0.2247m})$), scanning replies sequentially, evaluating flat sums $F^{(r)}$ ($O(m^2)$ per S1 entry), and combining $P_j,F_j$ take $L(n)=O(m^2 M_{\mathrm{tot}}+m^5 2^{0.4653m})$ bit ops.
+  - Since $m^2\cdot 111\cdot 2^{19}m^{15} < 2^{26}m^{17} \le 2^{44}m^{17}$ (with fixed constant factors from $O(m^2)$ absorbed into the asymptotic $O(n^\alpha)$ envelope, and $2^{18}$ headroom inside $2^{44}$), Lemma 6(4) gives:
+    $$T(n)=O(n^\alpha),\quad C(n)=O(n^\alpha),\quad U(n)=O(n^\alpha),\quad L(n)=O(n^\alpha),$$
+    where $\alpha = 1550679/2000000 = 0.7753395 \le 9/10$. All six claims hold jointly for the same uniform protocol and parameters. Claim 4 ($U$) supplies the primary score **`1550679/2000000`**.
