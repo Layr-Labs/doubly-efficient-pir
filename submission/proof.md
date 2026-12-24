@@ -1,262 +1,174 @@
-# Scored reference: finite-difference two-server PIR
+# Two-server PIR with successive projections and Hoeffding-tightened cyclic-block affine bucket reads
 
-**Source:** Alexandra Henzinger and Seyoon Ragavan,
-[*Two-Server Private Information Retrieval in Sublinear Time and Quasilinear Space*](https://eprint.iacr.org/2025/2008), EUROCRYPT 2026.
+## 1. Result
 
-This baseline uses their homogeneous multilinear encoding and finite-difference
-retrieval idea. It claims no new construction or improvement over that work.
-The complete argument below establishes conservative bounds in this challenge's
-bit model; it does not import the paper's finite-size constants or its optional
-computational-security communication reduction. The claimed total online server
-work envelope is $n^{41/50}(\log_2 n)^4$, so the numeric growth index is
-**41/50 = 0.82**. This is an upper
-bound index, not a claim of a tight exponent or of accepted verifier status.
+Put $\alpha = 483947/625000 = 0.7743152$ exactly. We give a uniform, single-round, stateless-client two-server PIR-with-preprocessing protocol for every static $n$-bit database ($n \ge 2$) and every index $i \in [n]$. Correctness is perfect ($\Pr = 1$ on every randomness branch) and the complete view of either noncolluding server is perfectly private without computational assumptions, private hints, or prior query state. Joint worst-case bounds for one uniform protocol and parameter tuple are
+$$
+T(n),\, C(n),\, U(n),\, L(n) = O(n^\alpha)\ \text{each},\qquad S(n) = O(n)\ \text{(also combined)},\qquad P(n) = O(n^2).
+$$
+Constants are enormous. We make no constant-probe claim (`constant_probe_bound = null`).
 
-## 1. Public parameters and representations
+Building on `7d6771fa`, `9afbbf2b` (`0.774344`), `d2d67a87` (`0.774332`), `3586b500` (`0.774318`), `baf66ff4` (`0.774316`), and `c4a8adcc` (`0.7743156`), we lower the exponent to $483947/625000 = 0.7743152$ at linear combined storage $S(n) = O(n)$ using 15 root classes (13 middle classes, $q_c \le 281$, 2118 layout entries across 2118 distinct coordinate subsets, $C_{\mathrm{pen}} = 2^{17} = 131072$, $S_{\mathrm{root}} = 262144(2d+1)$) and Hoeffding slab balance margin $0.00001$. All 127 active endpoint comparisons are certified inline in pure-integer outward-rounded interval arithmetic at internal scale $10^{35}$.
 
-For each integer $n\ge2$, let $m$ be the smallest positive integer with
-$\binom m{\lfloor m/2\rfloor}\ge n$. Put $D=\lfloor m/2\rfloor$ and
-$k=\lfloor D/2\rfloor$. Let $E(1),\ldots,E(n)$ be the first $n$ increasing
-lexicographic $D$-subsets of $[m]$, represented as $m$-bit indicator vectors.
-Unused $D$-subsets have coefficient zero. All polynomial arithmetic is over
-$\mathbb F_2$. Public $n$ determines all message lengths and parameters; indices
-are in $[n]$. There are no secret parameters or setup keys.
+Vectors/matrices use $\mathbb F_2$; database rows, Walsh entries, and coefficients use $\mathbb F_3 = \{0, 1, 2\}$ (two bits each, $2^{-1} \equiv 2$, $(-1)^b \in \{1, 2\}$). Write $\log = \log_2$, $H(p) = -p\log p - (1-p)\log(1-p)$ ($H(0)=H(1)=0$), $|x|$ for Hamming weight, zero-based addresses, lexicographic order unless noted, and fresh independent fair bits. Fix $K = 10^{20}$.
 
-For an $n$-bit database define the **formal** homogeneous multilinear polynomial
+## 2. Linear reads and telescoping paths
 
-$$f(x)=\sum_{s=1}^n DB[s]\prod_{j\in E(s)}x_j.$$
+A dictionary on $l$ bits stores fixed $\mathbb F_3$-linear forms on $\mathbb F_3^{2^l}$. Write $e_z$ for evaluation at $z \in \mathbb F_2^l$. A **linear split** writes $e_z = A + B$ identically for every coin outcome, where $A$ (side 1) and $B$ (side 2) are synthesized by client-only $\mathbb F_3$-coefficients from ordered address lists into fixed dictionaries on sides 1 and 2, each ordered list (with order and repetitions) having target-independent law. List exponent $a$ means worst-case length $\le 2^{al + o(l)}$ uniformly.
 
-All summation is in $\mathbb F_2$. If $v=E(i)$, a degree-$D$ monomial is one at
-$v$ exactly when its $D$-element support is $E(i)$; hence $f(v)=DB[i]$.
-The formal polynomial, not just its Boolean-function representation, is used
-in the reconstruction proof.
+A **telescoping path** draws independent splits $A_j + B_j = e_z$ ($j = 0, \dots, J$) with $(A_0, B_0) = (e_z, 0)$ (full raw list on side 1) and $(A_J, B_J) = (0, e_z)$ (full raw list on side 2). Then $H_j = A_j - A_{j+1} = B_{j+1} - B_j$ sums to $e_z$, with local representations by concatenation and target-independent joint laws. If a second domain splits $E = P_j + F_j$ independently per piece, then $e_z \otimes E = \sum_{j=0}^{J-1} [(A_j - A_{j+1}) \otimes P_j + (B_{j+1} - B_j) \otimes F_j]$ identically on arbitrary arrays (and symmetrically with sides swapped). Servers store Cartesian tensor products of dictionaries (one $\mathbb F_3$-cell per pair), and the client reads Cartesian products of local lists while multiplying coefficients privately.
 
-Define $\mathcal B=\{e\in\{0,1\}^m:|e|\le k\}$ and
-$V=|\mathcal B|=\sum_{t=0}^k\binom mt$. Both servers and the client enumerate
-$\mathcal B$ in increasing weight, then lexicographic order within each weight.
-A bit string of length $V$ is the entire reply, with these implicit positions;
-addresses or subset labels need not be transmitted.
+## 3. Folded suffix split
 
-## 2. The five algorithms
+On $N$ suffix bits we split $e_{x + Y}$, where side 1 holds $x \in \mathbb F_2^N$ and side 2 holds $Y \in \mathbb F_2^N$ supported on public $S_0 \subseteq [N]$ of size $s = |S_0|$. Fix $0 < \lambda, \eta < 1/2$.
 
-**Preprocess.** Compute $f(x)$ for every $x\in\{0,1\}^m$. Each server stores
-one immutable table of $2^m$ bits, indexed by the binary vector $x$.
-The tables can be identical in this construction, although the rules allow
-other constructions to use distinct tables. Discard the input database and
-all database-dependent intermediate state after constructing the tables.
-The algorithm is deterministic. The cost of building both tables is charged.
+**Covering code.** Split $S_0$ in order into 16 contiguous blocks as equal as possible (longer first). On a block of length $b$, greedily pick Hamming balls of radius $k_b = \lfloor \lambda b \rfloor$ covering the most uncovered words; a ball of volume $V_b \ge \binom{b}{k_b} \ge 2^{b H(k_b/b)}/(b+1)$ covers fraction $\ge V_b/2^b$ per step by averaging, giving $O((b+1) 2^b / V_b)$ centers. Bounded $H'$ near $\lambda$ makes the floor cost $O(1)$ in the exponent, yielding product cover $\mathcal C \subseteq \mathbb F_2^{S_0}$ of size $|\mathcal C| \le \operatorname{poly}(N+1)\, 2^{(1 - H(\lambda)) s}$ and radius $\le \lfloor \lambda s \rfloor$ in $2^{3\lceil N/16 \rceil}\operatorname{poly}(N+1)$ bit ops. Side 2 picks the lex-first closest $c \in \mathcal C$ to $Y$ and writes $Y = c + D$, $a = |D| \le \lfloor \lambda s \rfloor$ (zero-extended).
 
-**Query.** On $n,i$, compute $v=E(i)$. Draw exactly $m$ independent uniform bits
-$r$. Send $q_1=r$, $q_2=r+v$, and retain $(v,r)$ until this reply is reconstructed.
-Each message is exactly $m$ bits. Retain nothing between requests.
+**Walsh buckets and interpolation.** Put $\chi_\beta(w) = (-1)^{\beta \cdot w} \in \mathbb F_3$. Side 2 stores all $\chi_\beta$ ($\beta \in \mathbb F_2^N$). Bucket weights $\{0, \dots, N\}$ into consecutive intervals $I$ starting at $0$ of width $W_{\mathrm{bkt}} = \max(1, \lceil N/K \rceil)$; side 1 stores $T_I(w) = 2^{-N}\sum_{\beta \in I} \chi_\beta(w)\chi_\beta$ ($\sum_I T_I(w) = e_w$ by orthogonality mod $3$). Dictionaries ignore $S_0, \lambda, \eta$. For degree $j = -1$, side 1 emits nothing and side 2 lists all $\beta$ with coefficients $2^{-N}\chi_\beta(x + Y)$. For $0 \le j \le N$, side 1 lists $T_I(x + c' + e)$ for all $I$, $c' \in \mathcal C$, $e \subseteq S_0$, $|e| \le j$. For bucket $I$ starting at $w_0$, set $b_0 = \lfloor a/2 + \eta(w_0 - N/2) - j/2 \rfloor$ ($b_0 = 0$ if $j = N$) and $p(k) = (-1)^{b_0} \sum_{r=0}^j (-2)^r \binom{k - b_0}{r}$, matching $(-1)^k$ on $k = |\beta \cap D| \in [b_0, b_0 + j]$ in $\mathbb Z$ and $\mathbb F_3$. Expanding $\binom{k - b_0}{r} = \sum_{i=0}^r \binom{-b_0}{r-i}\binom{k}{i}$ (integer generalized binomials) and $\binom{k}{i} = 2^{-i}\sum_{e \subseteq D,\, |e| \le i} (-1)^{|e|} \binom{a-|e|}{i-|e|} \chi_\beta(e)$ supplies client coefficients on side 1 at $c' = c, e \subseteq D$ (zero elsewhere), giving multiplier $\chi_\beta(x + c) p(k)$. Side 2 lists every exceptional $\beta$ with $k \notin [b_0, b_0 + j]$ with coefficient $2^{-N}\chi_\beta(x + c)((-1)^k - p(k))$. Lists use only local inputs and public data; enumerating exceptions by $(|\beta|, k)$ and subsets takes $\operatorname{poly}(N+1)$ time per entry.
 
-**Answer_j.** For each $e\in\mathcal B$ in the public order, probe the one bit
-at address $q_j+e$ in the table and append it to the reply. Perform no other
-persistent data reads or writes. Parameters and subset enumeration are computed
-from public $n$, the query and transient scratch space. Each server sends $V$
-bits. It uses no randomness and sends no further messages.
+**Chernoff bounds.** For $t, v > 0$, put $y = 2^v$, $X = y^{-t}$, $M_0 = y^\eta + y^{-\eta}$, $M_1 = y^{1-\eta} + y^{-(1-\eta)}$ ($M_1 \ge M_0 \ge 2$), $V = 1 - H(\lambda) + \log(1 + X)$, and $B = \lambda \log(M_1/M_0)$. Up to $\operatorname{poly}(N+1)$ factors, side 1's count $R_s(j)$ and worst-case side 2 count $F_s(j)$ over $0 \le a \le \lfloor \lambda s \rfloor$ satisfy
+$$
+R_s(j) \le 2^{sV + tvj},\qquad F_s(j) \le 2^{N \log M_0 + sB - vj + 2vN/K}. \tag{1}
+$$
+For $j \ge 0$, $\sum_{r=0}^j \binom{s}{r} \le (1+X)^s X^{-j}$ gives $R_s(j)$ ($R_s(-1) = 0$). For $j = -1$, $F_s(-1) = 2^N \le 2^{N\log M_0 + sB + v + 2vN/K}$ directly ($M_0 \ge 2; B, v > 0$); for $j = N$, $F_s(N) = 0$. For $0 \le j < N$, exceptions satisfy $|2k - a - \eta(2|\beta| - N)| \ge j - 3 - 2N/K$; summing $y^{\pm(2k - a - \eta(2|\beta|-N))}$ over $\beta$ gives $2 M_1^a M_0^{N-a}$, and dividing by $y^{j - 3 - 2N/K}$ gives (1).
 
-**Reconstruct.** Write $A_j(e)=f(q_j+e)$ for the corresponding reply bit and
-$W=E(i)$ for the support of $v$. For $d=0,\ldots,k$ compute
+## 4. Outer split and protocol interface
 
-$$y_{j,d}=\sum_{\substack{J\subseteq W\\|J|\le d}}
- \left(\binom{D-|J|}{d-|J|}\bmod2\right)A_j(1_J).$$
+On $l$ bits with exponents $(b, a)$, put $m = l + 5$ ($m = l + 7$ at root in Section 6B), $d = \lfloor zm/2 \rfloor$, $N = m - 2d$ ($0 < z < 0.49$).
 
-Every needed reply entry is available since $|J|\le d\le k$.
-Use the following explicit linear system to recover coefficients
-$c_0,\ldots,c_D$ of a polynomial $h(t)$ of degree at most $D$:
+**Selector.** Set $\tau = \lceil \sqrt{d} \rceil$, $r = (\tau + 1)\lceil \log(2d + 1) \rceil$, $h = d + r$, $h_0 = 2d - h$. For every candidate $a_* \in \mathbb F_2^{2d}$ of weight in $[d - \tau, d]$, build a rank-$h$ matrix $T_{a_*} \in \mathbb F_2^{h \times 2d}$ checking all ones of $a_*$ plus $r$ parity rows with no nonempty dependency of weight $\le \tau$ (greedily pick columns outside sums of $\le \tau - 1$ earlier columns; $< (2d+1)^\tau < 2^r$ forbidden, $2^{o(m)}$ time), completed to rank $h$ with coordinate rows. Then $T_{a_*}(q + a_*) = 0 \implies q = a_*$ for every candidate $q$ (2). If $d = 0$ or $h > 2d$ (bounded small $l$), use the public **full-list fallback** (raw padded arrays on both servers, full lists sent, evaluation on side 1, zero on side 2).
 
-$$c_d=y_{1,d}\quad(0\le d\le k),\qquad
-  \sum_{\ell=d}^D\left(\binom\ell d\bmod2\right)c_\ell=y_{2,d}
-  \quad(0\le d\le k).$$
+**Embedding and projection.** At least $2^{2d}/4$ words lie in $[d - \tau, d]$ by Chebyshev (variance $d/2$) and symmetry. Greedily pick $R \in \mathbb F_2^{2d \times h}$ column-by-column maximizing surviving candidates with $\operatorname{rank}(T_{a_*} R_{j+1}) = j + 1$, preserving $\ge \prod_{i=1}^h (1 - 2^{-i}) \ge 1/4$ in $2^{4d + o(m)}$ time. Complete to basis $[Z \mid R]$, write $q = Z q_0 + R q_1$, and embed $2^l$ entries into the first $2^l$ `(retained pivot, suffix)` pairs ($2^m/16 \ge 2^l$), zero elsewhere, yielding $f(q_0, q_1, s)$. For target $(a_*, s_*)$ with coordinates $a' = (a_0, a_1)$, put $M = (T_{a_*} R)^{-1} T_{a_*} Z$, $c = M a_0 + a_1$, tag $u = q_1 + M q_0 + c$. Given public $G \in \mathbb F_2^{N \times h}$ (Section 5), draw uniform $y_* \in \mathbb F_2^N$, $E \in \mathbb F_2^{N \times h_0}$, set $r_* = s_* + y_* + E a_0$, $\Delta = \operatorname{diag}(y_*) G$, $A = [E + \Delta M \mid \Delta]$. Side 2 lists $\widehat f(A^\top \beta, \beta)$ ($\beta \in \mathbb F_2^N$) with coefficient $2^{-N}\chi_\beta(s_* + A a')$, returning $f(a_0, a_1, s_*) + \sum_{q_0, u \ne 0} f(q_0, z_*, x + Y)$ where $z_* = u + M q_0 + c$, $x = r_* + E q_0$, $S_0 = \{i : (G u)_i = 0\}$, $Y = y_* \mathbf 1_{S_0}$. Subtract each $(q_0, u)$ correction via a fresh child path on $h$ bits tensored with a Section 3 suffix split.
 
-Solve by ordinary Gaussian elimination over $\mathbb F_2$, retaining the unique
-solution proved below; output $c_D$. The system may have one redundant row.
-There is no additional query or table access by the client.
+**Privacy and messages.** Conditioned on $E$, $r_*$ is uniform; conditioned on $y_*$, $E + \Delta M$ is uniform. Given parent coins, child lists are target-independent by induction and suffix lists depend only on local seeds ($x$ on side 1, $Y$ on side 2). At the root, zero-pad $DB \in \{0, 1\}^n$ to $2^l$ ($l = \lceil \log n \rceil$), query $i - 1$, discard raw $DB$ after setup, send list length and binary addresses prefixed by unary bit-length + zero terminator (one digit for zero), receive ordered two-bit values, and output the private dot-product sum. At fixed $(n, DB)$, each server's entire honest view is deterministic from its address list, proving perfect one-server view privacy.
 
-## 3. Finite differences give the required coefficients
+## 5. Outer list bound
 
-For $I\subseteq[m]$, let $\partial_I f$ denote the coefficient of
-$\prod_{a\in I}z_a$ in $f(x+z)$, which equals the formal multilinear derivative
-on $I$. For every Boolean vector $q$,
+If child pieces have exponents $(a_i, b_i)$ in parent side order with $a_i + t b_i \le \psi$, then for $0 < t, v < 4$ and $0 < \lambda, \eta < 1/2$, with $Q(t, v, \lambda, \eta) = t\log M_0 + (1 + t)\log((1 + 2^{(V + tB)/(1+t)})/2)$, parent exponents $(b, a)$ hold provided
+$$
+a \ge 1 - z,\qquad b + t a \ge z(1 + t) + (z/2)\psi + (1 - z)Q + 50/K. \tag{3}
+$$
+For each $s = |S_0|$ and piece $i$, pick $j \in \{-1, \dots, N\}$ minimizing the exact dyadic
+$$
+2^{\lceil h a_i \rceil - \lfloor m b \rfloor} R_s(j) + 2^{\lceil h b_i \rceil - \lfloor m a \rfloor} F_s(j), \tag{4}
+$$
+and let $D_s$ sum the minima over pieces. Equating exponents over real $j$, rounding inside $[0, N]$ ($-1$ below $0$, $N$ above $N$), and applying (1) bounds $\log$ of the minimum of (4) by $[h(a_i + t b_i) - m(b + t a) + N t \log M_0 + s(V + tB)]/(1 + t) + 2vN/K + O(\log m)$. Under uniform rows of $G$, $s = N - |Gu| \sim \mathrm{Bin}(N, 1/2)$, so $\mathbb E_G[2^{h_0} \sum_{u \ne 0} D_{N - |Gu|}] \le 2^{[2d(1+t) + h\psi + NQ - m(b + ta)]/(1+t) + 2vN/K + o(m)} \le 2^{o(m)}$ by (3) ($2v < 8 < 50/(1+t)$). Greedily fixing rows of $G$ via exact conditional expectations ($\operatorname{poly}(m)$-bit dyadics, $2^{2h}\operatorname{poly}(m)$ time) yields worst-case bounds $2^{mb + o(m)}, 2^{ma + o(m)}$.
 
-$$\partial_I f(q)=\sum_{J\subseteq I}f(q+1_J).\tag{1}$$
+## 6. Successive projections on the hidden word
 
-To verify (1), apply the successive difference operators
-$g(x)\mapsto g(x)+g(x+1_{\{a\}})$ for $a\in I$ to a multilinear monomial.
-An operator annihilates a monomial not containing $x_a$, and otherwise removes
-that factor. Thus the product of the operators is exactly $\partial_I$;
-expanding it gives the right-hand side. Linearity extends this to $f$.
+Use local notation in Section 6. We split $e_{z_*}$ on arbitrary $g : \mathbb F_2^h \to \mathbb F_3$ (projections on side 1, raw reads on side 2). Fix $k \in \{3, 4, 5\}$ and rational $0 < e \le 0.21$ with $ke < 1$ (Section 6A uses $k = 5$ only for $e \le 0.036$, $k = 4$ only for $e \le 0.063$, and $k = 3$ for $e \le 0.21$, so $(k - 1/2)e < 0.53$ always). Put $b = h + 5$, $\ell = 2\lfloor eb/2 \rfloor$, and apply Section 4's embedding with $m = b$, $z = e$, pivot length $\ell$, and tag length $h' = \ell/2 + o(h)$ (using its public fallback for bounded small $h$). Partition the $b$-bit address into $P_1, \dots, P_k$ of length $\ell$ and tail $R_k$ of length $b - k\ell$; write $R_j = P_{j+1} \sqcup \dots \sqcup R_k$ ($|R_j| = b - j\ell$). Here $q_j \in \mathbb F_2^{P_j}$ denotes physical block $j$ ($q_{1,0}$ its first Section 4 basis coordinate). Draw uniform $y \in \mathbb F_2^{R_1}$.
 
-Substitute $x=q+tv$. Multilinearity gives
+**Stage 1 (first projection).** In Section 4's projection use public $G_1 \in \mathbb F_2^{R_1 \times h'}$ and add a fresh uniform $D_1 \in \mathbb F_2^{R_1 \times h'}$ to $\Delta$, keeping $E$ and $r_*$ unchanged. Every nonzero-tag physical block $q_1$ (tag $u_1 \ne 0$) requires correction suffix $z^{(1)} = x_1 + y\mathbf 1_{S_1}$, where $x_1 = r_* + E q_{1,0} + D_1 u_1$ and $S_1 = \{i \in R_1 : (G_1 u_1)_i = 0\}$.
 
-$$[t^d]f(q+tv)=\sum_{\substack{I\subseteq W\\|I|=d}}\partial_I f(q).
- \tag{2}$$
+**Stages $2, \dots, k$.** At stage $j \in \{2, \dots, k\}$, use public $G_j \in \mathbb F_2^{R_j \times \ell}$ and an independent uniform $D_j(\pi) \in \mathbb F_2^{R_j \times \ell}$ per physical prefix $\pi = (q_1, \dots, q_{j-1})$. Call $\pi$ active if all earlier tags $u_1, \dots, u_{j-1}$ are nonzero; inductively an active prefix needs $z^{(j-1)} = x_{j-1} + y\mathbf 1_{S_{j-1}}$ on $R_{j-1}$. Put $A_j(\pi) = D_j(\pi) + \operatorname{diag}((y\mathbf 1_{S_{j-1}})|_{R_j}) G_j$ when $\pi$ is active and $A_j(\pi) = D_j(\pi)$ when inactive. Side 1 stores for each $\pi$ the Walsh transform of that slice over $(P_j, R_j)$ and lists entries at $(A_j(\pi)^\top \beta_j, \beta_j)$ ($\beta_j \in \mathbb F_2^{R_j}$). On active prefixes, inverse coefficient $2^{-|R_j|}\chi_{\beta_j}(z^{(j-1)}|_{R_j} + A_j(\pi) z^{(j-1)}|_{P_j})$ sums over $q_j \in \mathbb F_2^{P_j}$ with tag $u_j = q_j + z^{(j-1)}|_{P_j}$: zero tag cancels the incoming term, while $u_j \ne 0$ leaves $z^{(j)} = x_j + y\mathbf 1_{S_j}$ with $x_j = x_{j-1}|_{R_j} + D_j(\pi) u_j$ and $S_j = \{i \in S_{j-1} \cap R_j : (G_j u_j)_i = 0\}$. Inactive prefixes get coefficient zero. Signs $(-1)^{j-1}$ on stage $j$ and $(-1)^k$ on final leaves telescope to $g(z_*)$ identically.
 
-Substituting (1) into (2) and grouping each fixed $J\subseteq W$ counts exactly
-$\binom{D-|J|}{d-|J|}$ supersets $I$ of size $d$. This is the formula for
-$y_{j,d}$ used by the algorithm. Crucially, the algorithm evaluates this grouped
-formula; it does **not** separately enumerate every pair $(I,J)$.
+**Side 2 raw enumeration and privacy.** Side 2 stores one padded copy of $g$. Loop over all $q_1 \in \mathbb F_2^\ell$ and $u_1 \in \mathbb F_2^{h'} \setminus \{0\}$, computing $x_1, S_1$. For $j = 2, \dots, k$, enumerate every proposed block $\tilde z_j$ differing from $x_{j-1}|_{P_j}$ only inside $S_{j-1}$, loop over $u_j \in \mathbb F_2^\ell \setminus \{0\}$, set $q_j = \tilde z_j + u_j$, and compute $x_j, S_j$ using $D_j(q_1, \dots, q_{j-1})$. At leaf $k$, enumerate every tail $s_{\mathrm{tail}}$ differing from $x_k$ only inside $S_k$, emitting $g(q_1, \dots, q_k, s_{\mathrm{tail}})$ (keeping duplicates). The client selects only the unique branch matching the true initial tag $u_1$ and true $y$ bits. Given $y$, the Stage-1 matrix is uniform by fresh $D_1, E$; inductively given $y$, target, and earlier stages, all $A_j(\pi)$ are independent uniform via fresh $D_j(\pi)$ with no activity flags. Side 2 uses only $(E, r_*, D_1, \{D_j(\pi)\})$, with $r_*$ uniform given $E$. Both lists are target-independent.
 
-Set $h(t)=f(r+tv)$. For server 1, $y_{1,d}=[t^d]h(t)$. For server 2, since
-$q_2=r+v$, $y_{2,d}=[u^d]h(1+u)$. Expanding $(1+u)^\ell$ gives exactly the
-second family of linear equations above. These are Hasse/Taylor coefficients,
-so there is no division by factorials in characteristic two.
+**List bounds and construction.** Side 1 emits $k 2^{b - \ell} = \operatorname{poly}(h) 2^{(1-e)h}$ entries. Side 2 emits
+$$
+L_{\mathrm{raw}} = 2^\ell \sum_{u_1, \dots, u_k \ne 0} 2^{\sum_{j=2}^k |P_j \cap S_{j-1}| + |S_k|}.
+$$
+Under independent uniform $G_1, \dots, G_k$, survival at a coordinate through $i$ tests has probability $2^{-i}$, independently across coordinates, giving mean $\le 2^{k\ell + h'} \prod_{j=2}^k (1 + 2^{-(j-1)})^\ell (1 + 2^{-k})^{b - k\ell}$. Greedily fix entries of $G_1, \dots, G_k$ minimizing the conditional mean of $L_{\mathrm{raw}}$ using exact $\operatorname{poly}(h)$-bit dyadics (distinct rows test distinct coordinates, so per-tuple conditional expectations factor across coordinates), taking $2^{(k-1/2)\ell + o(h)} \le 2^{h + o(h)}$ bit ops. With $c_j = \log(1 + 2^{-j})$, the exponents are at most $(1 - e, B_k(e))$ where $B_k(e) = C_k + D_k^{\mathrm{rate}} e$ using the exact constants below (satisfying $C_k > c_k$ and $D_k^{\mathrm{rate}} > k + \frac{1}{2} + \sum_{j=1}^{k-1} c_j - k c_k$, including fallbacks):
 
-## 4. Perfect correctness
+```
+3 0.169925003 3.897115593
+4 0.087462843 5.226964234
+5 0.044394121 6.442307843
+```
 
-The actual $h(t)=f(r+tv)$ has degree at most $D$, and its coefficients solve the
-linear system, so the system is consistent for every database, index and $r$.
-If two polynomials of degree at most $D$ solve it, their difference has its first
-$k+1$ Taylor coefficients zero at both 0 and 1. It is therefore divisible by
-$t^{k+1}$ and $(t+1)^{k+1}$. These polynomials are coprime, so their product,
-of degree $2k+2>D$, divides the difference. That difference must be zero.
-Thus Gaussian elimination returns the unique correct $h$.
+## 6A. Hidden telescoping paths
 
-Every monomial of $f$ has degree $D$. The coefficient of $t^D$ after substituting
-$r+tv$ is consequently $f(v)=DB[i]$, independently of $r$. The output is correct
-for every database and index on every randomness branch. All $n\ge2$ are
-covered by these algorithms, including the small cases $k=0$.
+Set switches $e_1 = 0.03543749$, $e_2 = 0.06200868$, and upper endpoint $e_{\mathrm{hi}} = 0.21$. For any $e_{\mathrm{start}} \in [0, e_{\mathrm{hi}})$, build a Section 2 path from the side-1 raw endpoint to the side-2 full raw endpoint using Section 6 splits on the active intervals of $[e_{\mathrm{start}}, e_{\mathrm{hi}}]$ cut by $e_1, e_2$: $k = 5$ on $[e_{\mathrm{start}}, e_1]$ if $e_{\mathrm{start}} < e_1$; $k = 4$ on $[\max(e_{\mathrm{start}}, e_1), e_2]$ if $e_{\mathrm{start}} < e_2$; $k = 3$ on $[\max(e_{\mathrm{start}}, e_2), e_{\mathrm{hi}}]$. Subdivide each active interval into $K = 10^{20}$ equal parts with independent splits at all positive points (retaining both depths at switches strictly above $e_{\mathrm{start}}$). Since $B_3(0.21) < 0.99 < 1$, price the final piece at $(0.79, 1)$. All slopes are $< 7$ and interval lengths $< 1$, so adjacent-list changes are $\le 10/K$ per coordinate. Path length is at most $3K + 4$, independent of $h$.
 
-## 5. Perfect one-server view privacy
+## 6B. Root weight classes and cyclic-block common embedding
 
-Fix any $n$, database and server. Its entire setup state is a deterministic
-function of the database, independent of all future indices and query coins.
-The received query is uniform on $\{0,1\}^m$: this is immediate for $q_1=r$,
-and for $q_2=r+E(i)$ it follows because translation by a fixed vector is a
-bijection. In particular, each marginal query distribution is the same for
-any pair of indices.
+At the root set $m = l + 7$, $A_* = 0.7743151 < \alpha = 483947/625000 = 0.7743152$, $z = 1 - A_* = 0.2256849$, $d = \lfloor zm/2 \rfloor$, $N = m - 2d$, $D = h_0$. Apply Section 4 with the embedding below and replace its correction stage by Sections 6B–6D. Put $\mathcal G_a = \{p' \in \mathbb F_2^{2d} : T_a(p' + a) = 0\}$. Classify each nonzero-tag correction $p' + R u$ ($p' \in \mathcal G_{a_*}$) by $|p'|$ using the 15 root rows below (columns: `class`, $\theta$, $\rho$, $p_c/q_c$, $e_*$, $\nu$, $e_T$, $e_D$, $t$, $v$, $\lambda$, $\eta$, $q_{\mathrm{val}}$): `light` takes $|p'| \le (1 + \theta_0) d$, `mid1`–`mid13` take $(1 + \theta_-) d < |p'| \le (1 + \theta) d$, and `heavy` takes $|p'| > (1 + \theta_{13}) d$.
 
-The server's addresses, accessed values, transient computations and outgoing
-reply are deterministic functions of this fixed setup state and its uniform
-query. Their complete joint distribution is therefore independent of the index.
-This proves the stipulated view-level equality, not merely equality of some
-query statistic. The two queries together reveal $v$, which is why the servers
-must not collude. There are no computational assumptions, hints, correlated
-setup coins, online server communication, or inter-request client state.
+```
+light 0.207725 0.2628879 1/1   0.0       0.1091078 0.0       0.0       0.1912000 2.601777842 0.465942697 0.211838662 0.698882204
+mid1  0.210290 0.2579628 8/31  0.0627069 0.1070637 0.0465245 0.0465240 0.1784000 2.656472286 0.467082439 0.211065864 0.690174024
+mid2  0.210920 0.2567619 66/257 0.0642769 0.1065653 0.0477700 0.0477695 0.1770000 2.662688298 0.467211300 0.210975561 0.689228427
+mid3  0.211087 0.2564441 59/230 0.0646656 0.1064334 0.0480775 0.0480770 0.1766000 2.664471702 0.467248286 0.210949418 0.688958510
+mid4  0.211133 0.2563566 10/39 0.0647688 0.1063971 0.0481614 0.0481609 0.1766000 2.664471702 0.467248286 0.210949418 0.688958510
+mid5  0.211198 0.2562331 41/160 0.0647973 0.0897420 0.0647968 0.0481925 0.1568000 2.758391378 0.469165043 0.209506717 0.675742756
+mid6  0.211332 0.2559784 32/125 0.0648375 0.0896422 0.0648370 0.0482386 0.1568000 2.758391378 0.469165043 0.209506717 0.675742756
+mid7  0.211610 0.2554506 35/137 0.0649204 0.0894360 0.0649199 0.0483344 0.1566000 2.759403136 0.469185267 0.209490243 0.675610758
+mid8  0.212190 0.2543515 29/114 0.0650926 0.0890067 0.0650921 0.0485335 0.1564000 2.760409573 0.469205648 0.209474081 0.675478790
+mid9  0.213419 0.2520321 61/242 0.0654527 0.0881043 0.0654522 0.0489538 0.1560000 2.762430576 0.469246364 0.209441259 0.675214947
+mid10 0.216097 0.2470231 21/85 0.0662190 0.0861638 0.0662185 0.0498585 0.1550000 2.767499477 0.469348648 0.209359014 0.674555880
+mid11 0.222322 0.2356147 41/174 0.0679047 0.0817884 0.0679042 0.0519037 0.1530000 2.777742440 0.469554594 0.209191402 0.673240072
+mid12 0.239167 0.2063472 58/281 0.0719070 0.0707998 0.0719065 0.0570645 0.1480000 2.803932589 0.470078747 0.208755719 0.669964284
+mid13 0.313097 0.1032834 25/242 0.0833282 0.0342582 0.0833277 0.0747194 0.1350000 2.876156848 0.471508992 0.207498139 0.661541845
+heavy 0.500000 0.0       0/1   0.1438329 0.0       0.1438324 0.0       0.1000000 3.111859706 0.475896349 0.202921516 0.639605069
+```
 
-## 6. Elementary parameter bounds
+**Cyclic overlapping blocks.** For each middle class with $\beta_c = p_c/q_c$, partition $[2d]$ in order into $q_c$ consecutive pieces $B_0, \dots, B_{q_c-1}$ as equal as possible (longer first) and set $I_s = \bigcup_{r=0}^{p_c-1} B_{(s+r) \bmod q_c}$ ($0 \le s < q_c$). Every coordinate lies outside exactly $q_c - p_c$ layouts, so $\sum_{s=0}^{q_c-1} |p' \setminus I_s| = (q_c - p_c)|p'|$ for every $d \ge 1$. Hence $|p'| > (1 + \theta_-) d$ guarantees a lex-first layout $s$ with $|p' \setminus I_s| > (1 - \beta_c)(1 + \theta_-) d$; assign $p'$ there. Since $q_c \le 281$, $|I_s| = 2\beta_c d + O(1)$ and $|[2d] \setminus I_s| = 2(1 - \beta_c) d + O(1)$. With 1 unrestricted light layout, there are $M_{\mathrm{tot}} = 2118$ bucket layout entries (2118 distinct coordinate subsets $I_s$); heavy uses ordinary slices.
 
-All logarithms here have base 2. The middle binomial coefficient is largest
-(the ratio of adjacent coefficients is $(m-j)/(j+1)$), and the sum of all
-coefficients is $2^m$. Therefore
+**Common embedding.** Keep slab labels $a$ with $|a \cap I_s| \ge (\beta_c - 0.00001) d$ in all 2117 middle cyclic layout entries simultaneously (by Hoeffding's inequality on $\mathbb F_2^{2d}$, failure probability per layout is $\le \exp(-\Omega(d))$; summing over 2117 layouts leaves $\ge 2^{2d}/8$ labels for large $d$). For each bucket layout $t \le 2118$ with $(\theta, \rho, \beta_c)$, set $k = \lfloor \rho h \rfloor$, $S_{a,t} = \{p' \in \mathcal G_a : |p'| \le (1 + \theta) d\}$, $B = \sum_{j=0}^{\lfloor \theta d \rfloor + \tau} \binom{d + \tau}{j}$; $\rho < 1 - H(\theta)$ gives $|S_{a,t}| \le B$ and $B 2^k \le 2^D$ eventually. Greedily build $k$-dimensional $V_t \subseteq \mathbb F_2^{I_t}$ maximizing label survival with $T_a$ injective on $V_t$; $\operatorname{rank}(T_a|_{I_t}) \ge (\beta_c - 0.00001) d > \rho d$ (and $h$ on light), leaving a fixed pool $\mathcal L_0$ of size $|\mathcal L_0| \ge 2^{2d}/16$ eventually.
 
-$$\binom m{\lfloor m/2\rfloor}\ge\frac{2^m}{m+1}.$$
+Build one common $R \in \mathbb F_2^{2d \times h}$ across all $M_{\mathrm{tot}} = 2118$ layouts with $C_{\mathrm{pen}} = 131072 = 2^{17}$ on the fixed initial pool $\mathcal L_0$. After $j$ columns $R_j$, let $\mathcal L_j = \{a \in \mathcal L_0 : \operatorname{rank}(T_a R_j) = j\}$ and $s_j = |\mathcal L_j|/|\mathcal L_0|$ ($s_0 = 1$). For every $a \in \mathcal L_0$ and layout $t \le 2118$, maintain $L_{j,a,t}(x) = |\{(s, u, \alpha) \in S_{a,t} \times V_t \times \mathbb F_2^j : s + u + R_j \alpha = x\}|$ ($L_{0,a,t} \le 1$ since $T_a$ is injective on $V_t$), $P(l) = \sum_{i=0}^{2d+1} \binom{l}{i} C_{\mathrm{pen}}^{-i}$, and $Z_{j,a,t} = \mathbb E_x[P(L_{j,a,t}(x)) - 1]$ ($Z_{0,a,t} \le 2^{-h}/C_{\mathrm{pen}}$). Appending uniform $v' \in \mathbb F_2^{2d}$ gives $L_{j+1,a,t}(x) = L_{j,a,t}(x) + L_{j,a,t}(x + v')$, $P(l + l') \le P(l) P(l')$ by Vandermonde's identity, $\mathbb E_{v'}[1 + Z_{j+1,a,t}] \le (1 + Z_{j,a,t})^2$, and by concavity of $z \mapsto z/(1 + z)$ on $z \ge 0$, $\mathbb E_{v'}[Z_{j+1,a,t}/(1 + Z_{j+1,a,t})] \le \frac{(1 + Z_{j,a,t})^2 - 1}{(1 + Z_{j,a,t})^2} \le \frac{2 Z_{j,a,t}}{1 + Z_{j,a,t}}$. Define the fixed-population average over all $a \in \mathcal L_0$ (no renormalization by survivors) $F_j = \frac{1}{|\mathcal L_0|} \sum_{a \in \mathcal L_0} \sum_{t=1}^{2118} \frac{Z_{j,a,t}}{1 + Z_{j,a,t}}$ and potential $\Psi_j = s_j \prod_{i=j}^{h-1}(1 - 2^{i - h}) - 2^{h - j + 1} F_j$. By linearity over the fixed set $\mathcal L_0$, $\mathbb E_{v'}[s_{j+1}] = (1 - 2^{j-h}) s_j$ and $\mathbb E_{v'}[F_{j+1}] \le 2 F_j$, so $\mathbb E_{v'}[\Psi_{j+1}] \ge \Psi_j$. At step $j$, let $\tilde F_{j+1}(v')$ round each term $Z_{j+1,a,t}/(1 + Z_{j+1,a,t})$ upward to the next multiple of $\delta = 2^{-2h - 20}$ (so $F_{j+1}(v') \le \tilde F_{j+1}(v') \le F_{j+1}(v') + 2118\delta$) and choose $v'$ maximizing $\tilde\Psi_{j+1}(v') = s_{j+1}(v')\prod_{i=j+1}^{h-1}(1 - 2^{i-h}) - 2^{h-j}\tilde F_{j+1}(v')$; then $\Psi_{j+1} \ge \tilde\Psi_{j+1} \ge \mathbb E_{v'}[\tilde\Psi_{j+1}] \ge \mathbb E_{v'}[\Psi_{j+1}] - 2118 \cdot 2^{h-j}\delta \ge \Psi_j - 2118 \cdot 2^{h-j}\delta$. Since $\prod_{r=1}^{h}(1 - 2^{-r}) \ge \frac{3}{8}(1 - \sum_{r=3}^{\infty} 2^{-r}) = \frac{9}{32}$ and $2^{h+1} F_0 \le 4236/131072 < 1/16$, we have $\Psi_0 \ge \frac{9}{32} - \frac{1}{16} > 0.218$, total rounding loss $\sum_{j=0}^{h-1} 2118 \cdot 2^{h-j}\delta < 4236 \cdot 2^{-h - 20} < 10^{-3}$, and $\Psi_h = s_h - 2 F_h > 1/8$. Writing $w(a) = \sum_{t=1}^{2118} Z_{h,a,t}/(1 + Z_{h,a,t}) \ge 0$ and $\mathcal L_{\mathrm{good}} = \{a \in \mathcal L_h : w(a) < 1/2\}$, nonnegativity of $w$ yields $|\mathcal L_{\mathrm{good}}|/|\mathcal L_0| \ge \frac{1}{|\mathcal L_0|}\sum_{a \in \mathcal L_{\mathrm{good}}}(1 - 2 w(a)) \ge \frac{1}{|\mathcal L_0|}\sum_{a \in \mathcal L_h}(1 - 2 w(a)) \ge s_h - 2 F_h > 1/8$. Thus $|\mathcal L_{\mathrm{good}}| > |\mathcal L_0|/8 \ge 2^{2d}/128$ labels (fitting $m = l + 7$) have $T_a R$ invertible and $Z_{h,a,t}/(1 + Z_{h,a,t}) \le w(a) < 1/2$, hence $Z_{h,a,t} < 1$ in all 2118 layouts; this gives $P(L_{h,a,t}(x)) < 2^{2d} + 1 \le 2^{2d+1}$ for every $x$, so $L_{h,a,t}(x) \le 2 C_{\mathrm{pen}}(2d + 1) = 262144(2d + 1) =: S_{\mathrm{root}}$ (otherwise the $i = 2d + 1$ term satisfies $\binom{l}{2d+1} C_{\mathrm{pen}}^{-(2d+1)} \ge (l / (C_{\mathrm{pen}}(2d+1)))^{2d+1} > 2^{2d+1}$). Since $\operatorname{rank}(R) = h$, $L_{h,a,t}(x) = |V_t \cap \operatorname{im}(R)| \cdot |S_{a,t} \cap (x + V_t + \operatorname{im}(R))|$, so $a \in S_{a,t}$ gives $|V_t \cap \operatorname{im}(R)| \le S_{\mathrm{root}}$. Replace each $V_t$ by a complement of $V_t \cap \operatorname{im}(R)$ in $V_t$, reducing each layout's retained $k$ by only $O(\log d)$ while preserving $S_{\mathrm{root}}$. Complete $R$ to $Z'$ ending in the retained $V_t$ basis, fix base $[Z \mid R]$, write $Z' = Z U + R J$ ($U$ invertible), and use side-1 seed $(r_*, E U)$, $M' = M U + J$, unchanged $c, u, S_0, Y$, $z_* = u + M' q'_0 + c$, and $p' = Z' q'_0 + R(z_* + u)$. Fixing the first $D - k$ bits of $q'_0$ gives buckets of cap $S_{\mathrm{root}}$ ($2^{6d + o(d)}$ setup; small-$l$ failures use fallback).
 
-For $a=\lceil\log_2 n\rceil\ge1$, taking $m_0=2a+2$ gives
-$2^{m_0}/(m_0+1)\ge2^a\ge n$, since $2^{a+2}\ge2a+3$.
-Thus the minimal $m\le2\lceil\log_2 n\rceil+2=O(\log n)$.
-Minimality at $m-1$ also gives
+## 6C. Lifting a folded suffix read through a hidden bucket position
 
-$$\frac{2^{m-1}}m\le\binom{m-1}{\lfloor(m-1)/2\rfloor}<n,
- \qquad 2^m<2mn=O(n\log n).\tag{3}$$
+For every layout, bucket $b_{\mathrm{out}} \in \mathbb F_2^{D-k}$, and $u \ne 0$, use $S_{\mathrm{root}}$ slots, assigning active corrections in lex order of $g \in \mathbb F_2^k$ and dummy $(g, z_*) = (0, 0)$ with zero coefficients to unused slots. All 2118 bucket layouts and heavy run on every query. One slot needs $e_{z_*} \otimes e_g \otimes e_{x(g) + Y}$ with $x(q) = r_* + E U(b_{\mathrm{out}}, q) = x_0 + E_0 q$ local to side 1.
 
-Since $k\le m/4$, for $0\le t\le k$ we have $3^{-t}\ge3^{-m/4}$.
-The binomial theorem yields
+**Public matrices $(P, H)$.** For each layout with retained $k = \rho h - O(\log d)$ and class rate $\nu$, set $r = \lfloor \nu h \rfloor$ and greedily build $k \times r$ binary $P, H$ (prefixes $P_j, H_j$) row-pair by row-pair minimizing $\mathbb E[Z_0 + \sum_{j=1}^r W_j/(2(r+1) 2^j (3/2)^k)]$, where $Z_0$ counts $v \ne 0$ lacking a row with $(Pv)_s = 0, (Hv)_s = 1$ (mean $(2^r - 1)(3/4)^k$) and $W_j = \sum_{v \in \mathbb F_2^j \setminus \{0\}} 2^{k - |P_j v|}$ (mean $(2^j - 1)(3/2)^k$). Since $0 < \nu < 0.4150374\,\rho$ and $0.4150374 < \log(4/3)$, the initial mean is $< 1$ for large $h$ (small-$h$ failure triggers fallback), achieving $Z_0 = 0$ and $W_j \le 2(r+1) 2^j (3/2)^k$ in $2^{3r}\operatorname{poly}(k+1)$ ops per layout.
 
-$$V\le3^{m/4}\sum_{t=0}^m\binom mt3^{-t}
- =3^{m/4}(4/3)^m=(4/3^{3/4})^m.$$
+**Affine bucket lift.** Draw fresh uniform $y \in \mathbb F_2^k$, $B \in \mathbb F_2^{N \times r}$; set $i = g + y$, $L = H + \operatorname{diag}(y) P$, $C = B + E_0 L$. Side 1 uses $(i, B)$; side 2 uses $(y, C)$. Every $L_j$ has full column rank $j$ by $Z_0 = 0$. Put $F_{j,\beta} = \sum_{v \in \mathbb F_2^j} \chi_\beta(x(g + L_j v) + B_j v) e_{g + L_j v}$; top $F_{r,\beta}$ and differences $F_{j-1,\beta} - F_{j,\beta}$ ($1 \le j \le r$) telescope to $F_{0,\beta} = \chi_\beta(x(g)) e_g$.
+- **Side 1** (pairs $(q, w)$ denoting $\chi_\beta(w) e_q$): for $F_{r,\beta}$, list $(q, x(q))$ for all $q \in \mathbb F_2^k$ (selecting $q = g$) plus $(q, x(q) + B_r v)$ for $v \ne 0$ and $q = i + H_r v + b$ with $\operatorname{supp}(b) \subseteq \{s : (P_r v)_s = 0\}$ (selecting $q = g + L_r v$); for difference $j$, list only $v \in \mathbb F_2^j$ with last bit $1$ and negative sign. Extra lengths are $\le W_j$.
+- **Side 2** (bucket Walsh rows $\chi_\gamma$): since $x(g + L_j v) + B_j v = x(g) + C_j v$, inversion gives $F_{j,\beta} = 2^{j-k}\chi_\beta(x(g))\sum_{L_j^\top \gamma = C_j^\top \beta} \chi_\gamma(g)\chi_\gamma$ (size $2^{k - j}$ via echelon form; differences concatenate $j - 1$ and $j$, size $3 \cdot 2^{k - j}$).
 
-The integer inequality $3^{12}=531441>524288=2^{19}$ implies
-$(4/3^{3/4})^{16}<2^{13}$, hence
+**Combining coordinates.** Each bucket piece $H_\beta$ uses a fresh Section 6A hidden path for $e_{z_*}$ and a Section 3 suffix degree per hidden piece $J'$. Writing Section 3's side-1 frequency multiplier as $\chi_\beta(w) P_\beta$ and side-2 residual as $E_\beta = \chi_\beta(Y) - P_\beta$, side 1 takes products of $J'$'s hidden side-1 list, raw bucket $q$, and Section 3's side-1 list at $w$; side 2 takes products of $J'$'s hidden side-2 list, $H_\beta$'s bucket Walsh rows at exceptional $\beta$, and $\chi_\beta$ (factor $2^{-N} E_\beta$). Summing supplies $e_{z_*} \otimes e_g \otimes e_{x(g) + Y}$ identically with exact one-server privacy (uniform $(i, B)$ and $(y, C)$, fresh slot/path coins).
 
-$$V<2^{13m/16}<(2mn)^{13/16}
- =O\!\left(n^{13/16}(\log n)^{13/16}\right)=O(n^{41/50}).\tag{4}$$
+## 6D. Restricted endpoints, root costs, and exact rational certificate
 
-For the last step, $41/50-13/16=3/400>0$, and
-$(\log n)^{13/16}=O(n^{3/400})$. One elementary justification of this familiar
-limit is to put $x=\log_2 n$ and choose an integer $b>13/16$; the exponential
-series gives $2^{(3/400)x}=\exp((3\ln2/400)x)\ge
-((3\ln2/400)x)^b/b!$, which eventually dominates $x^{13/16}$.
-All constants are independent of the database, index and random coins.
-This proof intentionally uses slack; it does not assert that 0.82 is tight.
+Orient Section 6 paths with projections on side 1 and raw reads on side 2. For `heavy`, run Section 4 in $[Z \mid R]$ with one slot per $(q_0, u)$ ($u \ne 0$), privately zeroing non-heavy words. Each root row runs Section 6A's path from $e_T$ on top/heavy and from $e_D$ on every difference $j = 1, \dots, r$.
 
-## 7. Uniform algorithms and full bit-operation accounting
+**Public weight filters on initial raw first endpoints.** In every non-light row (preceding cutoff $\theta_-$, block fraction $\beta_c = p_c/q_c$), restrict the raw first endpoint $A_0$: (1) on `heavy` and the $v = 0$ term of a middle top, keep only $z' \in \mathbb F_2^h$ with whole weight $|Z' q'_0(q) + R(z' + u)| > (1 + \theta_-) d$; (2) on $v \ne 0$ terms of a middle top and all middle differences $j = 1, \dots, r$, keep only $z'$ with outside-block weight $|(Z' q'_0(q) + R(z' + u)) \setminus I| > (1 - \beta_c)(1 + \theta_-) d$. Since $V_t \subseteq \mathbb F_2^{I_t}$, coordinates outside $I_t$ depend only on $(b_{\mathrm{out}}, z', u)$ and are invariant across all $q$ and all shifts $L_j v$, so every real target passes in both top and differences while preserving privacy.
 
-Use a uniform bit-addressed RAM with addresses represented explicitly in binary.
-Boolean operations on individual bits cost one; arithmetic and comparison on
-$b$-bit integers are implemented by ordinary bit algorithms. Reading a stored
-$w$-bit value costs $w$ bit reads; no arbitrary precision operation is unit cost.
-For transient working memory, bit addressing/counter manipulation is included
-in the estimates below. A public program generates every table and parameter.
+Every non-light row has $0 < e_* < 2 - 2 H((1 + \theta_-)/2)$. By bijectivity of $(q'_0, z') \mapsto Z' q'_0 + R(z' + u)$ at fixed $u$, the whole-weight list totals $\le 2^{D + (1 - e_*) h + o(h)}$, and the outside-block list totals $\le 2^{D - k + (1 - (1 - \beta_c) e_*) h + o(h)}$ (constant per bucket across $q$). On a middle top, $v = 0$ costs $\le 2^{D + (1 - e_*) h + o(h)}$ and $v \ne 0$ multiplies by $W_r \le 2^{(1 - 0.4150374\,\rho + \nu) h + o(h)}$, costing $\le 2^{D + (1 - (1 - \beta_c) e_* - (0.4150374\,\rho - \nu)) h + o(h)}$; both fit $2^{D + (1 - e_T) h + o(h)}$ since $e_T \le \min(e_*, (1 - \beta_c) e_* + 0.4150374\,\rho - \nu)$. On middle difference $j$, multiplying by $W_j$ gives $\le 2^{D + ((1 - e_D) - 0.4150374\,\rho + j/h) h + o(h)}$ since $e_D \le (1 - \beta_c) e_*$.
 
-**Parameter computation and index encoding.** Build Pascal's triangle through
-row $m$ to compute binomial coefficients; all have $O(m)$ bits. Additions and
-comparisons take $O(m)$ bit operations. Computing the minimal $m$, $D$, $k$ and
-this triangle costs $O(m^3)$ bit operations with straightforward loops (or
-$O(m^4)$ allowing all scratch-address overhead explicitly). Lexicographic
-unranking finds $E(i)$ without scanning $n$ indices: choose the smallest element
-using the binomial counts of completions, subtracting whole blocks, then repeat
-for the remaining elements. At most $O(m^2)$ binomial comparisons/subtractions
-of $O(m)$-bit numbers suffice, hence $O(m^4)$ bit operations with addressing.
-The table and unranking state are computed anew in transient memory and are
-independent of the database. No persistent public lookup table is assumed free.
+**Effective rates and verification.** Factor out $2^D$ at fixed $u$. Unadjusted path pairs are $(a, b) = (1 - e, B_k(e))$ plus final $(0.79, 1)$ ($+10/K$ per coordinate). Adjust heavy unchanged; adjust top to $(a, b - \nu)$ and difference $j$ to $(a - 0.4150374\,\rho + j/h, b - j/h)$. Use each row's $(t, v, \lambda, \eta)$ in (4) with budgets $A_*$. Since $0 < t < 1$, $a' + t b'$ on difference $j$ increases with $j/h \in [0, \nu]$, so $j/h = \nu$ upper-bounds all $j \le r$. In the evaluated certificate below, we explicitly verify all 127 active top and difference endpoints across all 15 rows (including both depths at active switches $e_1, e_2$ and final $(0.79, 1)$).
 
-**Setup.** A deliberately simple uniform implementation enumerates all $x$ and
-all $D$-subsets in lexicographic order, using the first $n$ subsets as monomial
-supports and their corresponding database bits as coefficients. It maintains
-each next subset by a deterministic combination iterator, requiring at most
-$O(m^2)$ bit operations including updating its binary counter. Evaluating one
-monomial needs $O(m)$ Boolean operations and explicit scratch addressing. The
-input coefficient is one database bit. Accumulating a table entry and its output
-address fits in $O(m^2)$ cost per visited monomial. Enumerating all subsets is
-not required: stop after the first $n$ on each $x$. Initializing the iterator
-for each $x$ costs a polynomial in $m$ and is covered by $O(nm^3)$ because
-$n\ge2$ and the binomial table is computed once. Thus both servers' complete
-setup costs $O(n2^m m^3)=O(n^2(\log n)^4)$ by (3). This includes input reads,
-constructing and copying both output tables, and releasing the original database.
-No preprocessing oracle is used. Temporary setup storage may be
-$O(2^m+n+\mathrm{poly}(m))$ bits and is discarded; each final table is
-$2^m$ bits and any public-parameter metadata is at most $O(m)$ bits.
+All decimals are exact rationals. Check the finite inequalities:
+1. $0.4150374 < 1 - \log(3/2)$ (gap $> 9.9 \times 10^{-8}$).
+2. For $k \in \{3, 4, 5\}$, $C_k > \log(1 + 2^{-k})$ and $D_k^{\mathrm{rate}} > k + \frac{1}{2} + \sum_{j=1}^{k-1}\log(1 + 2^{-j}) - k\log(1 + 2^{-k})$; $B_3(0.21) < 0.99$.
+3. Root table (15 rows): $\theta_0 < \dots < \theta_{13} < 1/2$; on bucket rows $0 < \rho < 1 - H(\theta)$ and $0 < \nu < 0.4150374\,\rho$; on middle rows $\rho < \beta_c - 0.00001$, $0 < e_T \le \min(e_*, (1 - \beta_c)e_* + 0.4150374\,\rho - \nu)$, $0 < e_D \le (1 - \beta_c)e_*$; on non-light rows $0 < e_* < 2 - 2 H((1 + \theta_-)/2)$; on all 15 rows $0 < t < 1$, $0 < v < 4$, $0 < \lambda, \eta < 1/2$, and $q_{\mathrm{val}} - Q(t, v, \lambda, \eta) > 10^{-9}$ (min gap $> 1.410 \times 10^{-8}$).
+4. For all 127 active endpoints across the 15 rows (including both depths at active switches $e_1, e_2$ and final $(0.79, 1)$), form $(a', b')$ before $+10/K$ and check, with $\psi = a' + t b' + 100/K$,
+$$
+(1 + t) A_* - z(1 + t + \psi/2) - (1 - z) q_{\mathrm{val}} > 10^{-6}. \tag{5}
+$$
+Affineness extends (5) across every segment. For exact integer interval verification, reduce $\ln$ arguments by powers of $2$ to $u \in [1, 2]$, set $w = (u - 1)/(u + 1)$, and enclose $\ln u$ by $2\sum_{j=0}^{59} w^{2j+1}/(2j+1)$ plus upper remainder $2 w^{121}/(121(1 - w^2))$ (dividing by $\ln 2$ for $\log u$); for $\exp(x)$ use reciprocals when $x < 0$ and degree-100 Taylor with upper remainder $2 x^{101}/101!$ for $0 \le x \le 8$. Outward rounding to $10^{-30}$ (internal integer scale $10^{35}$) certifies all global constants ($1 - \log(3/2) > 0.415037499 > 0.4150374$; $C_3 > 0.169925001$, $D_3 > 3.897115591$; $C_4 > 0.087462841$, $D_4 > 5.226964232$; $C_5 > 0.044394119$, $D_5 > 6.442307842$; $B_3(0.21) < 0.988320 < 0.99$), all 15 class inequalities, and all 127 endpoint comparisons in (5) with minimum $q$-gap $> 1.410e-08$ and minimum surplus $> 2.050113e-07$.
 
-**Online answering.** Enumerate each weight-$t$ subset, $0\le t\le k$, by a
-combination iterator, never by scanning all $2^m$ vectors and filtering. At most
-$O(m^2)$ bit operations per emitted subset suffice, including the indicator
-vector, counters, and producing $q_j+e$. One table probe returns one bit, which
-is appended to the reply. Accounting conservatively for parameter computation,
-reply buffering, indexing, and loop operations gives total server bit work
-$O(Vm^4)$ for both servers. Transient server memory can be
-$O(V+\mathrm{poly}(m))$ bits with buffered messages; it contains no
-precomputed database-dependent information and is created and discarded within
-the query. The persistent data remains only the table. The query length is $m$,
-and reply length $V$ has $O(m)$-bit counters since $V\le2^m$.
+Evaluated outward-rounded interval certificate (internal integer scale $10^{35}$, displayed conservatively to $10^{-10}$; `Q_ub` rounds up, lower-bound columns round down):
 
-**Client.** Query generation, unranking, and random-bit generation use
-$O(m^4)$ bit operations. For reconstruction, enumerate the same $V$ offsets
-and consume the replies in order. Test whether $J=\mathrm{supp}(e)$ is a
-subset of $W$; when it is, add that reply bit to each accumulator $y_{j,d}$ for
-which $|J|\le d\le k$ and the precomputed binomial parity is one. There are at
-most $O(m)$ such updates per reply bit, and counters and scratch addressing
-have $O(m)$ bits. Thus this grouped computation is at most $O(Vm^4)$ bit
-operations. Constructing the $O(m)$ by $O(m)$ linear system and solving it by
-Gaussian elimination also costs at most $O(m^4)$ bit operations, included since
-$V\ge1$. Client memory is $O(V+\mathrm{poly}(m))$ bits if buffered,
-and is discarded afterward. Both server and client bounds are worst case,
-including every randomness branch; none is an amortized bound.
+```
+class  rho_lb_1-H(th)  es_lb_2-2H     Q_ub          q_gap_lb      min_surp_lb   worst_ep
+light  0.2628884032    0.0000000000   0.6988821899  0.0000000141  0.0000002177  top:k5_e1
+mid1   0.2579633012    0.0627074246   0.6901740092  0.0000000148  0.0000002170  top:k4_s
+mid2   0.2567623900    0.0642774294   0.6892284127  0.0000000143  0.0000002080  top:k4_s
+mid3   0.2564446305    0.0646660821   0.6889584958  0.0000000142  0.0000002054  top:k4_s
+mid4   0.2563571463    0.0647693068   0.6889584958  0.0000000142  0.0000002102  top:k4_s
+mid5   0.2562335587    0.0647977548   0.6757427419  0.0000000141  0.0000002185  top:k3_s
+mid6   0.2559788934    0.0648379639   0.6757427419  0.0000000141  0.0000002169  top:k3_s
+mid7   0.2554510537    0.0649208967   0.6756107435  0.0000000145  0.0000002152  top:k3_s
+mid8   0.2543519563    0.0650931244   0.6754787758  0.0000000142  0.0000002116  top:k3_s
+mid9   0.2520325934    0.0654532001   0.6752149329  0.0000000141  0.0000002050  top:k3_s
+mid10  0.2470235708    0.0662195470   0.6745558657  0.0000000143  0.0000002139  top:k3_s
+mid11  0.2356152011    0.0679052411   0.6732400577  0.0000000143  0.0000002059  top:k3_s
+mid12  0.2063477168    0.0719075482   0.6699642693  0.0000000147  0.0000002071  top:k3_s
+mid13  0.1032838741    0.0833286957   0.6615418306  0.0000000144  0.0000002110  top:k3_s
+heavy  0.0000000000    0.1438333579   0.6396050547  0.0000000143  0.0033826574  top:k3_s
+``` Fixing one common root matrix $G$ across all polynomially many groups via Section 5 proves worst-case list lengths $2^{A_* m + o(m)}$ on both servers.
 
-## 8. Joint bounds, admission, and score
+## 7. Uniform bit-operation and storage accounting
 
-For this one scheme and parameter choice, the preceding sections establish:
+All counts (15 root classes, 2118 bucket layouts, $q_c \le 281$, $k \le 5$, $K = 10^{20}$) are constant. Small-$n$ fallbacks and subexponential factors are uniform; every indexing, elimination, arithmetic, and transient memory step costs polynomial bits per item. Addresses use $O(m + 1)$ bits; the client rebuilds public parameters uniformly from $n$ with no advice.
 
-| Resource | Full claimed upper envelope | Growth index |
-|---|---|---:|
-| $T$, both servers' online data-bit probes | $n^{41/50}$ | $41/50$ |
-| $S$, maximum persistent bits on one server | $n\log_2 n$ | $1$ |
-| $C$, total query and reply bits | $n^{41/50}$ | $41/50$ |
-| $P$, both servers' setup bit operations | $n^2(\log_2 n)^4$ | $2$ |
-| $U$, both servers' online bit operations | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
-| $L$, all client bit operations per request | $n^{41/50}(\log_2 n)^4$ | $41/50$ |
+**Storage $S(n) = O(n)$ (and combined).** Each Section 6 split stores $O(2^h)$ entries per side across stages $j \le k$; constant path length gives $O(2^h)$ hidden entries per side. Suffix dictionaries take $O(K 2^N) = O(2^N)$ entries per side. Each of the 2118 bucket layouts stores hidden and suffix dictionaries tensored with raw bucket entries on side 1 and bucket Walsh entries on side 2 (shared across all slots and difference lengths $j \le r$, as all differences share one starting point $e_D$), totaling $O(2^{D - k} 2^{k + h + N}) = O(2^m) = O(2^l)$ $\mathbb F_3$-values (2 bits each). Heavy slices, outer Walsh transform, and fallbacks fit the same bound. Flat packing uses $O(\log m)$ metadata, so $|D'_1|, |D'_2|$, and $|D'_1| + |D'_2|$ are $O(n)$ bits.
 
-Each table row denotes a Big-O bound for all sufficiently large $n$; correctness
-and privacy hold for every $n\ge2$. In particular, exact probes are $T=2V$,
-exact communication is $C=2m+2V$, and total server storage is
-$2^{m+1}+O(m)$. Small instances need no different protocol. With public lengths,
-no header is needed; even $O(m)$ framing bits would fit the communication bound.
-Preprocessing reads are charged to $P$, not to the per-query probe count.
+**Preprocessing $P(n) = O(n^2)$.** $\mathbb F_3$-FWHT butterflies, bucket masking/inversion, basis changes, permutations, padding, and packing take $2^m \operatorname{poly}(m)$ bit ops. Root common embedding over 2118 layouts takes $2^{6d + o(m)} = 2^{3zm + o(m)}$; per-layout Section 6C matrices $(P, H)$ take $2118 \cdot 2^{3r}\operatorname{poly}(k+1) \le 2^{0.33 h + o(h)}$. Section 6 greedy $(G_1, \dots, G_k)$ takes $2^{(k - 1/2)\ell + o(h)} \le 2^{h + o(h)}$. Root $G$ and 16-block covers take $2^{2h + o(m)} + 2^{3\lceil N/16 \rceil + o(m)}$. Charging all public setup to both servers gives $P(n) = O(n \operatorname{polylog} n + n^{0.68}) \le O(n^2)$.
 
-The storage envelope is within $O(n\log^2 n)$, and $41/50<9/10$ for C, U and L;
-$P=O(n^2\log^4 n)$ is within $O(n^3\mathrm{polylog}n)$. All six bounds
-therefore meet the fixed admission limits jointly. For an envelope
-$n^a(\log_2 n)^b$ with $a>0$, the defined limsup index is $a$, since
-$\log_2\log_2 n/\log_2 n\to0$. Thus claim 4 ($U$) supplies the numeric score
-$41/50$ if all claims are accepted. No constant-probe milestone is claimed.
+**Client work $L(n) = O(n^\alpha)$.** Client public setup takes $2^{\max(3z, 3/16) m + o(m)} = 2^{0.678 m + o(m)}$. Per Section 6 split, prefix masks number $\le k 2^b = 2^{h + o(h)}$, and each raw leaf extends with $\operatorname{poly}(h)$ work ($B_k(e) \le 1$), giving crude bound $2^{4h + o(h)}$ per hidden path. Across $2^{2d + o(m)}$ root keys (including $S_{\mathrm{root}}$ slots and bucket prefixes), child generation and root filter scans cost $\le 2^{2d + 4h + o(m)} = 2^{3zm + o(m)} = 2^{0.678 m + o(m)} \ll 2^{A_* m}$. Suffix enumeration (direct on side 1; exceptions then full-rank $L_j^\top \gamma = C_j^\top \beta$ on side 2, skipping empty hidden lists), message encoding, and $\mathbb F_3$ dot products take $\operatorname{poly}(m)$ per address, giving $L(n) \le 2^{A_* m + o(m)}$.
+
+**Probes $T(n)$, communication $C(n)$, and server work $U(n)$ (all $O(n^\alpha)$).** Each address and two-bit reply takes $O(m + 1)$ bits. Each server parses its list once, performs 2 bit probes per entry (counting repetitions), and spends $\operatorname{poly}(m)$ bit ops per entry on decoding, addressing, memory reads, and reply assembly, giving $T, C, U \le 2^{A_* m + o(m)}$. Since $m = \lceil \log n \rceil + 7$ and $A_* = 0.7743151 < 483947/625000 = \alpha$, the gap $10^{-7}$ absorbs all constants and $2^{o(m)}$ factors for large $n$ (small $n$ are bounded constants), jointly proving all six bounds with indices $\alpha, 1, \alpha, 2, \alpha, \alpha$ in order $T, S, C, P, U, L$.
