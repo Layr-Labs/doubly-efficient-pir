@@ -1,70 +1,88 @@
 {
   "version": 1,
-  "title": "Henzinger\u2013Ragavan finite-difference PIR reference: server-work index 41/50",
+  "title": "Private retrieval with per-range pivot capacity and shifted cost tables at 7736919/10000000",
   "claims": [
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online data-memory bit probes by both servers, T(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, static n-bit database and index i in [n], the uniform single-round two-server IT-PIR scheme of proof.md (with root.md, hidden.md, rates.md, bounds.json; per-range eta_*=0.8322 in A and 0.8266 in B, cost tables shifted -0.000048, A*=0.77369189, b_s=0.431) has deterministic preprocessing, stateless client, Pr=1 correctness, and perfect 1-server complete-view privacy. Jointly with all six bounds in the worst case, T(n) (total persistent bit probes across both servers) is O(n^(7736919/10000000)).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7736919",
+        "denominator": "10000000"
       },
       "evidence": [
         "proof.md",
+        "root.md",
+        "hidden.md",
+        "rates.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, maximum persistent storage in bits on one server, with total storage also analyzed, S(n), has worst-case upper bound O(n^(1) (log2 n)^1) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 1. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, static n-bit database and index i in [n], the uniform single-round two-server IT-PIR scheme of proof.md (with root.md, hidden.md, rates.md, bounds.json; per-range eta_*=0.8322 in A and 0.8266 in B, cost tables shifted -0.000048, A*=0.77369189, b_s=0.431) has deterministic preprocessing, stateless client, Pr=1 correctness, and perfect 1-server complete-view privacy. Jointly with all six bounds in the worst case, S(n) (max server storage in bits, also combined) is O(n).",
       "score": {
         "numerator": "1",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
+        "root.md",
+        "hidden.md",
+        "rates.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total bits in the two queries and two replies, C(n), has worst-case upper bound O(n^(41/50)) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, static n-bit database and index i in [n], the uniform single-round two-server IT-PIR scheme of proof.md (with root.md, hidden.md, rates.md, bounds.json; per-range eta_*=0.8322 in A and 0.8266 in B, cost tables shifted -0.000048, A*=0.77369189, b_s=0.431) has deterministic preprocessing, stateless client, Pr=1 correctness, and perfect 1-server complete-view privacy. Jointly with all six bounds in the worst case, C(n) (total communication in bits) is O(n^(7736919/10000000)).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7736919",
+        "denominator": "10000000"
       },
       "evidence": [
         "proof.md",
+        "root.md",
+        "hidden.md",
+        "rates.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total preprocessing bit operations for both servers, P(n), has worst-case upper bound O(n^(2) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 2. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, static n-bit database and index i in [n], the uniform single-round two-server IT-PIR scheme of proof.md (with root.md, hidden.md, rates.md, bounds.json; per-range eta_*=0.8322 in A and 0.8266 in B, cost tables shifted -0.000048, A*=0.77369189, b_s=0.431) has deterministic preprocessing, stateless client, Pr=1 correctness, and perfect 1-server complete-view privacy. Jointly with all six bounds in the worst case, P(n) (preprocessing work in bit ops) is O(n^2).",
       "score": {
         "numerator": "2",
         "denominator": "1"
       },
       "evidence": [
         "proof.md",
+        "root.md",
+        "hidden.md",
+        "rates.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total online server bit operations including address generation, U(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, static n-bit database and index i in [n], the uniform single-round two-server IT-PIR scheme of proof.md (with root.md, hidden.md, rates.md, bounds.json; per-range eta_*=0.8322 in A and 0.8266 in B, cost tables shifted -0.000048, A*=0.77369189, b_s=0.431) has deterministic preprocessing, stateless client, Pr=1 correctness, and perfect 1-server complete-view privacy. Jointly with all six bounds in the worst case, U(n) (total online server bit work) is O(n^(7736919/10000000)).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7736919",
+        "denominator": "10000000"
       },
       "evidence": [
         "proof.md",
+        "root.md",
+        "hidden.md",
+        "rates.md",
         "bounds.json"
       ]
     },
     {
-      "statement": "For every integer n >= 2 and every n-bit DB and index i in [n], the uniform, single-round, stateless-client, two-server finite-difference protocol defined in proof.md has perfect correctness and perfect one-server view privacy without computational assumptions or private hints. Its public parameters are m=min{t: binom(t,floor(t/2))>=n}, D=floor(m/2), k=floor(D/2); E(i) is the i-th lexicographic D-subset, f(x)=sum_s DB[s] product_{j in E(s)} x_j over F_2, each server stores the Boolean truth table of f, queries are r and r+E(i), and replies are the weight-at-most-k offsets. The client uses the grouped finite-difference coefficients and Hermite linear system in proof.md. For this same scheme and parameter choice, total client query-generation and reconstruction bit operations, L(n), has worst-case upper bound O(n^(41/50) (log2 n)^4) for all sufficiently large n, jointly with the other five declared resource bounds and on every randomness branch. Its declared upper envelope in bounds.json has polynomial growth index exactly 41/50. All setup, addressing and auxiliary-state charges are as specified in proof.md and the challenge rules; constants are independent of DB, i and randomness.",
+      "statement": "For every integer n >= 2, static n-bit database and index i in [n], the uniform single-round two-server IT-PIR scheme of proof.md (with root.md, hidden.md, rates.md, bounds.json; per-range eta_*=0.8322 in A and 0.8266 in B, cost tables shifted -0.000048, A*=0.77369189, b_s=0.431) has deterministic preprocessing, stateless client, Pr=1 correctness, and perfect 1-server complete-view privacy. Jointly with all six bounds in the worst case, L(n) (total online client bit work) is O(n^(7736919/10000000)).",
       "score": {
-        "numerator": "41",
-        "denominator": "50"
+        "numerator": "7736919",
+        "denominator": "10000000"
       },
       "evidence": [
         "proof.md",
+        "root.md",
+        "hidden.md",
+        "rates.md",
         "bounds.json"
       ]
     }
