@@ -7,8 +7,8 @@
       "bound": {
         "op": "n",
         "power": {
-          "numerator": "41",
-          "denominator": "50"
+          "numerator": "1079",
+          "denominator": "1330"
         }
       }
     },
@@ -39,8 +39,8 @@
       "bound": {
         "op": "n",
         "power": {
-          "numerator": "41",
-          "denominator": "50"
+          "numerator": "1079",
+          "denominator": "1330"
         }
       }
     },
@@ -52,7 +52,7 @@
           {
             "op": "n",
             "power": {
-              "numerator": "2",
+              "numerator": "1",
               "denominator": "1"
             }
           },
@@ -74,8 +74,8 @@
           {
             "op": "n",
             "power": {
-              "numerator": "41",
-              "denominator": "50"
+              "numerator": "1079",
+              "denominator": "1330"
             }
           },
           {
@@ -96,8 +96,8 @@
           {
             "op": "n",
             "power": {
-              "numerator": "41",
-              "denominator": "50"
+              "numerator": "1079",
+              "denominator": "1330"
             }
           },
           {
